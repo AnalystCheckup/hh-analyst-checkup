@@ -28,6 +28,7 @@
     "prepare": "cd .. && (test ! -d .git || git config core.hooksPath hh-analyst-frontend/.githooks)"
   },
   "dependencies": {
+    "@hh.ru/magritte-ui": "^140.1.1",
     "@reduxjs/toolkit": "^2.12.0",
     "axios": "^1.16.1",
     "react": "^19.2.6",

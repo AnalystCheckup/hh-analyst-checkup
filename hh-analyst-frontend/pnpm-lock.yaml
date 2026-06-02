@@ -7,6 +7,9 @@ settings:
 importers:
   .:
     dependencies:
+      '@hh.ru/magritte-ui':
+        specifier: ^140.1.1
+        version: 140.1.1(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(date-fns@4.4.0)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@reduxjs/toolkit':
         specifier: ^2.12.0
         version: 2.12.0(react-redux@9.3.0(@types/react@19.2.15)(react@19.2.6)(redux@5.0.1))(react@19.2.6)
@@ -508,6 +511,952 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@hh.ru/browser-api-utils@1.8.1':
+    resolution:
+      {
+        integrity: sha512-b3Qn7NkipJ3bDiwPLsPcqW7Kem3yvDoN3RnW2VwYaKMWl/qW0d7LOz87LxEluhUUDSDdTK3LM9eOlo5thdgdug==,
+      }
+
+  '@hh.ru/magritte-common-data-provider@1.3.6':
+    resolution:
+      {
+        integrity: sha512-GwrXOKIKBcn6IkWZk4Y/q0JUIdrRHpEAElvh+jqWmSV12OmCj/Atum8qBFuvatstKOkb0nQym69H9rnhzGFt9Q==,
+      }
+    peerDependencies:
+      axios: '>=0.26.0'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-dom-storage@1.0.9':
+    resolution:
+      {
+        integrity: sha512-QP7uyVsD9dlEqSQZ19zWLWoSnhJ6UOLNBwLv3aRawZqT4/fpeRGzwT8HOXXA3HtieHqXv3crpMm9XHFg4XQ0FA==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-flag-emoji-font@1.0.4':
+    resolution:
+      {
+        integrity: sha512-mFdEEQ93/zQRcMZAWzKcc4YesLO2ll4upq/g1xaKi13m5fagPG2HwtZ/zHLsn79dVSH26F35ZgeRm6gM4o2o1Q==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-focus-visible@0.1.10':
+    resolution:
+      {
+        integrity: sha512-eFUbwehtgp9hXBO8L7+KEh4Z6gRZawg8mFjfC2EnbUZ0MOuroqlZVrOMEVepreduPVCk3ZI2pbGoF8Lu6tbFPw==,
+      }
+
+  '@hh.ru/magritte-common-func-utils@1.3.15':
+    resolution:
+      {
+        integrity: sha512-tc1an3e/z+bRVkgRGIOo++3/XEgiLSXpj9ONnTK6r+1WjxE7OyuVXVKvbDLzq4EoZ//ftnTVcrSxns86uzIXxw==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-fuzzy-search@1.0.8':
+    resolution:
+      {
+        integrity: sha512-vIaKoYGweG/Ci+P7RB6ppgjFeIhwNaidDtoZhD5jPfySqpQM7kGH4xvwi70r1jjCHJvjngRmYu8U29A/PeS0wg==,
+      }
+
+  '@hh.ru/magritte-common-is-server-env@1.0.8':
+    resolution:
+      {
+        integrity: sha512-Pt4MA6RXxRxndSyJzZ8R0jt7dcWrzVdN3fdy2VDI/QqOm0m5OToy4j5UArr9WiXabmU7p/k+C0eJn7GO45EUJQ==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-keyboard@4.3.3':
+    resolution:
+      {
+        integrity: sha512-YmSDPcaIBOAbjzIckdHKYTq4qj32FGjRteSsbUVyawaZHOxtAfwkzq+7cpXwNb7IXbfXhZEFTDExlZ1o8+ApkA==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-metrics@3.0.5':
+    resolution:
+      {
+        integrity: sha512-FT8wt6/kO7Z4+E95jHsF7JmyN+hYjxVJyql4jddzIfWlt8S7MFGGTdrvhEEJ5K45uPFH65eLXFrjiglYbHK/1w==,
+      }
+
+  '@hh.ru/magritte-common-modal-helper@1.3.2':
+    resolution:
+      {
+        integrity: sha512-0JUVURPetYolxK6oslH3pd1Gq585cWaD7DZ4sVatW45+ET759VETFqAHy6QLVmUBgygG/Rm7/fcGictkTIdMOA==,
+      }
+
+  '@hh.ru/magritte-common-mouse@1.2.0':
+    resolution:
+      {
+        integrity: sha512-6VTA2BKvLG370OWdw86dqAiLAbCuWDzZbyOWVzd6vg2DbTDh14IgDMXaGIBcJRON5a8Y+26drCQC8t+vjqrEdQ==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-number-formatter@1.0.10':
+    resolution:
+      {
+        integrity: sha512-I6OtUNaVlsIeWI+3ReBY67UXZDTTFyOV6Kpz9/jGSCxU85n7be9vI5vCeBWMJV1+k9SJg2qG8uw6yU+QkLRagw==,
+      }
+
+  '@hh.ru/magritte-common-resize@0.2.2':
+    resolution:
+      {
+        integrity: sha512-vtsazmb17yhjyZZmteOHkiYpUnGDowLXuRBWe7pe0F5H+p1PGfuLziqhPS56YGkVkzmL83iPyCHPUKYubtb5eA==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-text-selection@0.1.8':
+    resolution:
+      {
+        integrity: sha512-FT+EC5lkuDUiuitcrv1upfSSbIEzGIr1WSSzI1fdBj0HPFkTgHZcbtb/A9LQFWWbdWrJR3MIXwn6WoCmqaNULQ==,
+      }
+
+  '@hh.ru/magritte-common-use-collapsible@2.0.25':
+    resolution:
+      {
+        integrity: sha512-74ZeZsQW9GiqMOi5/QStmz8rtD/7+pWeQ8SSmyIE5lMuMSOLm/2wMLAMZdhNPqUh4Pe7c3p2gudyH+nsT1QpxQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-use-disabled@1.0.15':
+    resolution:
+      {
+        integrity: sha512-mj+68ogETJpeboLQUnCErovbkFYgh3Aeo7yoPFlbmS7Qy50jy5QQKNDBsJYWUSG4hV8JOuGLScspgCki/Wa6Sg==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-use-loading-state@1.0.11':
+    resolution:
+      {
+        integrity: sha512-AiU0Z9+HfPRbcFNSlBx1xC4OUq3ZS7nEjmEMoyM2c4s3uSGZXZoCktFHQlGJPTIJNNFqhLGZkQY7Xsza0JslBA==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-use-multiple-refs@1.1.11':
+    resolution:
+      {
+        integrity: sha512-wANRaF86yP3BAMzVw0c6IUHAvXEZ4jYEV3Bn4LjBcpwevnpjj3+cg/928+mvNd+cBk2y/xMJSBkBeTv449ir/Q==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-use-no-bubbling@1.0.8':
+    resolution:
+      {
+        integrity: sha512-+nsp7wxQCgtuC4vmFm7yhX3luxydfaCVfvdGLh3u4QnsbmfVZfRXgnU9LRtfWMVTbbtBgDLr76XcMAdBPzgi7g==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-use-swipe@3.1.9':
+    resolution:
+      {
+        integrity: sha512-pHj6mk634CnaXEl8BLNc4e1GEEYk3bReixkrIVyoIF1JEQJQ3vui+8IvTTCldsY334BqSB55AMXCk4u0Lzcb4A==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-use-translation@3.1.0':
+    resolution:
+      {
+        integrity: sha512-VLUJ2etATq9VrwoP/aSEhhpAXRt05g+7fq7HZGvTcPWgYpZxkNO+yTeMWAOwcqpKroT88ViO98ycPCbj/KKxpg==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-common-use-when-font-loaded@1.0.14':
+    resolution:
+      {
+        integrity: sha512-19U/KU2WUUBx0UB13qncXeGHpsgrhwUAPQ9GUtmfKiC/NH7wiEuRLt/UPPaAtJxX7eLEfmlgLFirFMCNdFlE5g==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-design-tokens@24.7.0':
+    resolution:
+      {
+        integrity: sha512-UTFRbmtEqNHAZhN1na/oDAy5WcUEu6DSNkqMCOdErIq7f6O0HfrH3j5fp+6S0G8PFdkX/7d/sDdpJNRarCdu4w==,
+      }
+
+  '@hh.ru/magritte-fonts@1.6.0':
+    resolution:
+      {
+        integrity: sha512-HPkvwGJjhx66BIpd6S71oRZ/w4cluY7rEjE3t7BW8cBJYnuJF3nFyH3gcifqUTgMp8SEYItt6q9KT2LxUneufQ==,
+      }
+
+  '@hh.ru/magritte-internal-custom-scroll@2.1.1':
+    resolution:
+      {
+        integrity: sha512-wAj5we2SDTFdQtBaYD57TI2v72l+gHnew/Vwo8RkT3RSNOrW6Mx0/y4N4iTxbQExLXfWjB5yFKql7DZE5u9fdA==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-internal-drop-base@7.2.7':
+    resolution:
+      {
+        integrity: sha512-cOhRkhpSYnsklBIeM7+GwloK3iatlgvxlvm7+qLgT1MLXWljBduvQyTA8YYx2qMysJTD12BVS2LMX3TuB8IUGw==,
+      }
+    peerDependencies:
+      classnames: 2.3.2
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-internal-layer-name@3.4.1':
+    resolution:
+      {
+        integrity: sha512-VGZkQvJu8pN4cEquXliD8UZy2bkRAuPA0GFMYmBmXUg2+JuTOutjUOAqrWGrDz1HA6Xpg/Pk8nfdJTB2Qdgpxg==,
+      }
+
+  '@hh.ru/magritte-reset-css@1.2.1':
+    resolution:
+      {
+        integrity: sha512-nn+c1FLYvMTqE636Mr0Tyx7aDjzZBcsR85FFICMhjLHCRmwTb9pR9qgTuWYI7EB5Riz4XAC6yRv62O1ksQF+Dg==,
+      }
+
+  '@hh.ru/magritte-types@5.0.6':
+    resolution:
+      {
+        integrity: sha512-h9iriZ2wY5C+pmkyB61XKfmDBknbevSdNsXsEoYXfCdfa9rjKcfG8ovobXJJe74LILl06HMKX8QmTXhIVRX9Cg==,
+      }
+
+  '@hh.ru/magritte-ui-accordion@3.1.37':
+    resolution:
+      {
+        integrity: sha512-ljuoRbGa2UP16t1eEeuLZPs1MA4PP55P80bL5SNraEqdJd6GTo0g4hFxMU0ber4HsDgmY98kGNydlhYLikEryg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-action-bar@5.3.23':
+    resolution:
+      {
+        integrity: sha512-xNDhITRQykfMjAgD5piM3M1gl1HBBCH6gTYIb9nIqHr3gUQGCo922+K+/u8+rgsyRHDoTl0g/kMBP2bIPKmDEw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-action-list@8.1.57':
+    resolution:
+      {
+        integrity: sha512-yZzEuLZ+iPAzCiAz/0oCbZAgFvBmo+j1xuebl5jdbOIvKYjrjiNi8OQiLeYeezKnhtKsnTlD3AEQfnn569VRqQ==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-action@6.0.8':
+    resolution:
+      {
+        integrity: sha512-Br2VZwLLv3n8c+T+Lq7Tjv4YuUhHhxJ9lHDoXiHmnofxgZnVshPzHp45Z7dSUlmN5ZzlNuAZdtmAlVPubUlCbA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-alert@4.0.20':
+    resolution:
+      {
+        integrity: sha512-3f3+/WFDAeS2gsLJ7lRLSxh/rqUFkGFmoioOvkoJTOvTRFADn8AzY9H8z6DX0/NFHNYqi6ZR5t0nPiLHzee5Qg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-assistant@1.0.34':
+    resolution:
+      {
+        integrity: sha512-6NlgRgRC4eJA6V/2XCN6m0kNlRtDIRvMhcLs0HbPgUkg4aKuThgdRhUn4OyUPbBDX8cs9DfqrVbSrng1Avm9Dw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-avatar@8.2.1':
+    resolution:
+      {
+        integrity: sha512-jNlFHkvUzILgqWfg23j0Be047AqQrKUtNZCjfydJ2NGG0nLnKTDQ0TSSjFKH74pDShOIpv3dl47QNd3Gmgumqw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-badge@4.0.10':
+    resolution:
+      {
+        integrity: sha512-9fWyB69O0wQ23q7WysS8nErA8XOaDUYXil3vr3iv5SYaJh173aNW4MhQAp1ro5AB7H0491KJnmjHfu3sPSqvYg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-banner@6.2.18':
+    resolution:
+      {
+        integrity: sha512-6IO98BoPsFZJ+bLT5g0N4N83fUJEPctceDAQ/VpshiTt/rRsBM9q5s2509dxNZT5gpcE8Q2Ol/U2SJG2ElVuAQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-bottom-sheet@9.3.34':
+    resolution:
+      {
+        integrity: sha512-5Kvgz2gL9xqfbv3rfxxb8O1wcaaLT3mSej4lKM3iGUfDFUK6BkgYM7NaoZTZOBGWLA5HkRJiaM3S1Chg7EM4BA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-branded-button@2.3.9':
+    resolution:
+      {
+        integrity: sha512-zuAbt3xCgCGZg0e2uCT+gDA7p6NxtosmAar9vgIPMpODInsOVGWwSWP+P5VWjsyBlGsLTS61ge2qsdPFyqFDPA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-breadcrumbs@7.1.56':
+    resolution:
+      {
+        integrity: sha512-MXPKYgM6P6LFkfYVBsFsnFvKql2wsoYrHa9K6bqSoANumD0Ni0ig8MulPTn/MP7FM9RbqNyo4i5WYKDczEDcRA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-breakpoint@6.1.1':
+    resolution:
+      {
+        integrity: sha512-ITNi1Kcu3V6MuvNo0bmi7tewaLBJyEfh/vHkFGB0r2Qktqvcj2kAK8tEwFUvIibhfdCkbROnRg4BQGR4c9xk6A==,
+      }
+    peerDependencies:
+      '@hh.ru/browser-api-utils': 1.8.1
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-button-stack@4.0.7':
+    resolution:
+      {
+        integrity: sha512-JH3YulPsNKBlrg9XnHAx6qz4QmnDVjysesWGJ+NWr36Z/6GW52Z58jwfV2ill0XE9TwegQTMpXdHGQnYGO7u1Q==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-button@7.2.7':
+    resolution:
+      {
+        integrity: sha512-HZ1MLyvoEROC+ukuxCQksdPHeBxfvZE8TRYUDulWV8KpyUYo+qNryOCJWPMyhOgp0BBWndSqrLX83psIWQhHWQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-card@8.5.11':
+    resolution:
+      {
+        integrity: sha512-l9P8CoUwHsTZNy+BUhtnkWYym7Lv/G/uIKf20srQh0WWlR5b0xw+lJy+lIRcJQvctALAhihvqnSyXbsqIYjLgA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-cell@7.2.21':
+    resolution:
+      {
+        integrity: sha512-BgGKMQO6zEy3JsO1a8PJ5JoS1C+eBDj4IMDqLFWlRZaCBbICtwk23MXcjub2bMo8ddw6ay9jhYcLa7B5ENszHA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-checkable-card@5.0.27':
+    resolution:
+      {
+        integrity: sha512-iQxoux3K+gAOA5LxnEQzOcdC/Eby6692LzAImPzYVmZzfrQLGulm2/wR8ON/Ck5mDxNvAum6+NCvZBBW0sSAHQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-checkbox-radio@4.1.17':
+    resolution:
+      {
+        integrity: sha512-seZzBIfRWEzQwYytu8oeyhcfMLo0SAum3uEr0vUUAp1FY/K8Y0XCcbuHlbrW7q/0wnPUcdoKh4FDy0sX7D/hlQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-chips-input@9.5.16':
+    resolution:
+      {
+        integrity: sha512-OmcCxIlL8BCg4SbbhUpTAWc1EkiASCqIhd6JHySts3QcMvLJDPPrp/vYea1FiGqZ0TQFBhUdn7x0rxvTuRAefQ==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-chips-trigger@4.3.21':
+    resolution:
+      {
+        integrity: sha512-Nu2FsOtCNWV+tH8yqTPujHZXW/fo8zVT4C5Zh9jzoe0jVSPWT+uZ/4DBCOpioY559KiAHa7x4QZkzIFwP3MQ6w==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-chips@7.0.15':
+    resolution:
+      {
+        integrity: sha512-Gn2JP2H8P5btA3vB56FSk+r682nSCmFschsYFRGZTfv1o2SBIVb5/GhAzRPVahBmB5rybHS8hsnphhzvRxLtIQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-content-overlay@1.1.2':
+    resolution:
+      {
+        integrity: sha512-cLXXnypI+8cgMTJLEzrDW94TAqakhxdP8+y3zpdjbM+Emz0XCWiEFfrK8AVrSoA8XHcZoq1ZBokGABlp56Ba2A==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-date-picker@6.1.48':
+    resolution:
+      {
+        integrity: sha512-3HD5E4d+NZIKVl75FFQHWL9yVmewgzFpH+roar8j2S5tkJynIAanSGujsd3oeJ8WC2wRv4AKsnKGiMVgxNneeQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      date-fns: '>=3.3.1'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-divider@3.1.3':
+    resolution:
+      {
+        integrity: sha512-2yIqcxdNxQfIpCKIe9P4qPd5i90A1pvbhkR480nbtN1ARlJgh83JNTqxa/a1cg5/V1DOuLHdDb5bvUlc2CGk1A==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-dot-pages@4.0.23':
+    resolution:
+      {
+        integrity: sha512-BR7WpL2zjvGbPzD1uWM3r2w7x/WjNMH3UwiYJHu8zK0KjQjP3CaNXJ+TPQwlLFjNBfqx3x2EiyCSU9wC4H5sfw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-drop@12.3.21':
+    resolution:
+      {
+        integrity: sha512-wKxTlbXfEVErzA3RVI0y9clu8PEFAvHbRaRc4P7/mCnK9TlqQ/glNTMXPD+w9X+6uRxmQZqoLUjqrGNvOuWcbg==,
+      }
+    peerDependencies:
+      classnames: 2.3.2
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-floating-button@3.0.22':
+    resolution:
+      {
+        integrity: sha512-l8E5SK7/ejH2WtW24VT2vhT7APblHXDCNqhy5aNx/0A/3WCv1Yx9OLt590UcNvS9hw3bvXB+uNyoCzCAlfERBw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-form-helper@2.1.10':
+    resolution:
+      {
+        integrity: sha512-LtZ1Uq5ZvyQhi9zoXfIt8nP4Pp+xUlqiP+7xogdzXtpl6jejSx7LjTn28bYg18AnllWT0mZekp/9iNFFJXo53w==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-form-label@8.1.56':
+    resolution:
+      {
+        integrity: sha512-MBAhlbLK0WUob+QCBks5xfWUey7S+YIfBVo1gF/Tr421rQxVXEAp7m1lXfGhHDy1h17SCqwttonDofl6AWUfJA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-full-screen-loader@1.1.20':
+    resolution:
+      {
+        integrity: sha512-U0F94OJnIPZQhbVEh44UiUwDX8c9pXN88bO0BfFw3gcABn7ISTqt2mtpy59E64MRAsn7qojIkWXIbMGE17CeAg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-grid@3.0.6':
+    resolution:
+      {
+        integrity: sha512-nV1B+NAz2uh5urJoKZtOBvaj9RACk6FLqCjZKWdzMEMohSiG2pJdk3JgJ386ic4uHhSlhS3COF3KChxDtPKZyQ==,
+      }
+    peerDependencies:
+      classnames: 2.3.2
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-icon@14.2.6':
+    resolution:
+      {
+        integrity: sha512-nsqrJwYX6aI/c+18lYm09ePRrMw6QG7PZBLvu65F/s4nnDWKg7pnMRdbK4upDMjSs2ZxKBlElSJ+G3S/W7TuHw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-input@9.4.23':
+    resolution:
+      {
+        integrity: sha512-7Cs5n8I/an9reLkUgKFIDPiUIUl3GovPkvpq7IuCuQpA2pcej7WIQ55TgJQN0FU/SAhxdof/QemZS0iXny37lg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-layer@3.2.4':
+    resolution:
+      {
+        integrity: sha512-Ua3l7q3xkYFABkP97vYuMsZmqkv1f/JhnAQPyL682NtuF4LtN82E4m5xh/UlyEzqHHt20agDNwNhr+7Is0Puxg==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-layout@2.0.2':
+    resolution:
+      {
+        integrity: sha512-AtNh7Zqbxah+ZOGJb6n4NRIaKPyBVCO+NX9mwb60WSwGmpKuOeZjDwiao876SFa63j9HDw1ijCfXl32tVqwVlA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-link@7.1.24':
+    resolution:
+      {
+        integrity: sha512-oLBVVTKLffltvP1YUizYJE4UJFmkbqZUjSz1YoUUlV/2he2mDO4Y9u/yvxNHm0byQaEgFU0WGSNTLN+1NRQYhw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-loader@3.0.8':
+    resolution:
+      {
+        integrity: sha512-HlUY8/pmoYUGFrglPiLis+kU/3itnBzVAJTH7t0xGIMTuByOvc5ag031rOikTs8tt/Q/pSfCIR4S96dIDhH4SQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-map@1.1.13':
+    resolution:
+      {
+        integrity: sha512-WoB+xJFPe0a0hqsQRcxJs8twdF3dhFlC+8WApwZ4o49sIBlOQwnBj+53vI1HIXhX9WJzd9azARzN4+L1xvuPNQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-media-viewer@1.2.41':
+    resolution:
+      {
+        integrity: sha512-suyJRvaLl8BD2twduuKOfHa5ayH94JCLF01cKDUlar3m2ImxmAgR6CQ+zrQD/2vWh0hD7sWuub8aDQeP+lz3Hw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      motion: ^12.23.12
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-mock-component@1.1.7':
+    resolution:
+      {
+        integrity: sha512-pw0vKtN1Icf/M6h2pg8pFDrvn3XdFnZ87NvWRISJZbCI1jMOBjWgm5bnKrreDwdUrrBSQ2Yk58LgX3j6Ul5Q7w==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-modal@10.1.21':
+    resolution:
+      {
+        integrity: sha512-PsI0JGOD+sAYqeEUDx+MeNmP4PV1pKDgvLdaon6CVFyfXf0xXKYX2I9ney3ZgXSkEf4CQZoxOLDi01VmyHdYLw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-nav-bar@1.3.23':
+    resolution:
+      {
+        integrity: sha512-ncSIyoXqm21HOGZAOukqONocISAOfSYaeW/2O0C14QcUg1joTuUX04R6eavovfDDKAJDmH6tDwFHAJ8tAJQvYg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      motion: ^12.23.12
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-navigation-bar@10.1.28':
+    resolution:
+      {
+        integrity: sha512-qqIlWOD/h9Q7qUd3wJbwCi7Zw0GLFJ7AOc5PFs6FLGxcce9tcArAcJ5vrxdtj+qy5OSeZDfAQk5lTgEcoecY2Q==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-number-pages@4.1.22':
+    resolution:
+      {
+        integrity: sha512-WD+YJIyXj0elOAalkghtUr9EcuCnRNkShmTaYxEtLJbMgyTTd4unGb5wLC5PQrrw8XDjOKbMAkD4Ns1jY1CyZg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-phone-input@4.2.51':
+    resolution:
+      {
+        integrity: sha512-LfgSR48TbEwFvIR6Bjs6vlhZ2dwEjmkyCxsEGW5SeIx639dXYTBosdv1mcX3eYIjVUFe7CZ1dQ0oeMT10xKJmA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-pincode-input@2.5.13':
+    resolution:
+      {
+        integrity: sha512-XyXa5XJGYvCI9q59l+seQx+C4H6UcgtsF0nvTpvhIp2Hc3YwR5r6DapLbAuR7a+yh76BKJxRKQUFNCt/p/+vfg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      motion: ^12.23.12
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-placeholder@11.1.15':
+    resolution:
+      {
+        integrity: sha512-Xgnx+RxvwaQKL9U0aXmIWnH+X1uCdQBXgUdyizreGTySE3QgqmxoVoQllqUZ3HIaKUIZnoB+tqPX6CQr5AhTYA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-progress-bar@5.0.23':
+    resolution:
+      {
+        integrity: sha512-9kPgs8SGz96Ard85d9hKkZgMQ/UEEtlbGio/kNVBFnkL2VaT8LHOXWbsiNT/+gmF8RxGe1p5Am2iXHbxU5Geow==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-rating-review@3.1.21':
+    resolution:
+      {
+        integrity: sha512-7IONdpL5N6aAarZG1mDRgd0nGpexRISS79SG9o2krC2gTER3GQ4VbMGlezJEPbZdgGoIu1ZA/90kq3xsWQb4KQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-rating-smiles@2.0.21':
+    resolution:
+      {
+        integrity: sha512-LsmP9RdzfFpj6NCuzdoHiBDxCfsoMv8FyG1O+FyYvg4Tlwy5IyGxRGlbljyAzFgroRiJcpaB8y8jElCF7WNu+w==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-rating-stars@2.2.21':
+    resolution:
+      {
+        integrity: sha512-bnNxkQYTHIy0fM8DAEE58d3689y6OysdtxxtjMuLQPyGp6NFDnKNgF7tANkGHSkvz522d/KCS0XdoIZ8nwLZWw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-scrollable-container@6.2.17':
+    resolution:
+      {
+        integrity: sha512-97YYwQMWxI5Gtoi1Kpcb6lkKv88r8y8jOk/ykF+3lbwE73HEukUDcVUtfYYqeiFm8xHEbdsxMRrVQ09tAs8XGA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      motion: ^12.23.12
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-scrollbar@1.0.25':
+    resolution:
+      {
+        integrity: sha512-StJ9vMW9jPfDdyowpk64QK0FW66dUlD+BU43/myejHVpDVX+iRy3V6XP1BDjTEjs5g66eJwcShA6KRUM46R4+g==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-segmented@2.1.22':
+    resolution:
+      {
+        integrity: sha512-yhkUllgLY1L+Fx3nUKpiF8FI6QyffC8rL0kpY3rWLNGbK722K4nXa02X+KW6ohnUd2QILbvDDPYGqvqVMqEdMw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      motion: ^12.23.12
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-select@12.8.16':
+    resolution:
+      {
+        integrity: sha512-3SZgcJ4iMVK4zKWkjkQmO2aU4mdoAOADeOWbnyEKFhXUXez8XvsHZKZ/iQDxc4EHcFOPT7dblQmnuNGjRBX/WQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-skeleton@3.0.22':
+    resolution:
+      {
+        integrity: sha512-saXq9ceGJq5p/sSUZCFGrKkK5vY8RuJq9+aBV2nW0HkRf3ibYq8BoKnedc54w32ZMGVYBF5y28+GDmq5+PXZFw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-snackbar@6.3.15':
+    resolution:
+      {
+        integrity: sha512-5nxjv6c7b3vtd/IXLBkZ6vdn07OiPSticsqOAD+8ExXbxooeygfKljdFv1tmDhu8X/XtgK4f3lfOv1boCVL+Lg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-spacing@2.1.18':
+    resolution:
+      {
+        integrity: sha512-IQodyORXY8WCRqzERjTS4RBsJgh3CZY42j0G+LP+ecffsCBnXE+zvTWytziqGAKxQu4bVlouuAnDzI8sBTnoTA==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-stepper@1.3.10':
+    resolution:
+      {
+        integrity: sha512-ZEe0VAXTvNwq+YkEWL2vdIMoC47ryCSIxkmX1OClbE96B65QVBzLJ6LhMNGb47R1CCzMY8pKqjKfXO0FNWHf2w==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-strikethrough@1.0.4':
+    resolution:
+      {
+        integrity: sha512-kNKGoWo3+E34wXUgDRSsXvGFaXCYQ7uACqVz6o3Wd2pUv0NzPHwGxi+KGOpavIH2E1y/5McgJCbkwy7GoBB7yA==,
+      }
+
+  '@hh.ru/magritte-ui-suggest@11.2.35':
+    resolution:
+      {
+        integrity: sha512-n2CeuVoiyKEH9ENf1eBHt30iZZX8TZ3XWPUGQBaH4zNoZyrekU79jgLfGfwrwcaqypxqx30Vnj+Q2T0VoVHR/g==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-swipe@8.2.23':
+    resolution:
+      {
+        integrity: sha512-OCRnFKaZVADNNxIjZdO2iG9MJpTFh5rbjfvBm7L7n8vr3L8lyG+zZ2tpniPKYT05wuDwrvJjt02Dv5VSTrZmPw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-switch@3.1.18':
+    resolution:
+      {
+        integrity: sha512-c8XdHqUddbefjwACnf5aplWR3YCCUkYX4M00QYSewB9Mf+oO8h/PiOT84MIcgB8r8vvf9Hqnu9EKZ0nn96iC7Q==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-table@4.0.1':
+    resolution:
+      {
+        integrity: sha512-+g49KfSypomx2Sv7M1dxeK/pILKqpP6tmJHWdjU70Ra6voG5mWYqXJv+WcLVk3FSG7r3xjkZPaAYkHWuUZIrLA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-tabs@7.2.38':
+    resolution:
+      {
+        integrity: sha512-eh5UtIg2xeJgFiIqjz2IgosZUofQYB1/0TYjmR9J3qqHjWK3E9GGJrWNfjwbHfPLjk4bmfVaic4DcLuRWhL5/Q==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-tag@5.3.6':
+    resolution:
+      {
+        integrity: sha512-CKv6q4HhujShJIsXg7AKXJ7/MpPerwXOhK/tAmTcQcx7X6otgImnGkJhr8RumPsw7hKLh+3SyKHI9XC/cUWF0A==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-text-list@1.1.33':
+    resolution:
+      {
+        integrity: sha512-GhIYuZMkgfJj/oqq81ThJCxDhYgphSgJmFzIRbDARxR+oY4UG3ssxC9TioV7fJijLMBHe6FlzDpWMxFyN27sOA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-textarea@3.3.24':
+    resolution:
+      {
+        integrity: sha512-Dja0bNLqoyOzIkM+p0eIQLYsTJHbML+RFWw7WMXm2BA6KVEC2oBZJU/6HEqm+SRPPWeLEDTiAnVNdXbacGZkeQ==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-theme-wrapper@1.1.16':
+    resolution:
+      {
+        integrity: sha512-r6Vhi71HmKfViuCVL4+EwoM7A0mkF7BncrpfeJpdKADHSydQgDRqUV7ZTnblaaUx93ffUzUdMm6kn52nCg+SHw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-dom: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-timer@1.2.76':
+    resolution:
+      {
+        integrity: sha512-sOkSEPL3fysuIroFfMLp3oeztiDxvy65thj9qD1vJ1VjEbqRo/Nk18IlM4EtH2f8Ptr+NWEfTfCmmyCmvl7MFQ==,
+      }
+    peerDependencies:
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-title@8.1.3':
+    resolution:
+      {
+        integrity: sha512-9O069vmKHlQPVlv/+r5Y2TJUmfML/9e2JUJeIqA5v6LH4RkYjqKPpmZFJP3xK/Z5SNWbKq7X4BHAtc8u5eeiNg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-tooltip@11.0.19':
+    resolution:
+      {
+        integrity: sha512-40cY5u12JfJiD37mtJooMBYUpd1XA37JBW/IBGH0mIKIPbpgoI0xWeTQ3ECzVqlfwz0ccu8koE2qTCeI+ZWtmA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-translate-guard@0.1.19':
+    resolution:
+      {
+        integrity: sha512-PnX5fYcqW3yLB5StDUL2padiLzt/8kiGIr4GtPot9PeCD8bHz8gWCkrpCr3rZX8BPCuE4WIxGqnbMMXoA5T3eg==,
+      }
+
+  '@hh.ru/magritte-ui-tree-selector@5.5.37':
+    resolution:
+      {
+        integrity: sha512-NHe8URyONEm20a5vSdmvFpQU14w/MkZ/9nWaSLGr39miN1pgm/gpt0MAk9ms+1iOL5oZ3yo03JUCLPb0rQyFCA==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
+  '@hh.ru/magritte-ui-trigger@4.3.16':
+    resolution:
+      {
+        integrity: sha512-BAH/HSdX1tg5MNY+xVLgC4fRkWodgqtY06o3hEx2UE+G8GKBwQgW/FQi7/2Vc45IgoQ8qyHnj+IrjohUJkeIOw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-typography@5.3.1':
+    resolution:
+      {
+        integrity: sha512-F3DKcIurC4cN+iuRjshi48kVy1ehosHzcA9a6jHoT1nzyOL8+I/zE9So0uyElN1cc5tlp/IqHhw6i945M+f7mg==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui-upload@4.3.12':
+    resolution:
+      {
+        integrity: sha512-H++PuCX6YwyVsv6qo/Xt4amfiMbPSZNAp/kIyJ4SuB62QE+WfSrSZp+mmBVaZI2i2gyUR/Nw1puItzcsTpyVPw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      react: '>=18.2.0'
+
+  '@hh.ru/magritte-ui@140.1.1':
+    resolution:
+      {
+        integrity: sha512-gt4QKNhpsCv5iGTvZ8lRmc9lGsNNntv7AzVcSAdkO838BSjGU1YlZa8vJqBJHLEeYru/TmaSWy9UcmbNUShlNw==,
+      }
+    peerDependencies:
+      classnames: '>=2.3.2'
+      motion: ^12.23.12
+      react: '>=18.2.0'
+      react-transition-group: '>=4.4.5'
+
   '@humanfs/core@0.19.2':
     resolution:
       {
@@ -838,6 +1787,51 @@ packages:
     engines: { node: '>=18' }
     hasBin: true
 
+  '@react-spring/animated@9.7.5':
+    resolution:
+      {
+        integrity: sha512-Tqrwz7pIlsSDITzxoLS3n/v/YCUHQdOIKtOJf4yL6kYVSDTSmVK1LI1Q3M/uu2Sx4X3pIWF3xLUhlsA6SPNTNg==,
+      }
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0
+
+  '@react-spring/core@9.7.5':
+    resolution:
+      {
+        integrity: sha512-rmEqcxRcu7dWh7MnCcMXLvrf6/SDlSokLaLTxiPlAYi11nN3B5oiCUAblO72o+9z/87j2uzxa2Inm8UbLjXA+w==,
+      }
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0
+
+  '@react-spring/rafz@9.7.5':
+    resolution:
+      {
+        integrity: sha512-5ZenDQMC48wjUzPAm1EtwQ5Ot3bLIAwwqP2w2owG5KoNdNHpEJV263nGhCeKKmuA3vG2zLLOdu3or6kuDjA6Aw==,
+      }
+
+  '@react-spring/shared@9.7.5':
+    resolution:
+      {
+        integrity: sha512-wdtoJrhUeeyD/PP/zo+np2s1Z820Ohr/BbuVYv+3dVLW7WctoiN7std8rISoYoHpUXtbkpesSKuPIw/6U1w1Pw==,
+      }
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0
+
+  '@react-spring/types@9.7.5':
+    resolution:
+      {
+        integrity: sha512-HVj7LrZ4ReHWBimBvu2SKND3cDVUPWKLqRTmWe/fNY6o1owGOX0cAHbdPDTMelgBlVbrTKrre6lFkhqGZErK/g==,
+      }
+
+  '@react-spring/web@9.7.3':
+    resolution:
+      {
+        integrity: sha512-BXt6BpS9aJL/QdVqEIX9YoUy8CE6TJrU0mNCqSoxdXlIeNcEBWOfIyE6B14ENNsyQKS3wOWkiJfco0tCr/9tUg==,
+      }
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0
+      react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0
+
   '@reduxjs/toolkit@2.12.0':
     resolution:
       {
@@ -1035,6 +2029,21 @@ packages:
     resolution:
       {
         integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==,
+      }
+
+  '@tanstack/react-virtual@3.8.3':
+    resolution:
+      {
+        integrity: sha512-9ICwbDUUzN99CJIGc373i8NLoj6zFTKI2Hlcmo0+lCSAhPQ5mxq4dGOMKmLYoEFyHcGQ64Bd6ZVbnPpM6lNK5w==,
+      }
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0
+      react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0
+
+  '@tanstack/virtual-core@3.8.3':
+    resolution:
+      {
+        integrity: sha512-vd2A2TnM5lbnWZnHi9B+L2gPtkSeOtJOAw358JqokIH1+v2J7vUAzFVPwB/wrye12RFOurffXu33plm4uQ+JBQ==,
       }
 
   '@testing-library/dom@10.4.1':
@@ -1270,6 +2279,20 @@ packages:
         integrity: sha512-9WI52t8ZGLVGrPMBet25yAftqY/n95+zmoUUtJBBQTKDSKUu7OsPTroT2op7U9JatkoRccL0YkWDNMFfC4Sjxg==,
       }
     engines: { node: ^18.18.0 || ^20.9.0 || >=21.1.0 }
+
+  '@use-gesture/core@10.3.1':
+    resolution:
+      {
+        integrity: sha512-WcINiDt8WjqBdUXye25anHiNxPc0VOrlT8F6LLkU6cycrOGUDyY/yyFmsg3k8i5OLvv25llc0QC45GhR/C8llw==,
+      }
+
+  '@use-gesture/react@10.3.1':
+    resolution:
+      {
+        integrity: sha512-Yy19y6O2GJq8f7CHf7L0nxL8bf4PZCPaVOCgJrusOeFHY1LvHgYXnmnXg6N5iwAnbgbZCDjo60SiM6IPJi9C5g==,
+      }
+    peerDependencies:
+      react: '>= 16.8.0'
 
   '@vitejs/plugin-react@6.0.2':
     resolution:
@@ -1534,6 +2557,13 @@ packages:
         integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==,
       }
 
+  attr-accept@2.2.5:
+    resolution:
+      {
+        integrity: sha512-0bDNnY/u6pPwHDMoF0FieU354oBi0a8rD9FcsLwzcGWbc8KS8KPIi7y+s13OlVY+gMWc/9xEMUgNE6Qm8ZllYQ==,
+      }
+    engines: { node: '>=4' }
+
   available-typed-arrays@1.0.7:
     resolution:
       {
@@ -1689,6 +2719,12 @@ packages:
         integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==,
       }
     engines: { node: '>= 20.19.0' }
+
+  classnames@2.3.2:
+    resolution:
+      {
+        integrity: sha512-CSbhY4cFEJRe6/GQzIk5qXZ4Jeg5pcsP7b5peFSDpffpe1cqjASH/n9UTjBwOp6XpMSTwQ8Za2K5V02ueA7Tmw==,
+      }
 
   cli-cursor@5.0.0:
     resolution:
@@ -1870,6 +2906,12 @@ packages:
       }
     engines: { node: '>= 0.4' }
 
+  date-fns@4.4.0:
+    resolution:
+      {
+        integrity: sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==,
+      }
+
   debug@4.4.3:
     resolution:
       {
@@ -1946,6 +2988,12 @@ packages:
     resolution:
       {
         integrity: sha512-7ZgogeTnjuHbo+ct10G9Ffp0mif17idi0IyWNVA/wcwcm7NPOD/WEHVP3n7n3MhXqxoIYm8d6MuZohYWIZ4T3w==,
+      }
+
+  dom-helpers@5.2.1:
+    resolution:
+      {
+        integrity: sha512-nRCa7CK3VTrM2NmGkIy4cbK7IZlgBE/PYMn55rrXefr5xXDP0LdtfPnblFDoVdcAfslJ7or6iqAUnx0CCGIWQA==,
       }
 
   dunder-proto@1.0.1:
@@ -2335,6 +3383,13 @@ packages:
       }
     engines: { node: '>=16.0.0' }
 
+  file-selector@2.1.2:
+    resolution:
+      {
+        integrity: sha512-QgXo+mXTe8ljeqUFaX3QVHc5osSItJ/Km+xpocx0aSqWGMSCf6qYs/VnzZgS864Pjn5iceMRFigeAV7AfTlaig==,
+      }
+    engines: { node: '>= 12' }
+
   fill-range@7.1.1:
     resolution:
       {
@@ -2393,6 +3448,23 @@ packages:
         integrity: sha512-8RipRLol37bNs2bhoV67fiTEvdTrbMUYcFTiy3+wuuOnUog2QBHCZWXDRijWQfAkhBj2Uf5UnVaiWwA5vdd82w==,
       }
     engines: { node: '>= 6' }
+
+  framer-motion@12.40.0:
+    resolution:
+      {
+        integrity: sha512-uaBd3qC1v3KQqBEjwTUd183K6PbS+j0yR9w9VmEOLWA/tnUcSn8Xa3uck7t4dgpDoUss8xQTcj8W2L07lrnLFg==,
+      }
+    peerDependencies:
+      '@emotion/is-prop-valid': '*'
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@emotion/is-prop-valid':
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   fsevents@2.3.2:
     resolution:
@@ -3124,6 +4196,12 @@ packages:
       }
     engines: { node: '>= 0.8.0' }
 
+  libphonenumber-js@1.11.12:
+    resolution:
+      {
+        integrity: sha512-QkJn9/D7zZ1ucvT++TQSvZuSA2xAWeUytU+DiEQwbPKLyrDpvbul2AFs1CGbRAPpSCCk47aRAb5DX5mmcayp4g==,
+      }
+
   lightningcss-android-arm64@1.32.0:
     resolution:
       {
@@ -3340,6 +4418,12 @@ packages:
         integrity: sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==,
       }
 
+  memoize-one@4.0.2:
+    resolution:
+      {
+        integrity: sha512-ucx2DmXTeZTsS4GPPUZCbULAN7kdPT1G+H49Y34JjbQ5ESc6OGhVxKvb1iKhr9v19ZB9OtnHwNnhUnNR/7Wteg==,
+      }
+
   meow@14.1.0:
     resolution:
       {
@@ -3414,6 +4498,35 @@ packages:
       {
         integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==,
       }
+
+  motion-dom@12.40.0:
+    resolution:
+      {
+        integrity: sha512-HxU3ZaBwNPVQUBQf1xxgq+7JrPNZvjLVxgbpEZL7RrWJnsxOf0/OM+yrHG9ogLQ31Do/r57Oz2gQWPK+6q62mg==,
+      }
+
+  motion-utils@12.39.0:
+    resolution:
+      {
+        integrity: sha512-8nadJAJjTtqRkmRF36FoJTrywK9nnFmnPwnSMyxaOCU7GDjN9RTMJIxx9De8ErM+vpPhMccr/6fo5WciyQLnMQ==,
+      }
+
+  motion@12.40.0:
+    resolution:
+      {
+        integrity: sha512-yjrHUrBFW6kQvjJwRsoiPSAhC5tRwRqNGJWmiJ4CrGnbKp0V88AdzkhBmDoqIsIPfarOe0Uddd37Xq43/gIocA==,
+      }
+    peerDependencies:
+      '@emotion/is-prop-valid': '*'
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@emotion/is-prop-valid':
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   ms@2.1.3:
     resolution:
@@ -3835,6 +4948,15 @@ packages:
     peerDependencies:
       react: ^19.2.6
 
+  react-dropzone@14.3.5:
+    resolution:
+      {
+        integrity: sha512-9nDUaEEpqZLOz5v5SUcFA0CjM4vq8YbqO0WRls+EYT7+DvxUdzDPKNCPLqGfj3YL9MsniCLCD4RFA6M95V6KMQ==,
+      }
+    engines: { node: '>= 10.13' }
+    peerDependencies:
+      react: '>= 16.8 || 18.0.0'
+
   react-is@16.13.1:
     resolution:
       {
@@ -3874,6 +4996,15 @@ packages:
     peerDependenciesMeta:
       react-dom:
         optional: true
+
+  react-transition-group@4.4.5:
+    resolution:
+      {
+        integrity: sha512-pZcd1MCJoiKiBR2NRxeCRg13uCXbydPnmB4EOeRrY7480qNWO8IIgQG6zlDkm6uRMsURXPuKq0GWtiM59a5Q6g==,
+      }
+    peerDependencies:
+      react: '>=16.6.0'
+      react-dom: '>=16.6.0'
 
   react@19.2.6:
     resolution:
@@ -4515,6 +5646,13 @@ packages:
         integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==,
       }
     engines: { node: '>= 0.8.0' }
+
+  type-fest@4.40.1:
+    resolution:
+      {
+        integrity: sha512-9YvLNnORDpI+vghLU/Nf+zSv0kL47KbVJ1o3sKgoTefl6i+zebxbiDQWoe/oWWqPhIgQdRZRT1KA9sCPL810SA==,
+      }
+    engines: { node: '>=16' }
 
   type-fest@4.41.0:
     resolution:
@@ -5182,6 +6320,1425 @@ snapshots:
 
   '@exodus/bytes@1.15.1': {}
 
+  '@hh.ru/browser-api-utils@1.8.1': {}
+
+  '@hh.ru/magritte-common-data-provider@1.3.6(axios@1.16.1)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-fuzzy-search': 1.0.8
+      axios: 1.16.1
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-dom-storage@1.0.9(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-flag-emoji-font@1.0.4(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-focus-visible@0.1.10': {}
+
+  '@hh.ru/magritte-common-func-utils@1.3.15(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-fuzzy-search@1.0.8':
+    dependencies:
+      memoize-one: 4.0.2
+
+  '@hh.ru/magritte-common-is-server-env@1.0.8(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-keyboard@4.3.3(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-metrics@3.0.5': {}
+
+  '@hh.ru/magritte-common-modal-helper@1.3.2(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-dom-storage': 1.0.9(react@19.2.6)
+    transitivePeerDependencies:
+      - react
+
+  '@hh.ru/magritte-common-mouse@1.2.0(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-number-formatter@1.0.10': {}
+
+  '@hh.ru/magritte-common-resize@0.2.2(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-text-selection@0.1.8': {}
+
+  '@hh.ru/magritte-common-use-collapsible@2.0.25(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-use-disabled@1.0.15(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-use-loading-state@1.0.11(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-use-multiple-refs@1.1.11(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-use-no-bubbling@1.0.8(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-use-swipe@3.1.9(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-use-translation@3.1.0(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-common-use-when-font-loaded@1.0.14(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-design-tokens@24.7.0': {}
+
+  '@hh.ru/magritte-fonts@1.6.0': {}
+
+  '@hh.ru/magritte-internal-custom-scroll@2.1.1(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      react: 19.2.6
+
+  '@hh.ru/magritte-internal-drop-base@7.2.7(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-mouse': 1.2.0(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-no-bubbling': 1.0.8(react@19.2.6)
+      '@hh.ru/magritte-common-use-when-font-loaded': 1.0.14(react@19.2.6)
+      '@hh.ru/magritte-ui-theme-wrapper': 1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+
+  '@hh.ru/magritte-internal-layer-name@3.4.1': {}
+
+  '@hh.ru/magritte-reset-css@1.2.1': {}
+
+  '@hh.ru/magritte-types@5.0.6':
+    dependencies:
+      type-fest: 4.40.1
+
+  '@hh.ru/magritte-ui-accordion@3.1.37(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-collapsible': 2.0.25(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-card': 8.5.11(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-action-bar@5.3.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-modal-helper': 1.3.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-grid': 3.0.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-action-list@8.1.57(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-internal-drop-base': 7.2.7(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-bottom-sheet': 9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-drop': 12.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - classnames
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-action@6.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-focus-visible': 0.1.10
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-loading-state': 1.0.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-badge': 4.0.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-alert@4.0.20(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-is-server-env': 1.0.8(react@19.2.6)
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-modal-helper': 1.3.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-no-bubbling': 1.0.8(react@19.2.6)
+      '@hh.ru/magritte-common-use-swipe': 3.1.9(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-placeholder': 11.1.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-theme-wrapper': 1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-assistant@1.0.34(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-avatar@8.2.1(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-badge@4.0.10(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-metrics': 3.0.5
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-when-font-loaded': 1.0.14(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-banner@6.2.18(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button-stack': 4.0.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-card': 8.5.11(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-bottom-sheet@9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-modal-helper': 1.3.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-no-bubbling': 1.0.8(react@19.2.6)
+      '@hh.ru/magritte-common-use-swipe': 3.1.9(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-custom-scroll': 2.1.1(react@19.2.6)
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-ui-action-bar': 5.3.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-content-overlay': 1.1.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-textarea': 3.3.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-theme-wrapper': 1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-tree-selector': 5.5.37(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+
+  '@hh.ru/magritte-ui-branded-button@2.3.9(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-breadcrumbs@7.1.56(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-bottom-sheet': 9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-card': 8.5.11(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-drop': 12.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-link': 7.1.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-breakpoint@6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/browser-api-utils': 1.8.1
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-button-stack@4.0.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-button@7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-badge': 4.0.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-card@8.5.11(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-focus-visible': 0.1.10
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-mouse': 1.2.0(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layout': 2.0.2(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-cell@7.2.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-loading-state': 1.0.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-checkbox-radio': 4.1.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-checkable-card@5.0.27(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-loading-state': 1.0.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollable-container': 6.2.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+
+  '@hh.ru/magritte-ui-checkbox-radio@4.1.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-loading-state': 1.0.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-chips-input@9.5.16(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-data-provider': 1.3.6(axios@1.16.1)(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-chips-trigger': 4.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-input': 9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-select': 12.8.16(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-suggest': 11.2.35(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - axios
+      - classnames
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-chips-trigger@4.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-translation': 3.1.0(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-chips': 7.0.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-form-helper': 2.1.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-input': 9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollbar': 1.0.25(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+
+  '@hh.ru/magritte-ui-chips@7.0.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollable-container': 6.2.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+
+  '@hh.ru/magritte-ui-content-overlay@1.1.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+
+  '@hh.ru/magritte-ui-date-picker@6.1.48(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(date-fns@4.4.0)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-custom-scroll': 2.1.1(react@19.2.6)
+      '@hh.ru/magritte-ui-bottom-sheet': 9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-navigation-bar': 10.1.28(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-tooltip': 11.0.19(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      date-fns: 4.4.0
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-divider@3.1.3(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-dot-pages@4.0.23(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-progress-bar': 5.0.23(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-drop@12.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-drop-base': 7.2.7(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-ui-action-bar': 5.3.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollbar': 1.0.25(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-floating-button@3.0.22(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-is-server-env': 1.0.8(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-badge': 4.0.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-form-helper@2.1.10(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-dom-storage': 1.0.9(react@19.2.6)
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-form-label@8.1.56(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-focus-visible': 0.1.10
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-bottom-sheet': 9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-navigation-bar': 10.1.28(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-tooltip': 11.0.19(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-full-screen-loader@1.1.20(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-is-server-env': 1.0.8(react@19.2.6)
+      '@hh.ru/magritte-common-modal-helper': 1.3.2(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-theme-wrapper': 1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-grid@3.0.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-icon@14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-badge': 4.0.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-input@9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-focus-visible': 0.1.10
+      '@hh.ru/magritte-common-mouse': 1.2.0(react@19.2.6)
+      '@hh.ru/magritte-common-number-formatter': 1.0.10
+      '@hh.ru/magritte-common-text-selection': 0.1.8
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-translation': 3.1.0(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-form-helper': 2.1.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-layer@3.2.4(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-layout@2.0.2(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-link@7.1.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-loader@3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-map@1.1.13(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-theme-wrapper': 1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-dom
+
+  '@hh.ru/magritte-ui-media-viewer@1.2.41(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-modal-helper': 1.3.2(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-translation': 3.1.0(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-bottom-sheet': 9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-tooltip': 11.0.19(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      '@use-gesture/react': 10.3.1(react@19.2.6)
+      classnames: 2.3.2
+      motion: 12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-mock-component@1.1.7(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-modal@10.1.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-dom-storage': 1.0.9(react@19.2.6)
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-is-server-env': 1.0.8(react@19.2.6)
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-modal-helper': 1.3.2(react@19.2.6)
+      '@hh.ru/magritte-common-mouse': 1.2.0(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-no-bubbling': 1.0.8(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-ui-action-bar': 5.3.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-content-overlay': 1.1.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-progress-bar': 5.0.23(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollbar': 1.0.25(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-textarea': 3.3.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-theme-wrapper': 1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-title': 8.1.3(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-tree-selector': 5.5.37(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+
+  '@hh.ru/magritte-ui-nav-bar@1.3.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-when-font-loaded': 1.0.14(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-custom-scroll': 2.1.1(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      motion: 12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-navigation-bar@10.1.28(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-custom-scroll': 2.1.1(react@19.2.6)
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-link': 7.1.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-progress-bar': 5.0.23(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-number-pages@4.1.22(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-phone-input@4.2.51(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-data-provider': 1.3.6(axios@1.16.1)(react@19.2.6)
+      '@hh.ru/magritte-common-flag-emoji-font': 1.0.4(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-cell': 7.2.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-form-helper': 2.1.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-input': 9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-select': 12.8.16(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      libphonenumber-js: 1.11.12
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - axios
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-pincode-input@2.5.13(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-form-helper': 2.1.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      motion: 12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-placeholder@11.1.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button-stack': 4.0.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-title': 8.1.3(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-progress-bar@5.0.23(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-rating-review@3.1.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-rating-smiles@2.0.21(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-rating-stars@2.2.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-rating-review': 3.1.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-scrollable-container@6.2.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-translation': 3.1.0(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-custom-scroll': 2.1.1(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-dot-pages': 4.0.23(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      classnames: 2.3.2
+      motion: 12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-scrollbar@1.0.25(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-segmented@2.1.22(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      motion: 12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-select@12.8.16(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-data-provider': 1.3.6(axios@1.16.1)(react@19.2.6)
+      '@hh.ru/magritte-common-fuzzy-search': 1.0.8
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-translation': 3.1.0(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-action-bar': 5.3.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-bottom-sheet': 9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-cell': 7.2.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-checkable-card': 5.0.27(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-checkbox-radio': 4.1.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-drop': 12.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-input': 9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-modal': 10.1.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-navigation-bar': 10.1.28(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-title': 8.1.3(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-trigger': 4.3.16(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - axios
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-skeleton@3.0.22(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-loading-state': 1.0.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-snackbar@6.3.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-swipe': 3.1.9(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-link': 7.1.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-theme-wrapper': 1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-timer': 1.2.76(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-spacing@2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-stepper@1.3.10(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-strikethrough@1.0.4(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+    transitivePeerDependencies:
+      - classnames
+      - react
+
+  '@hh.ru/magritte-ui-suggest@11.2.35(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-data-provider': 1.3.6(axios@1.16.1)(react@19.2.6)
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-fuzzy-search': 1.0.8
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-bottom-sheet': 9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-card': 8.5.11(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-cell': 7.2.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-chips': 7.0.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-drop': 12.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-input': 9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-link': 7.1.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-navigation-bar': 10.1.28(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-trigger': 4.3.16(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - axios
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-swipe@8.2.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-swipe': 3.1.9(react@19.2.6)
+      '@hh.ru/magritte-common-use-when-font-loaded': 1.0.14(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      '@react-spring/web': 9.7.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-dom
+
+  '@hh.ru/magritte-ui-switch@3.1.18(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-table@4.0.1(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-when-font-loaded': 1.0.14(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-grid': 3.0.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollbar': 1.0.25(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@tanstack/react-virtual': 3.8.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-tabs@7.2.38(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-focus-visible': 0.1.10
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-badge': 4.0.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollable-container': 6.2.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-tooltip': 11.0.19(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-tag@5.3.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-text-list@1.1.33(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-textarea@3.3.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-translation': 3.1.0(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-form-helper': 2.1.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-input': 9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollbar': 1.0.25(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-theme-wrapper@1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+
+  '@hh.ru/magritte-ui-timer@1.2.76(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-title@8.1.3(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+
+  '@hh.ru/magritte-ui-tooltip@11.0.19(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-drop-base': 7.2.7(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-internal-layer-name': 3.4.1
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-dom
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-translate-guard@0.1.19': {}
+
+  '@hh.ru/magritte-ui-tree-selector@5.5.37(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-fuzzy-search': 1.0.8
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-internal-custom-scroll': 2.1.1(react@19.2.6)
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-badge': 4.0.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-card': 8.5.11(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-cell': 7.2.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-checkable-card': 5.0.27(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-checkbox-radio': 4.1.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-input': 9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollbar': 1.0.25(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      '@tanstack/react-virtual': 3.8.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - motion
+      - react-dom
+
+  '@hh.ru/magritte-ui-trigger@4.3.16(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-form-helper': 2.1.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-transition-group
+
+  '@hh.ru/magritte-ui-typography@5.3.1(classnames@2.3.2)(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-use-disabled': 1.0.15(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+
+  '@hh.ru/magritte-ui-upload@4.3.12(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-ui-avatar': 8.2.1(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-mock-component': 1.1.7(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      classnames: 2.3.2
+      react: 19.2.6
+      react-dropzone: 14.3.5(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - react-transition-group
+
+  '@hh.ru/magritte-ui@140.1.1(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(date-fns@4.4.0)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@hh.ru/magritte-common-data-provider': 1.3.6(axios@1.16.1)(react@19.2.6)
+      '@hh.ru/magritte-common-func-utils': 1.3.15(react@19.2.6)
+      '@hh.ru/magritte-common-keyboard': 4.3.3(react@19.2.6)
+      '@hh.ru/magritte-common-mouse': 1.2.0(react@19.2.6)
+      '@hh.ru/magritte-common-resize': 0.2.2(react@19.2.6)
+      '@hh.ru/magritte-common-use-collapsible': 2.0.25(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-common-use-loading-state': 1.0.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-multiple-refs': 1.1.11(react@19.2.6)
+      '@hh.ru/magritte-common-use-translation': 3.1.0(react@19.2.6)
+      '@hh.ru/magritte-design-tokens': 24.7.0
+      '@hh.ru/magritte-fonts': 1.6.0
+      '@hh.ru/magritte-reset-css': 1.2.1
+      '@hh.ru/magritte-types': 5.0.6
+      '@hh.ru/magritte-ui-accordion': 3.1.37(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-action': 6.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-action-bar': 5.3.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-action-list': 8.1.57(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-alert': 4.0.20(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-assistant': 1.0.34(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-avatar': 8.2.1(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-badge': 4.0.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-banner': 6.2.18(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-bottom-sheet': 9.3.34(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-branded-button': 2.3.9(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-breadcrumbs': 7.1.56(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-breakpoint': 6.1.1(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-button': 7.2.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-button-stack': 4.0.7(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-card': 8.5.11(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-cell': 7.2.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-checkable-card': 5.0.27(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-checkbox-radio': 4.1.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-chips': 7.0.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-chips-input': 9.5.16(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-chips-trigger': 4.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-content-overlay': 1.1.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-date-picker': 6.1.48(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(date-fns@4.4.0)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-divider': 3.1.3(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-dot-pages': 4.0.23(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-drop': 12.3.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-floating-button': 3.0.22(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-form-helper': 2.1.10(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-form-label': 8.1.56(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-full-screen-loader': 1.1.20(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-grid': 3.0.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-icon': 14.2.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-input': 9.4.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-layer': 3.2.4(react@19.2.6)
+      '@hh.ru/magritte-ui-layout': 2.0.2(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-link': 7.1.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-loader': 3.0.8(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-map': 1.1.13(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-media-viewer': 1.2.41(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-modal': 10.1.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-nav-bar': 1.3.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-navigation-bar': 10.1.28(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-number-pages': 4.1.22(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-phone-input': 4.2.51(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-pincode-input': 2.5.13(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-placeholder': 11.1.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-progress-bar': 5.0.23(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-rating-review': 3.1.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-rating-smiles': 2.0.21(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-rating-stars': 2.2.21(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollable-container': 6.2.17(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-scrollbar': 1.0.25(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-segmented': 2.1.22(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-select': 12.8.16(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-skeleton': 3.0.22(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-snackbar': 6.3.15(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-spacing': 2.1.18(@hh.ru/browser-api-utils@1.8.1)(react@19.2.6)
+      '@hh.ru/magritte-ui-stepper': 1.3.10(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-strikethrough': 1.0.4(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-suggest': 11.2.35(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-swipe': 8.2.23(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-switch': 3.1.18(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-table': 4.0.1(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-tabs': 7.2.38(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-tag': 5.3.6(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-text-list': 1.1.33(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-textarea': 3.3.24(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-theme-wrapper': 1.1.16(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-timer': 1.2.76(react@19.2.6)
+      '@hh.ru/magritte-ui-title': 8.1.3(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-tooltip': 11.0.19(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-translate-guard': 0.1.19
+      '@hh.ru/magritte-ui-tree-selector': 5.5.37(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-trigger': 4.3.16(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@hh.ru/magritte-ui-typography': 5.3.1(classnames@2.3.2)(react@19.2.6)
+      '@hh.ru/magritte-ui-upload': 4.3.12(@hh.ru/browser-api-utils@1.8.1)(classnames@2.3.2)(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      classnames: 2.3.2
+      motion: 12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      react: 19.2.6
+      react-transition-group: 4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+    transitivePeerDependencies:
+      - '@hh.ru/browser-api-utils'
+      - axios
+      - date-fns
+      - react-dom
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -5357,6 +7914,38 @@ snapshots:
     dependencies:
       playwright: 1.60.0
 
+  '@react-spring/animated@9.7.5(react@19.2.6)':
+    dependencies:
+      '@react-spring/shared': 9.7.5(react@19.2.6)
+      '@react-spring/types': 9.7.5
+      react: 19.2.6
+
+  '@react-spring/core@9.7.5(react@19.2.6)':
+    dependencies:
+      '@react-spring/animated': 9.7.5(react@19.2.6)
+      '@react-spring/shared': 9.7.5(react@19.2.6)
+      '@react-spring/types': 9.7.5
+      react: 19.2.6
+
+  '@react-spring/rafz@9.7.5': {}
+
+  '@react-spring/shared@9.7.5(react@19.2.6)':
+    dependencies:
+      '@react-spring/rafz': 9.7.5
+      '@react-spring/types': 9.7.5
+      react: 19.2.6
+
+  '@react-spring/types@9.7.5': {}
+
+  '@react-spring/web@9.7.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@react-spring/animated': 9.7.5(react@19.2.6)
+      '@react-spring/core': 9.7.5(react@19.2.6)
+      '@react-spring/shared': 9.7.5(react@19.2.6)
+      '@react-spring/types': 9.7.5
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+
   '@reduxjs/toolkit@2.12.0(react-redux@9.3.0(@types/react@19.2.15)(react@19.2.6)(redux@5.0.1))(react@19.2.6)':
     dependencies:
       '@standard-schema/spec': 1.1.0
@@ -5434,6 +8023,14 @@ snapshots:
   '@standard-schema/spec@1.1.0': {}
 
   '@standard-schema/utils@0.3.0': {}
+
+  '@tanstack/react-virtual@3.8.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@tanstack/virtual-core': 3.8.3
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
+
+  '@tanstack/virtual-core@3.8.3': {}
 
   '@testing-library/dom@10.4.1':
     dependencies:
@@ -5619,6 +8216,13 @@ snapshots:
       '@typescript-eslint/types': 8.60.0
       eslint-visitor-keys: 5.0.1
 
+  '@use-gesture/core@10.3.1': {}
+
+  '@use-gesture/react@10.3.1(react@19.2.6)':
+    dependencies:
+      '@use-gesture/core': 10.3.1
+      react: 19.2.6
+
   '@vitejs/plugin-react@6.0.2(@rolldown/plugin-babel@0.2.3(@babel/core@7.29.7)(@babel/runtime@7.29.7)(rolldown@1.0.2)(vite@8.0.14(@types/node@22.19.19)(sass@1.100.0)(yaml@2.9.0)))(babel-plugin-react-compiler@1.0.0)(vite@8.0.14(@types/node@22.19.19)(sass@1.100.0)(yaml@2.9.0))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
@@ -5798,6 +8402,8 @@ snapshots:
 
   asynckit@0.4.0: {}
 
+  attr-accept@2.2.5: {}
+
   available-typed-arrays@1.0.7:
     dependencies:
       possible-typed-array-names: 1.1.0
@@ -5892,6 +8498,8 @@ snapshots:
   chokidar@5.0.0:
     dependencies:
       readdirp: 5.0.0
+
+  classnames@2.3.2: {}
 
   cli-cursor@5.0.0:
     dependencies:
@@ -5989,6 +8597,8 @@ snapshots:
       es-errors: 1.3.0
       is-data-view: 1.0.2
 
+  date-fns@4.4.0: {}
+
   debug@4.4.3:
     dependencies:
       ms: 2.1.3
@@ -6022,6 +8632,11 @@ snapshots:
   dom-accessibility-api@0.5.16: {}
 
   dom-accessibility-api@0.6.3: {}
+
+  dom-helpers@5.2.1:
+    dependencies:
+      '@babel/runtime': 7.29.7
+      csstype: 3.2.3
 
   dunder-proto@1.0.1:
     dependencies:
@@ -6360,6 +8975,10 @@ snapshots:
     dependencies:
       flat-cache: 4.0.1
 
+  file-selector@2.1.2:
+    dependencies:
+      tslib: 2.8.1
+
   fill-range@7.1.1:
     dependencies:
       to-regex-range: 5.0.1
@@ -6395,6 +9014,15 @@ snapshots:
       es-set-tostringtag: 2.1.0
       hasown: 2.0.4
       mime-types: 2.1.35
+
+  framer-motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6):
+    dependencies:
+      motion-dom: 12.40.0
+      motion-utils: 12.39.0
+      tslib: 2.8.1
+    optionalDependencies:
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
 
   fsevents@2.3.2:
     optional: true
@@ -6792,6 +9420,8 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
 
+  libphonenumber-js@1.11.12: {}
+
   lightningcss-android-arm64@1.32.0:
     optional: true
 
@@ -6907,6 +9537,8 @@ snapshots:
 
   mdn-data@2.27.1: {}
 
+  memoize-one@4.0.2: {}
+
   meow@14.1.0: {}
 
   merge-stream@2.0.0: {}
@@ -6937,6 +9569,20 @@ snapshots:
   minimatch@3.1.5:
     dependencies:
       brace-expansion: 1.1.15
+
+  motion-dom@12.40.0:
+    dependencies:
+      motion-utils: 12.39.0
+
+  motion-utils@12.39.0: {}
+
+  motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6):
+    dependencies:
+      framer-motion: 12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      tslib: 2.8.1
+    optionalDependencies:
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
 
   ms@2.1.3: {}
 
@@ -7171,6 +9817,13 @@ snapshots:
       react: 19.2.6
       scheduler: 0.27.0
 
+  react-dropzone@14.3.5(react@19.2.6):
+    dependencies:
+      attr-accept: 2.2.5
+      file-selector: 2.1.2
+      prop-types: 15.8.1
+      react: 19.2.6
+
   react-is@16.13.1: {}
 
   react-is@17.0.2: {}
@@ -7190,6 +9843,15 @@ snapshots:
       react: 19.2.6
       set-cookie-parser: 2.7.2
     optionalDependencies:
+      react-dom: 19.2.6(react@19.2.6)
+
+  react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6):
+    dependencies:
+      '@babel/runtime': 7.29.7
+      dom-helpers: 5.2.1
+      loose-envify: 1.4.0
+      prop-types: 15.8.1
+      react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)
 
   react@19.2.6: {}
@@ -7650,12 +10312,13 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  tslib@2.8.1:
-    optional: true
+  tslib@2.8.1: {}
 
   type-check@0.4.0:
     dependencies:
       prelude-ls: 1.2.1
+
+  type-fest@4.40.1: {}
 
   type-fest@4.41.0: {}
 
