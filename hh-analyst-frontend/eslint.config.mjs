@@ -77,7 +77,7 @@ export default tseslint.config(
         ...globals.es2023,
       },
       parserOptions: {
-        project: ['./tsconfig.app.json', './tsconfig.node.json'],
+        project: ['./tsconfig.app.json', './tsconfig.node.json', './tsconfig.test.json'],
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -198,6 +198,7 @@ export default tseslint.config(
       'vitest/no-disabled-tests': 'error',
       'testing-library/no-debugging-utils': 'error',
       'no-restricted-syntax': 'off',
+      'react-refresh/only-export-components': 'off',
     },
   },
   {
@@ -209,6 +210,14 @@ export default tseslint.config(
       ...playwright.configs['flat/recommended'].rules,
       'playwright/no-focused-test': 'error',
       'playwright/no-skipped-test': 'error',
+      'react-hooks/rules-of-hooks': 'off',
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
+    files: ['tests/**/*.{ts,tsx}', 'vitest.setup.ts'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
 )
