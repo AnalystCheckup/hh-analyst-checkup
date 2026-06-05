@@ -6,8 +6,6 @@ services:
     env_file: .env.dev
     volumes:
       - ./app:/workspace
-    environment:
-      SPRING_PROFILES_ACTIVE: dev
 
   postgres:
     env_file: .env.dev
@@ -15,6 +13,8 @@ services:
       - "5432:5432"
 
   minio:
+    env_file: .env.dev
     ports:
       - "9000:9000"
       - "9001:9001"
+

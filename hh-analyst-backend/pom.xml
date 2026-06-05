@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ru.hh.school.analyst</groupId>
-    <artifactId>school-analyst-app</artifactId>
+    <artifactId>school-analyst-backend</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
