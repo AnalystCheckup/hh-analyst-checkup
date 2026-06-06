@@ -1,3 +1,11 @@
+import { BreakpointProvider } from '@hh.ru/magritte-ui'
+
+import { AppRouter } from './providers/router'
+
 export function App() {
-  return <div />
+  return (
+    <BreakpointProvider>
+      <AppRouter />
+    </BreakpointProvider>
+  )
 }

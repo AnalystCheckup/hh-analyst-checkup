@@ -1,0 +1,50 @@
+.main-error-state {
+  border: 2px solid #eee;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  text-align: center;
+
+  img {
+    width: 100px;
+    height: 100px;
+  }
+
+  h1 {
+    margin-top: 35px;
+    text-align: left;
+    margin-bottom: 27px;
+  }
+
+  &__description {
+    margin: 0;
+    text-align: left;
+  }
+
+  &__action {
+    margin-top: 40px;
+  }
+}
+
+.screen-error-state {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 30px;
+  gap: 24px;
+  overflow-y: auto;
+  position: relative;
+
+  &__footer {
+    position: static;
+    transform: none;
+    z-index: auto;
+    text-align: center;
+  }
+}
+
+@media (max-width: $tablet-screen) {
+  .main-error-state {
+    width: 100%;
+    margin: 0 30px;
+  }
+}

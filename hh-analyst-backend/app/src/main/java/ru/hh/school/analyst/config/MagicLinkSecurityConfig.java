@@ -1,7 +1,12 @@
 package ru.hh.school.analyst.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import ru.hh.school.analyst.exception.SecurityExceptionHandler;
@@ -9,10 +14,15 @@ import ru.hh.school.analyst.exception.SecurityExceptionHandler;
 @Configuration
 public class MagicLinkSecurityConfig {
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityExceptionHandler exceptionHandler) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            SecurityExceptionHandler exceptionHandler
+    ) throws Exception {
         http
+                .cors(cors -> {})
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/users/admins", "/api/magicLinks/send").hasRole("ADMIN")
                         .anyRequest().authenticated()
@@ -20,12 +30,31 @@ public class MagicLinkSecurityConfig {
                 .oneTimeTokenLogin(ott -> ott
                         .tokenGenerationSuccessHandler((request, response, token) -> {})
                         .loginProcessingUrl("/api/auth/magicLink")
-                        .defaultSuccessUrl("/api/profile/complete")
+                        .successHandler((request, response, authentication) -> response.setStatus(HttpServletResponse.SC_NO_CONTENT))
+                        .showDefaultSubmitPage(false)
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(exceptionHandler)
                         .accessDeniedHandler(exceptionHandler)
                 );
         return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(@Value("${app.front-url}") String frontUrl) {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.addAllowedOrigin(frontUrl);
+        configuration.addAllowedMethod("GET");
+        configuration.addAllowedMethod("POST");
+        configuration.addAllowedMethod("PUT");
+        configuration.addAllowedMethod("PATCH");
+        configuration.addAllowedMethod("DELETE");
+        configuration.addAllowedMethod("OPTIONS");
+        configuration.addAllowedHeader("*");
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 }

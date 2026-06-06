@@ -9,22 +9,22 @@
 - integration - связка компонента, роутинга, состояния и API через MSW;
 - e2e - критичный пользовательский сценарий в браузере через Playwright.
 
-2. Моки кладем рядом с кодом, который ими владеет:
+2. MSW fixtures и handlers кладем рядом с кодом, который ими владеет:
 
 ```text
 src/features/example/
   Example.tsx
   Example.test.tsx
-  __mocks__/
-    example.fixtures.ts
-    example.handlers.ts
+  testing/
+    fixtures.ts
+    handlers.ts
 ```
 
-3. В `*.fixtures.ts` храним готовые тела ответов и фабрики данных. В `*.handlers.ts` храним только MSW handlers для этого модуля.
+3. В `testing/fixtures.ts` храним готовые тела ответов и фабрики данных. В `testing/handlers.ts` храним только MSW handlers для этого модуля.
 
 4. Общие handlers, которые нужны всему приложению, лежат в `tests/msw/handlers.ts`. Локальные handlers подключаются в конкретном тесте через `server.use(...)`.
 
-5. В Playwright не дублируем бизнес-данные руками: импортируем fixtures из соседнего `__mocks__` и отдаем их через `mockApi`.
+5. `__mocks__` используем только для автоматического module mocking через `vi.mock(...)`, а не для MSW fixtures и handlers.
 
 ## Unit-тесты
 
@@ -100,7 +100,7 @@ MSW server автоматически включается в `vitest.setup.ts`.
 ```ts
 import { http, HttpResponse } from 'msw'
 
-import { exampleResponse } from './example.fixtures'
+import { exampleResponse } from './testing/fixtures'
 
 export const exampleHandlers = [http.get('/api/example', () => HttpResponse.json(exampleResponse))]
 ```
@@ -115,7 +115,7 @@ import { renderWithProviders } from '../../../tests/render'
 import { server } from '../../../tests/msw/server'
 
 import { Example } from './Example'
-import { exampleHandlers } from './__mocks__/example.handlers'
+import { exampleHandlers } from './testing/handlers'
 
 describe('Example', () => {
   it('renders loaded data', async () => {
@@ -147,7 +147,7 @@ pnpm test:e2e
 
 ```ts
 import { test, expect } from './fixtures'
-import { exampleResponse } from '../../src/features/example/__mocks__/example.fixtures'
+import { exampleResponse } from '../../src/features/example/testing/fixtures'
 
 test('opens example page', async ({ page, mockApi }) => {
   await mockApi.get('/api/example', { body: exampleResponse })
@@ -165,3 +165,4 @@ test('opens example page', async ({ page, mockApi }) => {
 - Один тест может переопределять handler через `server.use(...)`, но после теста MSW сбросит его автоматически.
 - Для error/loading/empty состояний делаем отдельные fixtures: `exampleSuccess`, `exampleEmpty`, `exampleError`.
 - Если endpoint используется многими модулями, переносим handler в `tests/msw/handlers.ts`, но данные все равно лучше держать рядом с доменным владельцем.
+- Для component/unit тестов рядом с самим тестом удобно делать локальный `renderXxx` helper с дефолтными пропсами и переопределяемыми overrides.

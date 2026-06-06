@@ -18,13 +18,13 @@ public class MagicLinkService {
     private final UserService userService;
 
     private final int days;
-    private final String baseUrl;
+    private final String frontUrl;
 
-    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
+    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, @Value("${app.token.durability}") int days, @Value("${app.front-url}") String frontUrl) {
         this.tokenService = tokenService;
         this.userService = userService;
         this.days = days;
-        this.baseUrl = baseUrl;
+        this.frontUrl = frontUrl;
     }
 
     public void processLinks(List<String> emails){
@@ -33,8 +33,12 @@ public class MagicLinkService {
             var generateTokenRequest =  new GenerateOneTimeTokenRequest(email, Duration.ofDays(days));
 
             OneTimeToken token = tokenService.generate(generateTokenRequest);
-            String url = baseUrl + "/api/auth/magic-link?token=" + token.getTokenValue();
-            logger.atInfo().addKeyValue("email", email).log("Magic link sent");
+            String url = normalizeBaseUrl(frontUrl) + "/magic-link?token=" + token.getTokenValue();
+            logger.atInfo().addKeyValue("email", email).addKeyValue("url", url).log("Magic link sent");
         }
+    }
+
+    private static String normalizeBaseUrl(String url) {
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 }

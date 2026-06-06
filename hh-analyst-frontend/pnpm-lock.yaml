@@ -7,6 +7,12 @@ settings:
 importers:
   .:
     dependencies:
+      '@hh.ru/magritte-fonts':
+        specifier: 1.6.0
+        version: 1.6.0
+      '@hh.ru/magritte-reset-css':
+        specifier: 1.2.1
+        version: 1.2.1
       '@hh.ru/magritte-ui':
         specifier: ^140.1.1
         version: 140.1.1(@hh.ru/browser-api-utils@1.8.1)(axios@1.16.1)(classnames@2.3.2)(date-fns@4.4.0)(motion@12.40.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-transition-group@4.4.5(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
