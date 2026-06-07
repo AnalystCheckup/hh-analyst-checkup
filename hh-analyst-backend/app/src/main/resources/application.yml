@@ -10,6 +10,18 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
 
+app:
+  base-url: ${APP_BASE_URL}
+  token:
+    durability: 10
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
 ---
 spring:
   config:
