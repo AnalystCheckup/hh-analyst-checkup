@@ -5,7 +5,7 @@ spring:
     password: ${POSTGRES_PASSWORD}
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: create
     open-in-view: false
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
@@ -35,3 +35,5 @@ spring:
     level:
       ru.hh.school.analyst: DEBUG
       org.hibernate.SQL: DEBUG
+      liquibase: DEBUG
+      org.springframework.boot.autoconfigure.liquibase: DEBUG
