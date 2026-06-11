@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -45,9 +47,11 @@ public class Task {
   @Column(name = "marking_scheme", nullable = false, columnDefinition = "text")
   private String markingScheme;
 
+  @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
 
+  @UpdateTimestamp
   @Column(name = "updated_at", nullable = false)
   private Instant updatedAt;
 
@@ -78,10 +82,6 @@ public class Task {
 
   @PrePersist
   void onCreate() {
-    Instant now = Instant.now();
-    this.createdAt = now;
-    this.updatedAt = now;
-
     if (this.type == null) {
       this.type = TaskType.OPEN;
     }
@@ -89,11 +89,6 @@ public class Task {
     if (this.status == null) {
       this.status = TaskStatus.DRAFT;
     }
-  }
-
-  @PreUpdate
-  void onUpdate() {
-    this.updatedAt = Instant.now();
   }
 
   public void updateDraft(

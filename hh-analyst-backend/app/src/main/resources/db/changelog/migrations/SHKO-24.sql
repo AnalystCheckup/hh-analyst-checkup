@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset garmax-5:001-create-task-table
+--changeset garmax-5:SHKO-24-create-task-table
 create table task (
     id bigserial primary key,
     title varchar(255) not null,

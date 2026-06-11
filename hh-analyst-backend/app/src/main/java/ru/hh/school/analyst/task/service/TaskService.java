@@ -9,7 +9,8 @@ import ru.hh.school.analyst.task.dto.UpdateOpenTaskRequest;
 import ru.hh.school.analyst.task.entity.Task;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.repository.TaskRepository;
-
+import ru.hh.school.analyst.task.exception.TaskNotFoundException;
+import ru.hh.school.analyst.task.exception.TaskStatusConflictException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -63,7 +64,7 @@ public class TaskService {
     Task task = findTaskOrThrow(taskId);
 
     if (!task.isDraft()) {
-      throw new IllegalStateException("Only tasks in DRAFT status can be edited");
+      throw new TaskStatusConflictException("Only tasks in DRAFT status can be edited");
     }
 
     task.updateDraft(
@@ -82,7 +83,7 @@ public class TaskService {
     Task task = findTaskOrThrow(taskId);
 
     if (!task.isDraft()) {
-      throw new IllegalStateException("Only tasks in DRAFT status can be published");
+      throw new TaskStatusConflictException("Only tasks in DRAFT status can be published");
     }
 
     validateTaskBeforePublish(task);
@@ -96,7 +97,7 @@ public class TaskService {
     Task task = findTaskOrThrow(taskId);
 
     if (!task.isPublished()) {
-      throw new IllegalStateException("Only tasks in PUBLISHED status can be archived");
+      throw new TaskStatusConflictException("Only tasks in PUBLISHED status can be archived");
     }
 
     task.archive();
@@ -106,7 +107,7 @@ public class TaskService {
 
   private Task findTaskOrThrow(Long taskId) {
     return taskRepository.findById(taskId)
-        .orElseThrow(() -> new IllegalArgumentException("Task with id " + taskId + " was not found"));
+        .orElseThrow(() -> new TaskNotFoundException(taskId));
   }
 
   private void validateTaskBeforePublish(Task task) {
