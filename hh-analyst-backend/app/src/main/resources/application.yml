@@ -9,6 +9,16 @@ spring:
     open-in-view: false
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
+  servlet:
+    multipart:
+      max-file-size: 40MB
+      max-request-size: 40MB
+
+minio:
+  url: ${MINIO_URL}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket: ${MINIO_BUCKET}
 
 ---
 spring:
@@ -23,3 +33,9 @@ spring:
     level:
       ru.hh.school.analyst: DEBUG
       org.hibernate.SQL: DEBUG
+
+minio:
+  url: http://localhost:9000
+  access-key: minioadmin
+  secret-key: changeme
+  bucket: school-analyst
