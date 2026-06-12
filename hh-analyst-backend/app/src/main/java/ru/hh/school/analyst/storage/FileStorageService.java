@@ -2,6 +2,7 @@ package ru.hh.school.analyst.storage;
 
 import io.minio.BucketExistsArgs;
 import io.minio.GetObjectArgs;
+import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
@@ -9,11 +10,13 @@ import io.minio.RemoveObjectArgs;
 import io.minio.StatObjectArgs;
 import io.minio.StatObjectResponse;
 import io.minio.errors.ErrorResponseException;
+import io.minio.http.Method;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -22,6 +25,7 @@ public class FileStorageService {
 
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
     private static final Pattern EXTENSION_PATTERN = Pattern.compile("\\.[a-zA-Z0-9]{1,10}$");
+    private static final int PRESIGNED_URL_EXPIRY_MINUTES = 15;
 
     private final MinioClient minioClient;
     private final MinioProperties properties;
@@ -82,6 +86,19 @@ public class FileStorageService {
             throw new FileStorageException("Не удалось получить файл из MinIO", e);
         } catch (Exception e) {
             throw new FileStorageException("Не удалось получить файл из MinIO", e);
+        }
+    }
+
+    public String getPresignedUrl(String fileName) {
+        try {
+            return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+                    .method(Method.GET)
+                    .bucket(properties.bucket())
+                    .object(fileName)
+                    .expiry(PRESIGNED_URL_EXPIRY_MINUTES, TimeUnit.MINUTES)
+                    .build());
+        } catch (Exception e) {
+            throw new FileStorageException("Не удалось получить ссылку на файл из MinIO", e);
         }
     }
 

@@ -14,7 +14,7 @@ public class MagicLinkSecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/api/users/admins", "/api/magicLinks/send").hasRole("ADMIN")
+                        .requestMatchers("/api/users/admins", "/api/magicLinks/send", "/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oneTimeTokenLogin(ott -> ott

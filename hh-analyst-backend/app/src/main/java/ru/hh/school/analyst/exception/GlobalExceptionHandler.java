@@ -8,6 +8,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
+import ru.hh.school.analyst.storage.FileNotFoundException;
+import ru.hh.school.analyst.storage.TaskFileNotFoundException;
 
 import java.util.List;
 
@@ -27,6 +29,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(
                 ErrorResponse.withFieldErrors(400, "Bad Request",
                         "Request validation failed", request.getRequestURI(), fieldErrors)
+        );
+    }
+
+    @ExceptionHandler({TaskFileNotFoundException.class, FileNotFoundException.class})
+    public ResponseEntity<ErrorResponse> handleFileNotFound(
+            RuntimeException ex, HttpServletRequest request) {
+
+        return ResponseEntity.status(404).body(
+                ErrorResponse.of(404, "Not Found", ex.getMessage(), request.getRequestURI())
         );
     }
 
