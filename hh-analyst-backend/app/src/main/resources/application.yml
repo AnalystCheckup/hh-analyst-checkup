@@ -20,6 +20,18 @@ minio:
   secret-key: ${MINIO_SECRET_KEY}
   bucket: ${MINIO_BUCKET}
 
+app:
+  base-url: ${APP_BASE_URL}
+  token:
+    durability: 10
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
 ---
 spring:
   config:
