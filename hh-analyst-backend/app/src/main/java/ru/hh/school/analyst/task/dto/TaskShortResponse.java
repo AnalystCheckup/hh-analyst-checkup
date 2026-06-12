@@ -5,7 +5,6 @@ import ru.hh.school.analyst.task.entity.Task;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.entity.TaskType;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 
 @Schema(description = "Краткая информация о задании для списка")
@@ -27,7 +26,7 @@ public record TaskShortResponse(
     TaskStatus status,
 
     @Schema(description = "Максимальный балл", example = "100")
-    BigDecimal maxScore,
+    Integer maxScore,
 
     @Schema(description = "Дата создания задания", example = "2026-06-08T15:20:00Z")
     Instant createdAt,

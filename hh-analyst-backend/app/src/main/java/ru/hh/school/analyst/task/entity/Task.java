@@ -8,12 +8,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -41,8 +39,8 @@ public class Task {
   @Column(name = "status", nullable = false, length = 50)
   private TaskStatus status;
 
-  @Column(name = "max_score", nullable = false, precision = 10, scale = 2)
-  private BigDecimal maxScore;
+  @Column(name = "max_score", nullable = false)
+  private Integer maxScore;
 
   @Column(name = "marking_scheme", nullable = false, columnDefinition = "text")
   private String markingScheme;
@@ -68,7 +66,7 @@ public class Task {
       String title,
       String shortDescription,
       String conditionText,
-      BigDecimal maxScore,
+      Integer maxScore,
       String markingScheme
   ) {
     this.title = title;
@@ -95,7 +93,7 @@ public class Task {
       String title,
       String shortDescription,
       String conditionText,
-      BigDecimal maxScore,
+      Integer maxScore,
       String markingScheme
   ) {
     this.title = title;
@@ -151,7 +149,7 @@ public class Task {
     return status;
   }
 
-  public BigDecimal getMaxScore() {
+  public Integer getMaxScore() {
     return maxScore;
   }
 

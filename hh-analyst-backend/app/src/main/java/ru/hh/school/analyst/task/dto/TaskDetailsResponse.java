@@ -5,7 +5,6 @@ import ru.hh.school.analyst.task.entity.Task;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.entity.TaskType;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 
 @Schema(description = "Детальная информация о задании")
@@ -30,7 +29,7 @@ public record TaskDetailsResponse(
     TaskStatus status,
 
     @Schema(description = "Максимальный балл", example = "100")
-    BigDecimal maxScore,
+    Integer maxScore,
 
     @Schema(description = "Схема оценивания", example = "Correct analysis - 60 points; formatting - 20 points; conclusions - 20 points")
     String markingScheme,

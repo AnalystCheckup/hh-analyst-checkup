@@ -8,7 +8,7 @@ create table task (
     condition_text text not null,
     type varchar(50) not null,
     status varchar(50) not null,
-    max_score numeric(10, 2) not null,
+    max_score integer not null,
     marking_scheme text not null,
     created_at timestamp with time zone not null,
     updated_at timestamp with time zone not null,
@@ -16,7 +16,7 @@ create table task (
     archived_at timestamp with time zone
 );
 
-create index idx_task_status on task(status);
-create index idx_task_created_at on task(created_at);
+create index idx_task_created_at on task(created_at desc);
+create index idx_task_status_created_at on task(status, created_at desc);
 
 --rollback drop table task;
