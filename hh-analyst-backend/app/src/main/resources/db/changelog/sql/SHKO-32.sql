@@ -1,3 +1,6 @@
+--liquibase formatted sql
+
+--changeset SHKO-32:create-file-table
 CREATE TABLE file (
     id BIGSERIAL PRIMARY KEY,
     entity_type VARCHAR(50) NOT NULL,
@@ -11,4 +14,5 @@ CREATE TABLE file (
     CONSTRAINT chk_file_entity_type CHECK (entity_type IN ('TASK', 'SUBMISSION'))
 );
 
+--changeset SHKO-32:create-file-entity-index
 CREATE INDEX idx_file_entity ON file (entity_type, entity_id);

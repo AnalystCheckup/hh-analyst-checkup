@@ -5,8 +5,8 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
 
-    <include file="/db/changelog/sql/SHKO-23.sql"/>
+    <include file="sql/SHKO-23.sql" relativeToChangelogFile="true"/>
 
-    <include file="/db/changelog/sql/SHKO-32.sql"/>
+    <include file="sql/SHKO-32.sql" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

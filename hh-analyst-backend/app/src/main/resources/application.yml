@@ -45,6 +45,8 @@ spring:
     level:
       ru.hh.school.analyst: DEBUG
       org.hibernate.SQL: DEBUG
+      liquibase: DEBUG
+      org.springframework.boot.autoconfigure.liquibase: DEBUG
 
 minio:
   url: http://localhost:9000
