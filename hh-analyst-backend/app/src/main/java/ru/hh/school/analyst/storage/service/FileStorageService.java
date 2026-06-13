@@ -13,16 +13,12 @@ import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.config.properties.MinioProperties;
 import ru.hh.school.analyst.storage.exception.FileStorageException;
 
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Service
 public class FileStorageService {
 
-    private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
-    private static final Pattern EXTENSION_PATTERN = Pattern.compile("\\.[a-zA-Z0-9]{1,10}$");
+    public static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
     private static final int PRESIGNED_URL_EXPIRY_DAYS = 7;
 
     private final MinioClient minioClient;
@@ -50,20 +46,18 @@ public class FileStorageService {
         }
     }
 
-    public String upload(MultipartFile file) {
-        String fileName = generateFileName(file.getOriginalFilename());
+    public void upload(String storageKey, MultipartFile file) {
         String contentType = file.getContentType() != null ? file.getContentType() : DEFAULT_CONTENT_TYPE;
         try (var inputStream = file.getInputStream()) {
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(properties.bucket())
-                    .object(fileName)
+                    .object(storageKey)
                     .stream(inputStream, file.getSize(), -1L)
                     .contentType(contentType)
                     .build());
         } catch (Exception e) {
             throw new FileStorageException("Failed to upload file to MinIO", e);
         }
-        return fileName;
     }
 
     public String getPresignedUrl(String fileName) {
@@ -88,16 +82,5 @@ public class FileStorageService {
         } catch (Exception e) {
             throw new FileStorageException("Failed to delete file from MinIO", e);
         }
-    }
-
-    private String generateFileName(String originalFilename) {
-        String extension = "";
-        if (originalFilename != null) {
-            Matcher matcher = EXTENSION_PATTERN.matcher(originalFilename);
-            if (matcher.find()) {
-                extension = matcher.group();
-            }
-        }
-        return UUID.randomUUID() + extension;
     }
 }

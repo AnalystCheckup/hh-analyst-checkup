@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 
@@ -37,6 +38,15 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(404).body(
                 ErrorResponse.of(404, "Not Found", ex.getMessage(), request.getRequestURI())
+        );
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(
+            MaxUploadSizeExceededException ex, HttpServletRequest request) {
+
+        return ResponseEntity.status(413).body(
+                ErrorResponse.of(413, "Payload Too Large", "Uploaded file exceeds the maximum allowed size", request.getRequestURI())
         );
     }
 

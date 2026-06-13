@@ -41,6 +41,8 @@ public class AdminTaskFileController {
             @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Недостаточно прав",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "413", description = "Файл превышает максимально допустимый размер",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping
