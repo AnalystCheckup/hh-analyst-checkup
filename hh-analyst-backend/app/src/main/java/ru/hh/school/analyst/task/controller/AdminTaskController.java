@@ -21,7 +21,7 @@ import ru.hh.school.analyst.task.dto.TaskDetailsResponse;
 import ru.hh.school.analyst.task.dto.TaskShortResponse;
 import ru.hh.school.analyst.task.dto.UpdateOpenTaskRequest;
 import ru.hh.school.analyst.task.entity.TaskStatus;
-import ru.hh.school.analyst.task.exception.ApiErrorResponse;
+import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.task.service.TaskService;
 
 import java.util.List;
@@ -46,12 +46,12 @@ public class AdminTaskController {
   @ApiResponse(
       responseCode = "400",
       description = "Ошибка валидации",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "500",
       description = "Непредвиденная ошибка сервера",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @PostMapping("/open")
   public TaskDetailsResponse createOpenTask(@Valid @RequestBody CreateOpenTaskRequest request) {
@@ -67,7 +67,7 @@ public class AdminTaskController {
   @ApiResponse(
       responseCode = "500",
       description = "Непредвиденная ошибка сервера",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @GetMapping
   public List<TaskShortResponse> getTasks(@RequestParam(required = false) TaskStatus status) {
@@ -83,12 +83,12 @@ public class AdminTaskController {
   @ApiResponse(
       responseCode = "404",
       description = "Задание не найдено",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "500",
       description = "Непредвиденная ошибка сервера",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @GetMapping("/{taskId}")
   public TaskDetailsResponse getTaskById(@PathVariable Long taskId) {
@@ -104,22 +104,22 @@ public class AdminTaskController {
   @ApiResponse(
       responseCode = "400",
       description = "Ошибка валидации",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "404",
       description = "Задание не найдено",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "409",
       description = "Задание нельзя редактировать в текущем статусе",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "500",
       description = "Непредвиденная ошибка сервера",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @PutMapping("/{taskId}")
   public TaskDetailsResponse updateTask(
@@ -137,17 +137,17 @@ public class AdminTaskController {
   @ApiResponse(
       responseCode = "404",
       description = "Задание не найдено",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "409",
       description = "Задание нельзя опубликовать в текущем статусе",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "500",
       description = "Непредвиденная ошибка сервера",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @PostMapping("/{taskId}/publish")
   public TaskDetailsResponse publishTask(@PathVariable Long taskId) {
@@ -163,17 +163,17 @@ public class AdminTaskController {
   @ApiResponse(
       responseCode = "404",
       description = "Задание не найдено",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "409",
       description = "Задание нельзя архивировать в текущем статусе",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "500",
       description = "Непредвиденная ошибка сервера",
-      content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @PostMapping("/{taskId}/archive")
   public TaskDetailsResponse archiveTask(@PathVariable Long taskId) {
