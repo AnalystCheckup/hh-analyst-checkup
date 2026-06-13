@@ -1,4 +1,4 @@
-package ru.hh.school.analyst.storage;
+package ru.hh.school.analyst.storage.exception;
 
 public class FileStorageException extends RuntimeException {
 

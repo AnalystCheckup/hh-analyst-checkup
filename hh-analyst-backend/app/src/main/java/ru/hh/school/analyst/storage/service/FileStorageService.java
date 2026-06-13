@@ -1,19 +1,17 @@
-package ru.hh.school.analyst.storage;
+package ru.hh.school.analyst.storage.service;
 
 import io.minio.BucketExistsArgs;
-import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
-import io.minio.StatObjectArgs;
-import io.minio.StatObjectResponse;
-import io.minio.errors.ErrorResponseException;
 import io.minio.http.Method;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import ru.hh.school.analyst.config.properties.MinioProperties;
+import ru.hh.school.analyst.storage.exception.FileStorageException;
 
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -25,7 +23,7 @@ public class FileStorageService {
 
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
     private static final Pattern EXTENSION_PATTERN = Pattern.compile("\\.[a-zA-Z0-9]{1,10}$");
-    private static final int PRESIGNED_URL_EXPIRY_MINUTES = 15;
+    private static final int PRESIGNED_URL_EXPIRY_DAYS = 7;
 
     private final MinioClient minioClient;
     private final MinioProperties properties;
@@ -48,7 +46,7 @@ public class FileStorageService {
                         .build());
             }
         } catch (Exception e) {
-            throw new FileStorageException("Не удалось проверить/создать bucket в MinIO", e);
+            throw new FileStorageException("Failed to check/create bucket in MinIO", e);
         }
     }
 
@@ -63,30 +61,9 @@ public class FileStorageService {
                     .contentType(contentType)
                     .build());
         } catch (Exception e) {
-            throw new FileStorageException("Не удалось загрузить файл в MinIO", e);
+            throw new FileStorageException("Failed to upload file to MinIO", e);
         }
         return fileName;
-    }
-
-    public StoredFile download(String fileName) {
-        try {
-            StatObjectResponse stat = minioClient.statObject(StatObjectArgs.builder()
-                    .bucket(properties.bucket())
-                    .object(fileName)
-                    .build());
-            var content = minioClient.getObject(GetObjectArgs.builder()
-                    .bucket(properties.bucket())
-                    .object(fileName)
-                    .build());
-            return new StoredFile(content, stat.contentType(), stat.size());
-        } catch (ErrorResponseException e) {
-            if ("NoSuchKey".equals(e.errorResponse().code())) {
-                throw new FileNotFoundException(fileName);
-            }
-            throw new FileStorageException("Не удалось получить файл из MinIO", e);
-        } catch (Exception e) {
-            throw new FileStorageException("Не удалось получить файл из MinIO", e);
-        }
     }
 
     public String getPresignedUrl(String fileName) {
@@ -95,10 +72,10 @@ public class FileStorageService {
                     .method(Method.GET)
                     .bucket(properties.bucket())
                     .object(fileName)
-                    .expiry(PRESIGNED_URL_EXPIRY_MINUTES, TimeUnit.MINUTES)
+                    .expiry(PRESIGNED_URL_EXPIRY_DAYS, TimeUnit.DAYS)
                     .build());
         } catch (Exception e) {
-            throw new FileStorageException("Не удалось получить ссылку на файл из MinIO", e);
+            throw new FileStorageException("Failed to get presigned URL from MinIO", e);
         }
     }
 
@@ -109,7 +86,7 @@ public class FileStorageService {
                     .object(fileName)
                     .build());
         } catch (Exception e) {
-            throw new FileStorageException("Не удалось удалить файл из MinIO", e);
+            throw new FileStorageException("Failed to delete file from MinIO", e);
         }
     }
 

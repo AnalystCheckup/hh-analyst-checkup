@@ -8,8 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.storage.FileNotFoundException;
-import ru.hh.school.analyst.storage.TaskFileNotFoundException;
+import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 
 import java.util.List;
 
@@ -32,7 +31,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    @ExceptionHandler({TaskFileNotFoundException.class, FileNotFoundException.class})
+    @ExceptionHandler(FileRecordNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleFileNotFound(
             RuntimeException ex, HttpServletRequest request) {
 
@@ -45,9 +44,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleGeneral(
             Exception ex, HttpServletRequest request) {
 
+        logger.error("Unhandled exception on request {}", request.getRequestURI(), ex);
+
         return ResponseEntity.internalServerError().body(
                 ErrorResponse.of(500, "Internal Server Error",
-                        ex.getMessage(), request.getRequestURI())
+                        "Internal server error", request.getRequestURI())
         );
     }
 }

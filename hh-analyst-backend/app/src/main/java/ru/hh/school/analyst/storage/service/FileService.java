@@ -1,0 +1,56 @@
+package ru.hh.school.analyst.storage.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
+import ru.hh.school.analyst.storage.dto.FileResponse;
+import ru.hh.school.analyst.storage.entity.EntityType;
+import ru.hh.school.analyst.storage.entity.File;
+import ru.hh.school.analyst.storage.repository.FileRepository;
+
+import java.util.List;
+
+@Service
+public class FileService {
+
+    private final FileRepository fileRepository;
+    private final FileStorageService fileStorageService;
+
+    public FileService(FileRepository fileRepository, FileStorageService fileStorageService) {
+        this.fileRepository = fileRepository;
+        this.fileStorageService = fileStorageService;
+    }
+
+    @Transactional
+    public FileResponse uploadFile(EntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
+        String storageKey = fileStorageService.upload(file);
+        File newFile = new File(
+                entityType,
+                entityId,
+                uploadedBy.getId(),
+                storageKey,
+                file.getOriginalFilename(),
+                file.getContentType(),
+                file.getSize()
+        );
+        File savedFile = fileRepository.save(newFile);
+        return FileResponse.from(savedFile, fileStorageService.getPresignedUrl(savedFile.getStorageKey()));
+    }
+
+    @Transactional
+    public void deleteFile(EntityType entityType, Long entityId, Long fileId) {
+        File file = fileRepository.findByIdAndEntityTypeAndEntityId(fileId, entityType, entityId)
+                .orElseThrow(() -> new FileRecordNotFoundException(fileId));
+        fileStorageService.delete(file.getStorageKey());
+        fileRepository.delete(file);
+    }
+
+    @Transactional(readOnly = true)
+    public List<FileResponse> getFiles(EntityType entityType, Long entityId) {
+        return fileRepository.findAllByEntityTypeAndEntityIdOrderByUploadedAtAsc(entityType, entityId).stream()
+                .map(file -> FileResponse.from(file, fileStorageService.getPresignedUrl(file.getStorageKey())))
+                .toList();
+    }
+}

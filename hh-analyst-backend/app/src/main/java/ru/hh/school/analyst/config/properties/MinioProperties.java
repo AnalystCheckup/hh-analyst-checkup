@@ -1,4 +1,4 @@
-package ru.hh.school.analyst.storage;
+package ru.hh.school.analyst.config.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

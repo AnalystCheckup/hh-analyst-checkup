@@ -10,11 +10,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 @Entity
-@Table(name = "task_file")
-public class TaskFile {
+@Table(name = "file")
+public class File {
 
     private static final int MAX_ORIGINAL_NAME_LENGTH = 255;
 
@@ -47,13 +47,13 @@ public class TaskFile {
 
     @CreationTimestamp
     @Column(name = "uploaded_at", nullable = false)
-    private OffsetDateTime uploadedAt;
+    private Instant uploadedAt;
 
-    protected TaskFile() {
+    protected File() {
     }
 
-    public TaskFile(EntityType entityType, Long entityId, Long uploadedBy, String storageKey,
-                     String originalName, String contentType, long sizeBytes) {
+    public File(EntityType entityType, Long entityId, Long uploadedBy, String storageKey,
+                 String originalName, String contentType, long sizeBytes) {
         this.entityType = entityType;
         this.entityId = entityId;
         this.uploadedBy = uploadedBy;
@@ -97,7 +97,7 @@ public class TaskFile {
         return sizeBytes;
     }
 
-    public OffsetDateTime getUploadedAt() {
+    public Instant getUploadedAt() {
         return uploadedAt;
     }
 }

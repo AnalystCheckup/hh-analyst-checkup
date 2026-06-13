@@ -13,8 +13,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.storage.dto.TaskFileResponse;
-import ru.hh.school.analyst.storage.service.TaskFileService;
+import ru.hh.school.analyst.storage.dto.FileResponse;
+import ru.hh.school.analyst.storage.entity.EntityType;
+import ru.hh.school.analyst.storage.service.FileService;
 
 import java.util.List;
 
@@ -22,10 +23,10 @@ import java.util.List;
 @RequestMapping("/api/tasks/{taskId}/files")
 @Tag(name = "Файлы задания", description = "Файлы условия задания")
 public class TaskFileController {
-    private final TaskFileService taskFileService;
+    private final FileService fileService;
 
-    public TaskFileController(TaskFileService taskFileService) {
-        this.taskFileService = taskFileService;
+    public TaskFileController(FileService fileService) {
+        this.fileService = fileService;
     }
 
     @Operation(
@@ -34,12 +35,17 @@ public class TaskFileController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Список файлов получен",
-                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = TaskFileResponse.class)))),
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = FileResponse.class)))),
             @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Недостаточно прав",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @GetMapping
-    public ResponseEntity<List<TaskFileResponse>> getFiles(@PathVariable Long taskId) {
-        return ResponseEntity.ok(taskFileService.getConditionFiles(taskId));
+    public ResponseEntity<List<FileResponse>> getFiles(@PathVariable Long taskId) {
+        // TODO: временно доступно только ADMIN (см. MagicLinkSecurityConfig).
+        // Когда появится логика назначения заданий кандидатам, открыть доступ кандидатам
+        // с проверкой, что задание им назначено, и taskService.ensureTaskIsPublished(taskId)
+        return ResponseEntity.ok(fileService.getFiles(EntityType.TASK, taskId));
     }
 }

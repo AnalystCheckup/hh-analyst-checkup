@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,17 +18,18 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.storage.dto.TaskFileResponse;
-import ru.hh.school.analyst.storage.service.TaskFileService;
+import ru.hh.school.analyst.storage.dto.FileResponse;
+import ru.hh.school.analyst.storage.entity.EntityType;
+import ru.hh.school.analyst.storage.service.FileService;
 
 @RestController
 @RequestMapping("/api/admin/tasks/{taskId}/files")
 @Tag(name = "Файлы задания (админ)", description = "Управление файлами условия задания")
 public class AdminTaskFileController {
-    private final TaskFileService taskFileService;
+    private final FileService fileService;
 
-    public AdminTaskFileController(TaskFileService taskFileService) {
-        this.taskFileService = taskFileService;
+    public AdminTaskFileController(FileService fileService) {
+        this.fileService = fileService;
     }
 
     @Operation(
@@ -35,18 +37,19 @@ public class AdminTaskFileController {
             description = "Прикрепляет файл к условию задания. Доступно только для заданий в статусе DRAFT. Требует роль ADMIN."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Файл успешно загружен"),
+            @ApiResponse(responseCode = "201", description = "Файл успешно загружен"),
             @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Недостаточно прав",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping
-    public ResponseEntity<TaskFileResponse> uploadFile(
+    public ResponseEntity<FileResponse> uploadFile(
             @PathVariable Long taskId,
             @RequestParam("file") MultipartFile file,
             @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(taskFileService.uploadConditionFile(taskId, file, user));
+        // TODO: taskService.ensureTaskIsDraft(taskId), когда появится сущность Task (SHKO-24)
+        return ResponseEntity.status(HttpStatus.CREATED).body(fileService.uploadFile(EntityType.TASK, taskId, file, user));
     }
 
     @Operation(
@@ -54,7 +57,7 @@ public class AdminTaskFileController {
             description = "Удаляет файл из условия задания. Доступно только для заданий в статусе DRAFT. Требует роль ADMIN."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Файл успешно удалён"),
+            @ApiResponse(responseCode = "204", description = "Файл успешно удалён"),
             @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Недостаточно прав",
@@ -64,7 +67,8 @@ public class AdminTaskFileController {
     })
     @DeleteMapping("/{fileId}")
     public ResponseEntity<Void> deleteFile(@PathVariable Long taskId, @PathVariable Long fileId) {
-        taskFileService.deleteConditionFile(taskId, fileId);
-        return ResponseEntity.ok().build();
+        // TODO: taskService.ensureTaskIsDraft(taskId), когда появится сущность Task (SHKO-24)
+        fileService.deleteFile(EntityType.TASK, taskId, fileId);
+        return ResponseEntity.noContent().build();
     }
 }

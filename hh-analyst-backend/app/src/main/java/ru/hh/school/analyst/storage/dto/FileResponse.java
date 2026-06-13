@@ -1,12 +1,12 @@
 package ru.hh.school.analyst.storage.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import ru.hh.school.analyst.storage.entity.TaskFile;
+import ru.hh.school.analyst.storage.entity.File;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 @Schema(description = "Файл, прикреплённый к заданию")
-public record TaskFileResponse(
+public record FileResponse(
 
         @Schema(description = "Идентификатор файла", example = "12")
         Long id,
@@ -21,16 +21,20 @@ public record TaskFileResponse(
         long sizeBytes,
 
         @Schema(description = "Дата загрузки файла", example = "2026-06-08T15:20:00Z")
-        OffsetDateTime uploadedAt
+        Instant uploadedAt,
+
+        @Schema(description = "Presigned URL для скачивания файла из MinIO", example = "http://localhost:9000/school-analyst/...")
+        String url
 ) {
 
-    public static TaskFileResponse from(TaskFile file) {
-        return new TaskFileResponse(
+    public static FileResponse from(File file, String url) {
+        return new FileResponse(
                 file.getId(),
                 file.getOriginalName(),
                 file.getContentType(),
                 file.getSizeBytes(),
-                file.getUploadedAt()
+                file.getUploadedAt(),
+                url
         );
     }
 }

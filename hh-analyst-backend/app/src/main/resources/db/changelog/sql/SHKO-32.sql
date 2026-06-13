@@ -1,4 +1,4 @@
-CREATE TABLE task_file (
+CREATE TABLE file (
     id BIGSERIAL PRIMARY KEY,
     entity_type VARCHAR(50) NOT NULL,
     entity_id BIGINT NOT NULL,
@@ -8,7 +8,7 @@ CREATE TABLE task_file (
     content_type VARCHAR(100) NOT NULL,
     size_bytes BIGINT NOT NULL,
     uploaded_at TIMESTAMPTZ NOT NULL,
-    CONSTRAINT chk_task_file_entity_type CHECK (entity_type IN ('CONDITION', 'SUBMISSION'))
+    CONSTRAINT chk_file_entity_type CHECK (entity_type IN ('TASK', 'SUBMISSION'))
 );
 
-CREATE INDEX idx_task_file_entity ON task_file (entity_type, entity_id);
+CREATE INDEX idx_file_entity ON file (entity_type, entity_id);
