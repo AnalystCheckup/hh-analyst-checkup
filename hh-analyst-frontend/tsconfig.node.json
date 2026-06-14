@@ -40,7 +40,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitOverride": true,
-    "erasableSyntaxOnly": true,
+    "erasableSyntaxOnly": false,
     "isolatedModules": true,
     "noFallthroughCasesInSwitch": true
   },

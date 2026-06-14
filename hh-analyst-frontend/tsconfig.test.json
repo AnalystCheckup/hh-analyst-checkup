@@ -1,7 +1,25 @@
 {
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
-    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
+    "paths": {
+      "@": ["src"],
+      "@/*": ["src/*"],
+      "@app": ["src/app"],
+      "@app/*": ["src/app/*"],
+      "@pages": ["src/pages"],
+      "@pages/*": ["src/pages/*"],
+      "@widgets": ["src/widgets"],
+      "@widgets/*": ["src/widgets/*"],
+      "@features": ["src/features"],
+      "@features/*": ["src/features/*"],
+      "@entities": ["src/entities"],
+      "@entities/*": ["src/entities/*"],
+      "@shared": ["src/shared"],
+      "@shared/*": ["src/shared/*"],
+      "@tests": ["tests"],
+      "@tests/*": ["tests/*"]
+    }
   },
   "include": [
     "src/**/*.test.ts",
@@ -10,5 +28,6 @@
     "tests/**/*.ts",
     "tests/**/*.tsx",
     "vitest.setup.ts"
-  ]
+  ],
+  "exclude": []
 }

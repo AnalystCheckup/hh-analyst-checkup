@@ -32,6 +32,7 @@ minio:
 
 app:
   base-url: ${APP_BASE_URL}
+  front-url: ${APP_FRONT_URL}
   token:
     durability: 10
 
