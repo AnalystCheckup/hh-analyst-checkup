@@ -1,2 +1,93 @@
 # hh-analyst-checkup
+
 система отбора в школу аналитиков hh.ru
+
+## Docker
+
+Команды выполняются из корня репозитория.
+
+### Development
+
+Поднять весь dev-контур:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+Поднять только backend-инфраструктуру:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d postgres minio
+```
+
+Поднять backend вместе с инфраструктурой:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --build postgres minio app
+```
+
+Поднять frontend в Docker:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d frontend
+```
+
+Dev-адреса:
+
+- frontend: http://localhost:5173
+- backend: http://localhost:8080
+- postgres: localhost:5433
+- minio: http://localhost:9000
+- minio console: http://localhost:9001
+
+Остановить dev-контур:
+
+```bash
+docker compose -f docker-compose.dev.yml down
+```
+
+### Production
+
+Поднять production-контур:
+
+```bash
+docker compose -f docker-compose.yml up -d --build
+```
+
+Поднять только backend-инфраструктуру:
+
+```bash
+docker compose -f docker-compose.yml up -d postgres minio
+```
+
+Поднять backend вместе с инфраструктурой:
+
+```bash
+docker compose -f docker-compose.yml up -d --build postgres minio app
+```
+
+Поднять frontend production-сборкой:
+
+```bash
+docker compose -f docker-compose.yml up -d --build frontend
+```
+
+Production-адреса:
+
+- frontend: http://localhost
+- backend: http://localhost:8080
+- minio: http://localhost:9000
+- minio console: http://localhost:9001
+
+Остановить production-контур:
+
+```bash
+docker compose -f docker-compose.yml down
+```
+
+### Проверка конфигурации
+
+```bash
+docker compose -f docker-compose.dev.yml config
+docker compose -f docker-compose.yml config
+```
