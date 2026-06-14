@@ -9,6 +9,9 @@ export default defineConfig({
     preprocessorOptions: {
       scss: {
         additionalData: `@use "@/app/styles/variables" as *;\n`,
+      },
+    },
+  },
   server: {
     proxy: {
       '/api': {

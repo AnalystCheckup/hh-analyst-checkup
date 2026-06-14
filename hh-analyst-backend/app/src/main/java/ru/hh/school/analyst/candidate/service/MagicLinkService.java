@@ -28,7 +28,7 @@ public class MagicLinkService {
         this.userService = userService;
         this.mailService = mailService;
         this.days = days;
-        this.frontUrl = frontUrl;
+        this.frontUrl = normalizeBaseUrl(baseUrl);
     }
 
     public void processLinks(List<String> emails){
@@ -37,7 +37,7 @@ public class MagicLinkService {
             var generateTokenRequest =  new GenerateOneTimeTokenRequest(email, Duration.ofDays(days));
 
             OneTimeToken token = tokenService.generate(generateTokenRequest);
-            String url = baseUrl + "/api/auth/magicLink?token=" + token.getTokenValue();
+            String url = frontUrl + "/api/auth/magicLink?token=" + token.getTokenValue();
 
             var mailMessage = new MailMessage(email, "Invite link", url);
             mailService.send(mailMessage);
