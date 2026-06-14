@@ -1,10 +1,18 @@
 spring:
   datasource:
-    url: jdbc:postgresql://127.0.0.1:15432/school_analyst
+    url: jdbc:postgresql://localhost:5433/school_analyst
     username: school_analyst_user
     password: changeme
+
+minio:
+  url: http://localhost:9000
+  access-key: minioadmin
+  secret-key: changeme
+  bucket: school-analyst
 
 logging:
   level:
     ru.hh.school.analyst: DEBUG
     org.hibernate.SQL: DEBUG
+    liquibase: DEBUG
+    org.springframework.boot.autoconfigure.liquibase: DEBUG

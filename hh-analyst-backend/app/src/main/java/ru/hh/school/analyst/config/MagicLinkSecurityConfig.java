@@ -14,7 +14,9 @@ public class MagicLinkSecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/api/users/admins", "/api/magicLinks/send").hasRole("ADMIN")
+                        // TODO: "/api/tasks/*/files" временно только для ADMIN, открыть кандидатам,
+                        // когда появится логика назначения заданий кандидатам (from SHKO-24)
+                        .requestMatchers("/api/users/admins", "/api/magicLinks/send", "/api/admin/**", "/api/tasks/*/files").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oneTimeTokenLogin(ott -> ott
