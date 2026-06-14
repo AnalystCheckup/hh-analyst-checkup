@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/school_analyst
+    url: jdbc:postgresql://localhost:5433/school_analyst
     username: school_analyst_user
     password: changeme
 
