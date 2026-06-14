@@ -116,6 +116,15 @@ public class TaskService {
     return TaskDetailsResponse.from(task);
   }
 
+  @Transactional(readOnly = true)
+  public void ensureTaskIsDraft(Long taskId) {
+    Task task = findTaskOrThrow(taskId);
+
+    if (task.getStatus() != TaskStatus.DRAFT) {
+      throw new TaskValidationException("Task files can only be modified while the task is in DRAFT status");
+    }
+  }
+
   private Task findTaskOrThrow(Long taskId) {
     return taskRepository.findById(taskId)
         .orElseThrow(() -> new TaskNotFoundException(taskId));
