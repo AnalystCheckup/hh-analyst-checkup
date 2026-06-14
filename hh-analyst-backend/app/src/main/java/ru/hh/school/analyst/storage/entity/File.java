@@ -25,7 +25,7 @@ public class File {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "entity_type", nullable = false, length = 50)
-    private EntityType entityType;
+    private FileEntityType entityType;
 
     @Column(name = "entity_id", nullable = false)
     private Long entityId;
@@ -52,7 +52,7 @@ public class File {
     protected File() {
     }
 
-    public File(EntityType entityType, Long entityId, Long uploadedBy, String storageKey,
+    public File(FileEntityType entityType, Long entityId, Long uploadedBy, String storageKey,
                  String originalName, String contentType, long sizeBytes) {
         this.entityType = entityType;
         this.entityId = entityId;
@@ -69,7 +69,7 @@ public class File {
         return id;
     }
 
-    public EntityType getEntityType() {
+    public FileEntityType getEntityType() {
         return entityType;
     }
 

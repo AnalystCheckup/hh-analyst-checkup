@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.storage.dto.FileResponse;
-import ru.hh.school.analyst.storage.entity.EntityType;
+import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.service.FileService;
 
 @RestController
@@ -51,7 +51,7 @@ public class AdminTaskFileController {
             @RequestParam("file") MultipartFile file,
             @AuthenticationPrincipal User user) {
         // TODO: taskService.ensureTaskIsDraft(taskId), когда появится сущность Task (SHKO-24)
-        return ResponseEntity.status(HttpStatus.CREATED).body(fileService.uploadFile(EntityType.TASK, taskId, file, user));
+        return ResponseEntity.status(HttpStatus.CREATED).body(fileService.uploadFile(FileEntityType.TASK, taskId, file, user));
     }
 
     @Operation(
@@ -70,7 +70,7 @@ public class AdminTaskFileController {
     @DeleteMapping("/{fileId}")
     public ResponseEntity<Void> deleteFile(@PathVariable Long taskId, @PathVariable Long fileId) {
         // TODO: taskService.ensureTaskIsDraft(taskId), когда появится сущность Task (SHKO-24)
-        fileService.deleteFile(EntityType.TASK, taskId, fileId);
+        fileService.deleteFile(FileEntityType.TASK, taskId, fileId);
         return ResponseEntity.noContent().build();
     }
 }

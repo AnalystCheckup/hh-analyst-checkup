@@ -5,7 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.storage.dto.FileResponse;
-import ru.hh.school.analyst.storage.entity.EntityType;
+import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 import ru.hh.school.analyst.storage.repository.FileRepository;
@@ -26,7 +26,7 @@ public class FileService {
     }
 
     @Transactional
-    public FileResponse uploadFile(EntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
+    public FileResponse uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
         // TODO: валидация типа файла (whitelist PDF/JPEG/PNG/XLSX)
 
         String sanitizedName = FilenameSanitizer.sanitize(file.getOriginalFilename());
@@ -51,7 +51,7 @@ public class FileService {
     }
 
     @Transactional
-    public void deleteFile(EntityType entityType, Long entityId, Long fileId) {
+    public void deleteFile(FileEntityType entityType, Long entityId, Long fileId) {
         File file = fileRepository.findByIdAndEntityTypeAndEntityId(fileId, entityType, entityId)
                 .orElseThrow(() -> new FileRecordNotFoundException(fileId));
         fileStorageService.delete(file.getStorageKey());
@@ -59,7 +59,7 @@ public class FileService {
     }
 
     @Transactional(readOnly = true)
-    public List<FileResponse> getFiles(EntityType entityType, Long entityId) {
+    public List<FileResponse> getFiles(FileEntityType entityType, Long entityId) {
         return fileRepository.findAllByEntityTypeAndEntityIdOrderByUploadedAtAsc(entityType, entityId).stream()
                 .map(file -> FileResponse.from(file, fileStorageService.getPresignedUrl(file.getStorageKey())))
                 .toList();
