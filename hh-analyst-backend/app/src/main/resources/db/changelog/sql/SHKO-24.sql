@@ -10,8 +10,8 @@ create table task (
     status varchar(50) not null,
     max_score integer not null,
     marking_scheme text not null,
-    created_at timestamp with time zone not null,
-    updated_at timestamp with time zone not null,
+    created_at timestamp with time zone not null default now(),
+    updated_at timestamp with time zone not null default now(),
     published_at timestamp with time zone,
     archived_at timestamp with time zone
 );
