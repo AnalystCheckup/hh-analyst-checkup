@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:15432/school_analyst
+    username: school_analyst_user
+    password: changeme
+
+logging:
+  level:
+    ru.hh.school.analyst: DEBUG
+    org.hibernate.SQL: DEBUG

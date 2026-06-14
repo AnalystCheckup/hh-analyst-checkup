@@ -17,29 +17,32 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
-    @Bean
-    public OpenAPI customOpenAPI() {
-        return new OpenAPI()
-                .info(new Info().title("AnalystCheckup API").version("1.0.0"))
-                .path("/api/auth/magicLink", new PathItem()
-                        .post(new Operation()
-                                .addTagsItem("Аутентификация")
-                                .summary("Вход по Magic Link")
-                                .description("Принимает токен как параметр запроса, аутентифицирует пользователя и возвращает сессию.")
-                                .addParametersItem(new QueryParameter()
-                                        .name("token")
-                                        .required(true)
-                                        .schema(new StringSchema().example("OW43hOsjGVg6x-0Bk7WKlaOPzsVZJzHkOe_4kSc6nMY"))
-                                )
-                                .responses(new ApiResponses()
-                                        .addApiResponse("302", new ApiResponse()
-                                                .description("Успешная аутентификация, редирект на страницу регистрации"))
-                                        .addApiResponse("401", new ApiResponse()
-                                                .description("Невалидный или просроченный токен")
-                                                .content(new Content().addMediaType("application/json",
-                                                        new MediaType().schema(new Schema<>().$ref("#/components/schemas/ErrorResponse")))))
-                                )
-                        )
-                );
-    }
+  @Bean
+  public OpenAPI customOpenAPI() {
+    return new OpenAPI()
+        .info(new Info()
+            .title("AnalystCheckup API")
+            .version("1.0.0")
+            .description("API веб-платформы для управления отбором кандидатов в Школу Аналитиков."))
+        .path("/api/auth/magicLink", new PathItem()
+            .post(new Operation()
+                .addTagsItem("Аутентификация")
+                .summary("Вход по Magic Link")
+                .description("Принимает токен как параметр запроса, аутентифицирует пользователя и возвращает сессию.")
+                .addParametersItem(new QueryParameter()
+                    .name("token")
+                    .required(true)
+                    .schema(new StringSchema().example("OW43hOsjGVg6x-0Bk7WKlaOPzsVZJzHkOe_4kSc6nMY"))
+                )
+                .responses(new ApiResponses()
+                    .addApiResponse("302", new ApiResponse()
+                        .description("Успешная аутентификация, редирект на страницу регистрации"))
+                    .addApiResponse("401", new ApiResponse()
+                        .description("Невалидный или просроченный токен")
+                        .content(new Content().addMediaType("application/json",
+                            new MediaType().schema(new Schema<>().$ref("#/components/schemas/ErrorResponse")))))
+                )
+            )
+        );
+  }
 }
