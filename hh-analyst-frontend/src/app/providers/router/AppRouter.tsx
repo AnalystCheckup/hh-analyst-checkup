@@ -6,6 +6,7 @@ import { RegisterPage } from '@pages/register'
 
 import { PrivateRoute } from './PrivateRoute'
 
+import { AdminPage } from '@/pages/admin-panel'
 import { ForbiddenPage } from '@/pages/fordidden'
 import { NotFoundPage } from '@/pages/not-found'
 import { UnauthorizedPage } from '@/pages/unauthorized/UnauthorizedPage'
@@ -15,7 +16,14 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<RegisterPage />} />
       <Route path="/magic-link" element={<MagicLinkPage />} />
-
+      <Route
+        path="/admin-panel"
+        element={
+          <PrivateRoute>
+            <AdminPage />
+          </PrivateRoute>
+        }
+      />
       <Route
         path="/profile"
         element={
