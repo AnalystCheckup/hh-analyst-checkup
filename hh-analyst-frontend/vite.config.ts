@@ -9,6 +9,11 @@ export default defineConfig({
     preprocessorOptions: {
       scss: {
         additionalData: `@use "@/app/styles/variables" as *;\n`,
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080',
+        changeOrigin: true,
       },
     },
   },

@@ -1,4 +1,4 @@
-CREATE TABLE users (
+CREATE TABLE account_user (
     id BIGSERIAL PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
     first_name VARCHAR(255),
