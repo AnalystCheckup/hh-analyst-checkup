@@ -5,11 +5,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.MailSendException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
+import ru.hh.school.analyst.mail.exception.MailFormattingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
@@ -113,6 +115,40 @@ public class GlobalExceptionHandler {
     return ResponseEntity
         .status(HttpStatus.CONFLICT)
         .body(response);
+  }
+
+  @ExceptionHandler(MailSendException.class)
+  public ResponseEntity<ErrorResponse> handleMailSend(
+          MailSendException exception,
+          HttpServletRequest request
+  ) {
+      ErrorResponse response = ErrorResponse.of(
+              HttpStatus.SERVICE_UNAVAILABLE.value(),
+              HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase(),
+              exception.getMessage(),
+              request.getRequestURI()
+      );
+
+      return ResponseEntity
+              .status(HttpStatus.SERVICE_UNAVAILABLE)
+              .body(response);
+  }
+
+  @ExceptionHandler(MailFormattingException.class)
+  public ResponseEntity<ErrorResponse> handleMailFormatting(
+          MailFormattingException exception,
+          HttpServletRequest request
+  ) {
+      ErrorResponse response = ErrorResponse.of(
+              HttpStatus.BAD_REQUEST.value(),
+              HttpStatus.BAD_REQUEST.getReasonPhrase(),
+              exception.getMessage(),
+              request.getRequestURI()
+      );
+
+      return ResponseEntity
+              .status(HttpStatus.BAD_REQUEST)
+              .body(response);
   }
 
   @ExceptionHandler(Exception.class)
