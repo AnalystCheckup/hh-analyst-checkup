@@ -43,16 +43,3 @@ springdoc:
   swagger-ui:
     enabled: true
     path: /swagger-ui.html
-
-spring:
-  config:
-    activate:
-      on-profile: dev
-  datasource:
-    url: jdbc:postgresql://localhost:5432/school_analyst
-    username: school_analyst_user
-    password: changeme
-  logging:
-    level:
-      ru.hh.school.analyst: DEBUG
-      org.hibernate.SQL: DEBUG
