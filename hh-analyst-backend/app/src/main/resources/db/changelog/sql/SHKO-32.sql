@@ -14,5 +14,9 @@ CREATE TABLE file (
     CONSTRAINT chk_file_entity_type CHECK (entity_type IN ('TASK', 'SUBMISSION'))
 );
 
+--rollback drop table file;
+
 --changeset SHKO-32:create-file-entity-index
 CREATE INDEX idx_file_entity ON file (entity_type, entity_id);
+
+--rollback drop index idx_file_entity;
