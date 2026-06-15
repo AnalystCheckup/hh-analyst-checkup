@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.hh.school.analyst.candidate.dto.CurrentUserResponse;
 import ru.hh.school.analyst.candidate.dto.UpdateProfileRequest;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.service.UserService;
@@ -81,4 +82,25 @@ public class ProfileController {
         userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.password());
         return ResponseEntity.ok().build();
     }
+
+  @Operation(
+      summary = "Получить текущего пользователя",
+      description = "Возвращает данные текущего авторизованного пользователя. Если сессия активна, возвращается 200 OK; если пользователь не авторизован, возвращается 401."
+  )
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Текущий пользователь получен"),
+      @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @GetMapping("/me")
+  public ResponseEntity<CurrentUserResponse> getCurrentUser(@AuthenticationPrincipal User user) {
+    CurrentUserResponse response = new CurrentUserResponse(
+        user.getFirstName(),
+        user.getLastName(),
+        user.getStatus(),
+        user.getRole()
+    );
+
+    return ResponseEntity.ok(response);
+  }
 }
