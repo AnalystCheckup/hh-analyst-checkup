@@ -18,6 +18,15 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            set -ex
+          
             cd ~/project/hh-analyst-checkup
+          
+            echo "=== GIT STATUS ==="
+            git status
+          
+            echo "=== PULL ==="
             git pull
+          
+            echo "=== DOCKER ==="
             sudo docker compose -f docker-compose.yml up -d --build
