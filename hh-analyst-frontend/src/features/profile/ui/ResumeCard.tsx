@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import { Box, Flex, Text } from '@hh.ru/magritte-ui'
-
-import DeleteIcon from '@shared/assets/delete_icon.svg'
-import UploadIcon from '@shared/assets/upload_icon.svg'
+import { ArrowDownLineOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
+import { TrashOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import './ResumeCard.scss'
 
@@ -50,7 +49,7 @@ export function ResumeCard() {
           onChange={handleFileChange}
         />
         <Flex direction="column" align="center" gap={8}>
-          <img src={UploadIcon} alt="upload icon" width={30} height={30} />
+          <ArrowDownLineOutlinedSize24 initialColor="secondary" />
           <Text typography="label-1-regular">Прикрепить файл</Text>
           <Text typography="label-2-regular" style="secondary">
             PDF/DOCX &nbsp; до 5 мб
@@ -73,7 +72,7 @@ export function ResumeCard() {
                 }}
                 aria-label={`Удалить файл ${file.name}`}
               >
-                <img src={DeleteIcon} alt="" width={24} height={24} />
+                <TrashOutlinedSize24 initialColor="secondary" />
               </button>
             </Flex>
           </Flex>

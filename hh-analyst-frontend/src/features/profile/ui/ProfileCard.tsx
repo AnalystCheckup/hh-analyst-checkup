@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Avatar, Box, Button, Flex, Input, Text } from '@hh.ru/magritte-ui'
-
-import EditIcon from '@shared/assets/edit_icon.svg'
+import { PenSquareOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import './ProfileCard.scss'
 
@@ -108,15 +107,7 @@ export function ProfileCard() {
           <Button
             mode="primary"
             size="medium"
-            icon={
-              <img
-                src={EditIcon}
-                alt=""
-                width={24}
-                height={24}
-                style={{ filter: 'brightness(0) invert(1)' }}
-              />
-            }
+            icon={<PenSquareOutlinedSize24 initialColor="contrast" />}
             onClick={handleEditClick}
           >
             Редактировать
