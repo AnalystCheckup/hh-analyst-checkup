@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 
 import { MagicLinkPage } from '@pages/magic-link'
+import { ProfilePage } from '@pages/profile'
 import { RegisterPage } from '@pages/register'
 
 import { PrivateRoute } from './PrivateRoute'
@@ -14,11 +15,12 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<RegisterPage />} />
       <Route path="/magic-link" element={<MagicLinkPage />} />
-      <Route // добавить потом сюда настояющую страницу профиля
+
+      <Route
         path="/profile"
         element={
           <PrivateRoute>
-            <div>Profile</div>
+            <ProfilePage />
           </PrivateRoute>
         }
       />
