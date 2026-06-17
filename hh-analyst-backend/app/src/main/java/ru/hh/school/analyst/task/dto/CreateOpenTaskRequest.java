@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import ru.hh.school.analyst.task.entity.OpenTaskKind;
 
 
 @Schema(description = "Запрос на создание открытого задания")
@@ -21,6 +22,10 @@ public record CreateOpenTaskRequest(
     @Schema(description = "Полное условие открытого задания", example = "Download the dataset, analyze the data, and upload the result file")
     @NotBlank(message = "Task condition is required")
     String conditionText,
+
+    @Schema(description = "Тип открытого задания: с кодом или без кода", example = "CODE")
+    @NotNull(message = "Open task kind is required")
+    OpenTaskKind openTaskKind,
 
     @Schema(description = "Максимальный балл за задание. Целое число от 1 до 100", example = "100")
     @NotNull(message = "Maximum score is required")

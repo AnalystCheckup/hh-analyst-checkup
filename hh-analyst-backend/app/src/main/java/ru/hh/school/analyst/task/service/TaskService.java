@@ -32,6 +32,7 @@ public class TaskService {
         request.title(),
         request.shortDescription(),
         request.conditionText(),
+        request.openTaskKind(),
         request.maxScore(),
         request.markingScheme()
     );
@@ -76,6 +77,7 @@ public class TaskService {
         request.title(),
         request.shortDescription(),
         request.conditionText(),
+        request.openTaskKind(),
         request.maxScore(),
         request.markingScheme()
     );
@@ -141,6 +143,10 @@ public class TaskService {
 
     if (!StringUtils.hasText(task.getConditionText())) {
       throw new TaskValidationException("Task condition is required before publishing");
+    }
+
+    if (task.getOpenTaskKind() == null) {
+      throw new TaskValidationException("Open task kind is required before publishing");
     }
 
     if (task.getMaxScore() == null) {

@@ -1,6 +1,7 @@
 package ru.hh.school.analyst.task.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import ru.hh.school.analyst.task.entity.OpenTaskKind;
 import ru.hh.school.analyst.task.entity.Task;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.entity.TaskType;
@@ -24,6 +25,9 @@ public record TaskDetailsResponse(
 
     @Schema(description = "Тип задания", example = "OPEN")
     TaskType type,
+
+    @Schema(description = "Тип открытого задания", example = "CODE")
+    OpenTaskKind openTaskKind,
 
     @Schema(description = "Статус задания", example = "DRAFT")
     TaskStatus status,
@@ -54,6 +58,7 @@ public record TaskDetailsResponse(
         task.getShortDescription(),
         task.getConditionText(),
         task.getType(),
+        task.getOpenTaskKind(),
         task.getStatus(),
         task.getMaxScore(),
         task.getMarkingScheme(),

@@ -36,6 +36,10 @@ public class Task {
   private TaskType type;
 
   @Enumerated(EnumType.STRING)
+  @Column(name = "open_task_kind", length = 50)
+  private OpenTaskKind openTaskKind;
+
+  @Enumerated(EnumType.STRING)
   @Column(name = "status", nullable = false, length = 50)
   private TaskStatus status;
 
@@ -66,12 +70,14 @@ public class Task {
       String title,
       String shortDescription,
       String conditionText,
+      OpenTaskKind openTaskKind,
       Integer maxScore,
       String markingScheme
   ) {
     this.title = title;
     this.shortDescription = shortDescription;
     this.conditionText = conditionText;
+    this.openTaskKind = openTaskKind;
     this.maxScore = maxScore;
     this.markingScheme = markingScheme;
     this.type = TaskType.OPEN;
@@ -93,12 +99,14 @@ public class Task {
       String title,
       String shortDescription,
       String conditionText,
+      OpenTaskKind openTaskKind,
       Integer maxScore,
       String markingScheme
   ) {
     this.title = title;
     this.shortDescription = shortDescription;
     this.conditionText = conditionText;
+    this.openTaskKind = openTaskKind;
     this.maxScore = maxScore;
     this.markingScheme = markingScheme;
   }
@@ -143,6 +151,10 @@ public class Task {
 
   public TaskType getType() {
     return type;
+  }
+
+  public OpenTaskKind getOpenTaskKind() {
+    return openTaskKind;
   }
 
   public TaskStatus getStatus() {

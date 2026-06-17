@@ -7,6 +7,7 @@ create table task (
     short_description varchar(1000) not null,
     condition_text text not null,
     type varchar(50) not null,
+    open_task_kind varchar(50),
     status varchar(50) not null,
     max_score integer not null,
     marking_scheme text not null,
