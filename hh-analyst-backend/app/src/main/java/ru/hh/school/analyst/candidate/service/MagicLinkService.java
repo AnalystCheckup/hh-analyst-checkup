@@ -7,6 +7,7 @@ import org.springframework.security.authentication.ott.GenerateOneTimeTokenReque
 import org.springframework.security.authentication.ott.OneTimeToken;
 import org.springframework.security.authentication.ott.OneTimeTokenService;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriComponentsBuilder;
 import ru.hh.school.analyst.mail.MailService;
 import ru.hh.school.analyst.mail.dto.MailMessage;
 
@@ -37,7 +38,10 @@ public class MagicLinkService {
             var generateTokenRequest =  new GenerateOneTimeTokenRequest(email, Duration.ofDays(days));
 
             OneTimeToken token = tokenService.generate(generateTokenRequest);
-            String url = frontUrl + "/api/auth/magicLink?token=" + token.getTokenValue();
+            String url = UriComponentsBuilder.fromUriString(frontUrl)
+                    .path("/api/auth/magicLink")
+                    .queryParam("token", token)
+                    .toUriString();
 
             var mailMessage = new MailMessage(email, "Invite link", url);
             mailService.send(mailMessage);

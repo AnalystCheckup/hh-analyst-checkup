@@ -46,8 +46,10 @@ public class MailServiceImpl implements MailService {
     }
 
     private String generateMessageText(String url) {
-        return String.format("Здравствуйте!\n" +
-                "Воспользуйтесь этой ссылкой для доступа к личному кабинету: %s\n" +
-                "Если вы не запрашивали это письмо, пожалуйста, проигнорируйте его!", url);
+        return String.format("""
+                Здравствуйте!\n 
+                Воспользуйтесь этой ссылкой для доступа к личному кабинету: %s\n 
+                Если вы не запрашивали это письмо, пожалуйста, проигнорируйте его!
+                """, url);
     }
 }
