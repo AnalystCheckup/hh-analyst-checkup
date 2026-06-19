@@ -21,18 +21,18 @@ import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.storage.dto.FileResponse;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.service.FileService;
-import ru.hh.school.analyst.task.service.TaskService;
+import ru.hh.school.analyst.task.service.OpenTaskService;
 
 @RestController
 @RequestMapping("/api/admin/tasks/{taskId}/files")
 @Tag(name = "Файлы задания (админ)", description = "Управление файлами условия задания")
 public class AdminTaskFileController {
     private final FileService fileService;
-    private final TaskService taskService;
+    private final OpenTaskService openTaskService;
 
-    public AdminTaskFileController(FileService fileService, TaskService taskService) {
+    public AdminTaskFileController(FileService fileService, OpenTaskService openTaskService) {
         this.fileService = fileService;
-        this.taskService = taskService;
+        this.openTaskService = openTaskService;
     }
 
     @Operation(
@@ -53,7 +53,7 @@ public class AdminTaskFileController {
             @PathVariable Long taskId,
             @RequestParam("file") MultipartFile file,
             @AuthenticationPrincipal User user) {
-        taskService.ensureTaskIsDraft(taskId);
+        openTaskService.ensureOpenTaskIsDraft(taskId);
         return ResponseEntity.status(HttpStatus.CREATED).body(fileService.uploadFile(FileEntityType.TASK, taskId, file, user));
     }
 
@@ -72,7 +72,7 @@ public class AdminTaskFileController {
     })
     @DeleteMapping("/{fileId}")
     public ResponseEntity<Void> deleteFile(@PathVariable Long taskId, @PathVariable Long fileId) {
-        taskService.ensureTaskIsDraft(taskId);
+        openTaskService.ensureOpenTaskIsDraft(taskId);
         fileService.deleteFile(FileEntityType.TASK, taskId, fileId);
         return ResponseEntity.noContent().build();
     }

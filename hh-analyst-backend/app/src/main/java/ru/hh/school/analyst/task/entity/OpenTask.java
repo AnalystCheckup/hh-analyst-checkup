@@ -15,8 +15,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 
 @Entity
-@Table(name = "task")
-public class Task {
+@Table(name = "open_task")
+public class OpenTask {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,13 +31,8 @@ public class Task {
   @Column(name = "condition_text", nullable = false, columnDefinition = "text")
   private String conditionText;
 
-  @Enumerated(EnumType.STRING)
-  @Column(name = "type", nullable = false, length = 50)
-  private TaskType type;
-
-  @Enumerated(EnumType.STRING)
-  @Column(name = "open_task_kind", length = 50)
-  private OpenTaskKind openTaskKind;
+  @Column(name = "with_coding", nullable = false)
+  private Boolean withCoding;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "status", nullable = false, length = 50)
@@ -63,33 +58,28 @@ public class Task {
   @Column(name = "archived_at")
   private Instant archivedAt;
 
-  protected Task() {
+  protected OpenTask() {
   }
 
-  public Task(
+  public OpenTask(
       String title,
       String shortDescription,
       String conditionText,
-      OpenTaskKind openTaskKind,
+      Boolean withCoding,
       Integer maxScore,
       String markingScheme
   ) {
     this.title = title;
     this.shortDescription = shortDescription;
     this.conditionText = conditionText;
-    this.openTaskKind = openTaskKind;
+    this.withCoding = withCoding;
     this.maxScore = maxScore;
     this.markingScheme = markingScheme;
-    this.type = TaskType.OPEN;
     this.status = TaskStatus.DRAFT;
   }
 
   @PrePersist
   void onCreate() {
-    if (this.type == null) {
-      this.type = TaskType.OPEN;
-    }
-
     if (this.status == null) {
       this.status = TaskStatus.DRAFT;
     }
@@ -99,14 +89,14 @@ public class Task {
       String title,
       String shortDescription,
       String conditionText,
-      OpenTaskKind openTaskKind,
+      Boolean withCoding,
       Integer maxScore,
       String markingScheme
   ) {
     this.title = title;
     this.shortDescription = shortDescription;
     this.conditionText = conditionText;
-    this.openTaskKind = openTaskKind;
+    this.withCoding = withCoding;
     this.maxScore = maxScore;
     this.markingScheme = markingScheme;
   }
@@ -149,12 +139,8 @@ public class Task {
     return conditionText;
   }
 
-  public TaskType getType() {
-    return type;
-  }
-
-  public OpenTaskKind getOpenTaskKind() {
-    return openTaskKind;
+  public Boolean getWithCoding() {
+    return withCoding;
   }
 
   public TaskStatus getStatus() {
