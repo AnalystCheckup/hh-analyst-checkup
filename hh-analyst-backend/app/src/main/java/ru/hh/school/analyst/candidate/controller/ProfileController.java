@@ -98,7 +98,8 @@ public class ProfileController {
         user.getFirstName(),
         user.getLastName(),
         user.getStatus(),
-        user.getRole()
+        user.getRole(),
+        user.getTokenExpiresAt()
     );
 
     return ResponseEntity.ok(response);

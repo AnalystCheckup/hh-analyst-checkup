@@ -19,7 +19,7 @@ services:
     build:
       context: ./hh-analyst-frontend
     ports:
-      - "80:80"
+      - "443:80"
     depends_on:
       - app
     networks:
