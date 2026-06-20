@@ -27,7 +27,9 @@ jobs:
             cd ~/project/hh-analyst-checkup
             echo "=== GIT STATUS ==="
             git status
-            echo "=== PULL ==="
-            git pull origin ${{ github.ref_name }}
+            echo "=== FETCH ==="
+            git fetch origin
+            echo "=== RESET ==="
+            git reset --hard origin/${{ github.ref_name }}
             echo "=== DOCKER ==="
             sudo docker compose -f docker-compose.yml up -d --build
