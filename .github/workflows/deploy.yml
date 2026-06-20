@@ -4,20 +4,30 @@ on:
   push:
     branches:
       - main
-
+      - SHKO-48
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Deploy
+      - name: Deploy via Proxy
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ secrets.SSH_PORT }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+          proxy_host: ${{ secrets.PROXY_SSH_HOST }}
+          proxy_port: ${{ secrets.PROXY_SSH_PORT }}
+          proxy_username: ${{ secrets.PROXY_SSH_USER }}
+          proxy_key: ${{ secrets.SSH_PRIVATE_KEY }}
+
           script: |
+            set -ex
             cd ~/project/hh-analyst-checkup
+            echo "=== GIT STATUS ==="
+            git status
+            echo "=== PULL ==="
             git pull
+            echo "=== DOCKER ==="
             sudo docker compose -f docker-compose.yml up -d --build
