@@ -13,12 +13,12 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
-          port: ${{ secrets.SSH_PORT }}
+          port: 22
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
 
           proxy_host: ${{ secrets.PROXY_SSH_HOST }}
-          proxy_port: ${{ secrets.PROXY_SSH_PORT }}
+          proxy_port: 9880
           proxy_username: ${{ secrets.PROXY_SSH_USER }}
           proxy_key: ${{ secrets.SSH_PRIVATE_KEY }}
 
