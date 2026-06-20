@@ -28,6 +28,6 @@ jobs:
             echo "=== GIT STATUS ==="
             git status
             echo "=== PULL ==="
-            git pull
+            git pull origin ${{ github.ref_name }}
             echo "=== DOCKER ==="
             sudo docker compose -f docker-compose.yml up -d --build
