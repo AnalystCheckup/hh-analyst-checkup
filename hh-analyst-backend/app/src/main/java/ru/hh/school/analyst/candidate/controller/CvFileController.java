@@ -57,7 +57,9 @@ public class CvFileController {
       @ApiResponse(responseCode = "201", description = "Файл успешно загружен"),
       @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-      @ApiResponse(responseCode = "409", description = "Нарушено бизнес-ограничение (формат, размер или лимит файлов)",
+      @ApiResponse(responseCode = "400", description = "Невалидный формат или размер файла",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "409", description = "Превышен лимит количества файлов",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "413", description = "Файл превышает максимально допустимый размер multipart",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
