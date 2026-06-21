@@ -7,14 +7,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.task.dto.CreateOpenTaskRequest;
 import ru.hh.school.analyst.task.dto.OpenTaskDetailsResponse;
@@ -38,7 +32,7 @@ public class AdminOpenTaskController {
 
   @Operation(summary = "Создать открытое задание")
   @ApiResponse(
-      responseCode = "200",
+      responseCode = "201",
       description = "Открытое задание создано",
       content = @Content(schema = @Schema(implementation = OpenTaskDetailsResponse.class))
   )
@@ -52,6 +46,7 @@ public class AdminOpenTaskController {
       description = "Непредвиденная ошибка сервера",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
+  @ResponseStatus(HttpStatus.CREATED)
   @PostMapping
   public OpenTaskDetailsResponse createOpenTask(@Valid @RequestBody CreateOpenTaskRequest request) {
     return openTaskService.createOpenTask(request);
