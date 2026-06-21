@@ -35,6 +35,10 @@ public class CvService {
 
   @Transactional
   public FileResponse upload(User user, MultipartFile file) {
+    if (file.isEmpty()) {
+      throw new CvRequestValidationException("Uploaded file is empty");
+    }
+
     String contentType = file.getContentType() != null ? file.getContentType() : "";
     if (!allowedContentTypes.contains(contentType)) {
       throw new CvRequestValidationException("Only PDF and DOCX files are allowed");
