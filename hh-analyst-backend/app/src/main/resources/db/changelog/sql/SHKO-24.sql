@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset garmax-5:SHKO-24-create-task-table
+--changeset garmax-5:SHKO-24-create-open-task-table
 create table open_task (
     id bigserial primary key,
     title varchar(255) not null,
@@ -19,4 +19,4 @@ create table open_task (
 create index idx_open_task_created_at on open_task(created_at desc);
 create index idx_open_task_status_created_at on open_task(status, created_at desc);
 
---rollback drop table task;
+--rollback drop table open_task;
