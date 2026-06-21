@@ -2,6 +2,7 @@ package ru.hh.school.analyst.candidate.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
 import java.util.List;
@@ -72,4 +74,10 @@ public class UserService implements UserDetailsService {
 
         user.setStatus(Status.COMPLETED);
     }
+
+    public User getByIdOrThrow(Long id) {
+        return userRepository.findById(id)
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+    }
+
 }

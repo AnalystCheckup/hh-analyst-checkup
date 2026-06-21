@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.storage.dto.FileResponse;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.entity.File;
@@ -27,6 +28,12 @@ public class FileService {
 
     @Transactional
     public FileResponse uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
+        File savedFile = uploadFileEntity(entityType, entityId, file, uploadedBy);
+        return FileResponse.from(savedFile, fileStorageService.getPresignedUrl(savedFile.getStorageKey()));
+    }
+
+    @Transactional
+    public File uploadFileEntity(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
         // TODO: валидация типа файла (whitelist PDF/JPEG/PNG/XLSX)
 
         String sanitizedName = FilenameSanitizer.sanitize(file.getOriginalFilename());
@@ -38,16 +45,15 @@ public class FileService {
         String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : sanitizedName;
         String contentType = file.getContentType() != null ? file.getContentType() : FileStorageService.DEFAULT_CONTENT_TYPE;
         File newFile = new File(
-                entityType,
-                entityId,
-                uploadedBy.getId(),
-                storageKey,
-                originalName,
-                contentType,
-                file.getSize()
+            entityType,
+            entityId,
+            uploadedBy.getId(),
+            storageKey,
+            originalName,
+            contentType,
+            file.getSize()
         );
-        File savedFile = fileRepository.save(newFile);
-        return FileResponse.from(savedFile, fileStorageService.getPresignedUrl(savedFile.getStorageKey()));
+        return fileRepository.save(newFile);
     }
 
     @Transactional
@@ -63,5 +69,10 @@ public class FileService {
         return fileRepository.findAllByEntityTypeAndEntityIdOrderByUploadedAtAsc(entityType, entityId).stream()
                 .map(file -> FileResponse.from(file, fileStorageService.getPresignedUrl(file.getStorageKey())))
                 .toList();
+    }
+
+    public File getByIdOrThrow(Long id) {
+        return fileRepository.findById(id)
+            .orElseThrow(() -> new FileRecordNotFoundException(id));
     }
 }

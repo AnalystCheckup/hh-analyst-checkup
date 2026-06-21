@@ -70,6 +70,10 @@ public class OpenTaskAnswer {
     this.submittedAt = Instant.now();
   }
 
+  public void delete() {
+    this.status = AnswerStatus.DELETED;
+  }
+
   public Long getId() {
     return id;
   }
@@ -92,6 +96,10 @@ public class OpenTaskAnswer {
 
   public File getFile() {
     return file;
+  }
+
+  public void setFile(File file) {
+    this.file = file;
   }
 
   public AnswerStatus getStatus() {
