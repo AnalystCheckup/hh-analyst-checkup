@@ -1,0 +1,17 @@
+.header {
+  min-height: 72px;
+  background-color: var(--magritte-color-text-primary-v24-7-0);
+
+  &__logo {
+    max-width: 180px;
+    height: auto;
+  }
+}
+
+@media (width <= 768px) {
+  .header {
+    &__logo {
+      max-width: 160px;
+    }
+  }
+}

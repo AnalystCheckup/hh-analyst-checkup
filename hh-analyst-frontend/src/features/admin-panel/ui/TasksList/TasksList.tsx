@@ -1,0 +1,28 @@
+import { Flex, Text } from '@hh.ru/magritte-ui'
+
+import type { Task } from '../../types'
+import { TaskElement } from '../TaskElement/TaskElement'
+
+import './TasksList.scss'
+
+type TasksListProps = {
+  tasks: Task[]
+}
+
+export function TasksList({ tasks }: TasksListProps) {
+  return (
+    <Flex
+      direction="column"
+      gap={12}
+      align={'center'}
+      minHeight={250}
+      justify={tasks.length === 0 ? 'center' : 'flex-start'}
+    >
+      {tasks.length > 0 ? (
+        tasks.map((task) => <TaskElement task={task} key={task.id} />)
+      ) : (
+        <Text typography="subtitle-1-semibold">Задач пока нет</Text>
+      )}
+    </Flex>
+  )
+}

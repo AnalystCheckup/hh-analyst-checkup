@@ -1,0 +1,42 @@
+.search-panel__top {
+  width: 100%;
+  align-items: stretch;
+}
+
+.search-panel__input {
+  flex: 1;
+  min-width: 280px;
+}
+
+.search-panel__search {
+  flex-shrink: 0;
+}
+
+.search-panel__actions {
+  justify-content: flex-start;
+}
+
+@media (width <= 1024px) {
+  .search-panel__top {
+    flex-wrap: nowrap;
+  }
+
+  .search-panel__input {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .search-panel__search {
+    width: auto;
+  }
+
+  .search-panel__actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .search-panel__actions button {
+    flex: 1;
+    min-width: 140px;
+  }
+}
