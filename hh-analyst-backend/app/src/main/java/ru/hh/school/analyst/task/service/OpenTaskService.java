@@ -1,0 +1,170 @@
+package ru.hh.school.analyst.task.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import ru.hh.school.analyst.task.dto.CreateOpenTaskRequest;
+import ru.hh.school.analyst.task.dto.OpenTaskDetailsResponse;
+import ru.hh.school.analyst.task.dto.OpenTaskShortResponse;
+import ru.hh.school.analyst.task.dto.UpdateOpenTaskRequest;
+import ru.hh.school.analyst.task.entity.OpenTask;
+import ru.hh.school.analyst.task.entity.TaskStatus;
+import ru.hh.school.analyst.task.exception.TaskNotFoundException;
+import ru.hh.school.analyst.task.exception.TaskValidationException;
+import ru.hh.school.analyst.task.repository.OpenTaskRepository;
+
+import java.util.List;
+
+@Service
+public class OpenTaskService {
+
+  private static final Logger log = LoggerFactory.getLogger(OpenTaskService.class);
+
+  private final OpenTaskRepository openTaskRepository;
+
+  public OpenTaskService(OpenTaskRepository openTaskRepository) {
+    this.openTaskRepository = openTaskRepository;
+  }
+
+  @Transactional
+  public OpenTaskDetailsResponse createOpenTask(CreateOpenTaskRequest request) {
+    OpenTask openTask = new OpenTask(
+        request.title(),
+        request.shortDescription(),
+        request.conditionText(),
+        request.withCoding(),
+        request.maxScore(),
+        request.markingScheme()
+    );
+
+    OpenTask savedOpenTask = openTaskRepository.save(openTask);
+
+    log.info("Open task created: openTaskId={}, title={}", savedOpenTask.getId(), savedOpenTask.getTitle());
+
+    return OpenTaskDetailsResponse.from(savedOpenTask);
+  }
+
+  @Transactional(readOnly = true)
+  public List<OpenTaskShortResponse> getOpenTasks(TaskStatus status) {
+    List<OpenTask> openTasks;
+
+    if (status == null) {
+      openTasks = openTaskRepository.findAllByOrderByCreatedAtDesc();
+    } else {
+      openTasks = openTaskRepository.findAllByStatusOrderByCreatedAtDesc(status);
+    }
+
+    return openTasks.stream()
+        .map(OpenTaskShortResponse::from)
+        .toList();
+  }
+
+  @Transactional(readOnly = true)
+  public OpenTaskDetailsResponse getOpenTaskById(Long openTaskId) {
+    OpenTask openTask = findOpenTaskOrThrow(openTaskId);
+    return OpenTaskDetailsResponse.from(openTask);
+  }
+
+  @Transactional
+  public OpenTaskDetailsResponse updateOpenTask(Long openTaskId, UpdateOpenTaskRequest request) {
+    OpenTask openTask = findOpenTaskOrThrow(openTaskId);
+
+    if (!openTask.isDraft()) {
+      throw new TaskValidationException("Only open tasks in DRAFT status can be edited");
+    }
+
+    openTask.updateDraft(
+        request.title(),
+        request.shortDescription(),
+        request.conditionText(),
+        request.withCoding(),
+        request.maxScore(),
+        request.markingScheme()
+    );
+
+    log.info("Open task updated: openTaskId={}", openTask.getId());
+
+    return OpenTaskDetailsResponse.from(openTask);
+  }
+
+  @Transactional
+  public OpenTaskDetailsResponse publishOpenTask(Long openTaskId) {
+    OpenTask openTask = findOpenTaskOrThrow(openTaskId);
+
+    if (!openTask.isDraft()) {
+      throw new TaskValidationException("Only open tasks in DRAFT status can be published");
+    }
+
+    validateOpenTaskBeforePublish(openTask);
+    openTask.publish();
+
+    log.info("Open task published: openTaskId={}", openTask.getId());
+
+    return OpenTaskDetailsResponse.from(openTask);
+  }
+
+  @Transactional
+  public OpenTaskDetailsResponse archiveOpenTask(Long openTaskId) {
+    OpenTask openTask = findOpenTaskOrThrow(openTaskId);
+
+    if (!openTask.isPublished()) {
+      throw new TaskValidationException("Only open tasks in PUBLISHED status can be archived");
+    }
+
+    openTask.archive();
+
+    log.info("Open task archived: openTaskId={}", openTask.getId());
+
+    return OpenTaskDetailsResponse.from(openTask);
+  }
+
+  @Transactional(readOnly = true)
+  public void ensureOpenTaskIsDraft(Long openTaskId) {
+    OpenTask openTask = findOpenTaskOrThrow(openTaskId);
+
+    if (openTask.getStatus() != TaskStatus.DRAFT) {
+      throw new TaskValidationException("Open task files can only be modified while the open task is in DRAFT status");
+    }
+  }
+
+  private OpenTask findOpenTaskOrThrow(Long openTaskId) {
+    return openTaskRepository.findById(openTaskId)
+        .orElseThrow(() -> new TaskNotFoundException(openTaskId));
+  }
+
+  private void validateOpenTaskBeforePublish(OpenTask openTask) {
+    if (!StringUtils.hasText(openTask.getTitle())) {
+      throw new TaskValidationException("Open task title is required before publishing");
+    }
+
+    if (!StringUtils.hasText(openTask.getShortDescription())) {
+      throw new TaskValidationException("Open task short description is required before publishing");
+    }
+
+    if (!StringUtils.hasText(openTask.getConditionText())) {
+      throw new TaskValidationException("Open task condition is required before publishing");
+    }
+
+    if (openTask.getWithCoding() == null) {
+      throw new TaskValidationException("Coding flag is required before publishing");
+    }
+
+    if (openTask.getMaxScore() == null) {
+      throw new TaskValidationException("Maximum score is required before publishing");
+    }
+
+    if (openTask.getMaxScore() < 1) {
+      throw new TaskValidationException("Maximum score must be at least 1");
+    }
+
+    if (openTask.getMaxScore() > 100) {
+      throw new TaskValidationException("Maximum score must not exceed 100");
+    }
+
+    if (!StringUtils.hasText(openTask.getMarkingScheme())) {
+      throw new TaskValidationException("Marking scheme is required before publishing");
+    }
+  }
+}
