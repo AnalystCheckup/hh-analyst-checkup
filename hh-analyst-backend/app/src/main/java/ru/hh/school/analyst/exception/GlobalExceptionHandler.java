@@ -14,6 +14,8 @@ import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
 import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.mail.exception.MailFormattingException;
+import ru.hh.school.analyst.review.exception.OpenTaskAnswerNotFoundException;
+import ru.hh.school.analyst.review.exception.OpenTaskReviewValidationException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
@@ -185,6 +187,40 @@ public class GlobalExceptionHandler {
       return ResponseEntity
               .status(HttpStatus.BAD_REQUEST)
               .body(response);
+  }
+
+  @ExceptionHandler(OpenTaskAnswerNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleOpenTaskAnswerNotFound(
+      OpenTaskAnswerNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(OpenTaskReviewValidationException.class)
+  public ResponseEntity<ErrorResponse> handleOpenTaskReviewValidation(
+      OpenTaskReviewValidationException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
   }
 
   @ExceptionHandler(Exception.class)
