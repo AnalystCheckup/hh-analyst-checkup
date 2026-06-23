@@ -64,7 +64,10 @@ public class UserService implements UserDetailsService {
     public boolean checkAndExpireIfNeeded(Long userId) {
         return userRepository.findById(userId)
             .map(user -> {
-                if (user.getTokenExpiresAt() != null && user.getTokenExpiresAt().isBefore(Instant.now())) {
+                if (user.getRole() != Role.CANDIDATE) {
+                    return false;
+                }
+                if (user.getTokenExpiresAt() == null || user.getTokenExpiresAt().isBefore(Instant.now())) {
                     user.setStatus(Status.EXPIRED);
                     return true;
                 }
