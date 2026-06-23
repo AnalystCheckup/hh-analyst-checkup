@@ -8,18 +8,22 @@ function isSessionUser(value: unknown): value is SessionUser {
   if (typeof value !== 'object' || value === null) {
     return false
   }
-
   return (
     'firstName' in value &&
     typeof value.firstName === 'string' &&
     'lastName' in value &&
-    typeof value.lastName === 'string'
+    typeof value.lastName === 'string' &&
+    'role' in value &&
+    (value.role === 'ADMIN' || value.role === 'CANDIDATE') &&
+    'status' in value &&
+    (value.status === 'PENDING' || value.status === 'COMPLETED') &&
+    'tokenExpiresAt' in value &&
+    typeof value.tokenExpiresAt === 'string'
   )
 }
 
 export function getSessionUser(): SessionUser | null {
   const value = readCache(SESSION_USER_KEY, CacheType.LOCAL)
-
   return isSessionUser(value) ? value : null
 }
 
