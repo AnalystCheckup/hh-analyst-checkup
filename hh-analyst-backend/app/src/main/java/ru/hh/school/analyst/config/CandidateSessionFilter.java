@@ -48,6 +48,8 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
 
     if (authentication != null && authentication.getPrincipal() instanceof User user) {
       if (userService.checkAndExpireIfNeeded(user.getId())) {
+        SecurityContextHolder.clearContext();
+
         HttpSession session = request.getSession(false);
         if (session != null) {
           session.invalidate();
@@ -63,11 +65,11 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
   }
 
   private void writeExpiredResponse(HttpServletResponse response, String path) throws IOException {
-    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     response.setContentType("application/json");
     response.getWriter().write(
         objectMapper.writeValueAsString(
-            ErrorResponse.of(HttpServletResponse.SC_FORBIDDEN, "Forbidden",
+            ErrorResponse.of(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
                 "Session expired", path)
         )
     );
