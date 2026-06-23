@@ -11,8 +11,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import ru.hh.school.analyst.candidate.entity.Role;
-import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.service.UserService;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
@@ -49,11 +47,7 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
     if (authentication != null && authentication.getPrincipal() instanceof User user) {
-      if (user.getRole() == Role.CANDIDATE && isSessionExpired(user)) {
-        if (user.getStatus() != Status.EXPIRED) {
-          userService.expireUser(user.getId());
-        }
-
+      if (userService.checkAndExpireIfNeeded(user.getId())) {
         HttpSession session = request.getSession(false);
         if (session != null) {
           session.invalidate();
@@ -66,13 +60,6 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
     }
 
     filterChain.doFilter(request, response);
-  }
-
-  private boolean isSessionExpired(User user) {
-    if (user.getStatus() == Status.EXPIRED) {
-      return true;
-    }
-    return userService.isTokenExpired(user.getId());
   }
 
   private void writeExpiredResponse(HttpServletResponse response, String path) throws IOException {
