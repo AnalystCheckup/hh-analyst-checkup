@@ -1,9 +1,10 @@
 import type { ReactElement } from 'react'
 import { Navigate } from 'react-router'
 
-import { useAppSelector } from '@/app/store'
+import { useAppDispatch, useAppSelector } from '@/app/store'
 import type { UserRole } from '@/entities/session'
-import { selectIsAuthenticated, selectSessionUser } from '@/entities/session'
+import { selectIsAuthenticated, selectSessionUser, setSessionUser } from '@/entities/session'
+import { useGetProfileQuery } from '@/features/auth/magic-link/api/profile-api'
 
 type PrivateRouteProps = {
   children: ReactElement
@@ -11,10 +12,23 @@ type PrivateRouteProps = {
 }
 
 export function PrivateRoute({ children, requiredRole }: PrivateRouteProps) {
+  const dispatch = useAppDispatch()
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
   const user = useAppSelector(selectSessionUser)
 
-  if (!isAuthenticated) {
+  const { data, isSuccess, isError, isLoading } = useGetProfileQuery(undefined, {
+    skip: isAuthenticated,
+  })
+
+  if (isSuccess) {
+    dispatch(setSessionUser(data))
+  }
+
+  if (isLoading) {
+    return null
+  }
+
+  if (isError && !isAuthenticated) {
     return <Navigate to="/401" replace />
   }
 
