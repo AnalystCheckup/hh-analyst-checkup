@@ -10,6 +10,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import ru.hh.school.analyst.exception.SecurityExceptionHandler;
 
 @Configuration
@@ -17,9 +18,11 @@ public class MagicLinkSecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            SecurityExceptionHandler exceptionHandler
+            SecurityExceptionHandler exceptionHandler,
+            CandidateSessionFilter candidateSessionFilter
     ) throws Exception {
         http
+                .addFilterAfter(candidateSessionFilter, BasicAuthenticationFilter.class)
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth

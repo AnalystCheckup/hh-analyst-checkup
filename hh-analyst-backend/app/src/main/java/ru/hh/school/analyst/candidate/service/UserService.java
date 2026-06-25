@@ -13,6 +13,7 @@ import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,6 +58,22 @@ public class UserService implements UserDetailsService {
                 logger.atInfo().addKeyValue("email", email).log("Updated user with role ADMIN");
             }
         }
+    }
+
+    @Transactional
+    public boolean checkAndExpireIfNeeded(Long userId) {
+        return userRepository.findById(userId)
+            .map(user -> {
+                if (user.getRole() != Role.CANDIDATE) {
+                    return false;
+                }
+                if (user.getTokenExpiresAt() == null || user.getTokenExpiresAt().isBefore(Instant.now())) {
+                    user.setStatus(Status.EXPIRED);
+                    return true;
+                }
+                return false;
+            })
+            .orElse(false);
     }
 
     @Transactional
