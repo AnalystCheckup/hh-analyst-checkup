@@ -1,6 +1,15 @@
 package ru.hh.school.analyst.review.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import ru.hh.school.analyst.candidate.entity.User;
@@ -17,8 +26,8 @@ public class OpenTaskReview {
   private Long id;
 
   @OneToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "open_task_answer_id", nullable = false, unique = true)
-  private OpenTaskAnswer openTaskAnswer;
+  @JoinColumn(name = "open_task_answer_id", unique = true, nullable = false)
+  private OpenTaskAnswer answer;
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "reviewer_id", nullable = false)
@@ -27,44 +36,27 @@ public class OpenTaskReview {
   @Column(name = "score", nullable = false)
   private Integer score;
 
-  @Column(name = "comment", columnDefinition = "text")
+  @Column(name = "comment")
   private String comment;
 
   @Column(name = "reviewed_at", nullable = false)
   private Instant reviewedAt;
 
   @CreationTimestamp
-  @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
 
   @UpdateTimestamp
-  @Column(name = "updated_at", nullable = false)
   private Instant updatedAt;
 
-  protected OpenTaskReview() {
-  }
-
-  public OpenTaskReview(OpenTaskAnswer openTaskAnswer, User reviewer, Integer score, String comment) {
-    this.openTaskAnswer = openTaskAnswer;
-    this.reviewer = reviewer;
-    this.score = score;
-    this.comment = comment;
-    this.reviewedAt = Instant.now();
-  }
-
-  public void update(User reviewer, Integer score, String comment) {
-    this.reviewer = reviewer;
-    this.score = score;
-    this.comment = comment;
-    this.reviewedAt = Instant.now();
+  public OpenTaskReview() {
   }
 
   public Long getId() {
     return id;
   }
 
-  public OpenTaskAnswer getOpenTaskAnswer() {
-    return openTaskAnswer;
+  public OpenTaskAnswer getAnswer() {
+    return answer;
   }
 
   public User getReviewer() {
@@ -79,6 +71,10 @@ public class OpenTaskReview {
     return comment;
   }
 
+  public Instant getUpdatedAt() {
+    return updatedAt;
+  }
+
   public Instant getReviewedAt() {
     return reviewedAt;
   }
@@ -87,7 +83,31 @@ public class OpenTaskReview {
     return createdAt;
   }
 
-  public Instant getUpdatedAt() {
-    return updatedAt;
+  public void setAnswer(OpenTaskAnswer answer) {
+    this.answer = answer;
+  }
+
+  public void setReviewer(User reviewer) {
+    this.reviewer = reviewer;
+  }
+
+  public void setScore(Integer score) {
+    this.score = score;
+  }
+
+  public void setComment(String comment) {
+    this.comment = comment;
+  }
+
+  public void setReviewedAt(Instant reviewedAt) {
+    this.reviewedAt = reviewedAt;
+  }
+
+  public void setCreatedAt(Instant createdAt) {
+    this.createdAt = createdAt;
+  }
+
+  public void setUpdatedAt(Instant updatedAt) {
+    this.updatedAt = updatedAt;
   }
 }

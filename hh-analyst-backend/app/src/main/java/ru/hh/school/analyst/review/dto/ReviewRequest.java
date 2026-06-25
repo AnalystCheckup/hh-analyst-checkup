@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 @Schema(description = "Запрос на проверку открытого ответа")
-public record ReviewOpenTaskAnswerRequest(
+public record ReviewRequest(
 
     @Schema(description = "Балл за ответ", example = "85")
     @NotNull(message = "Score is required")

@@ -1,98 +1,112 @@
 package ru.hh.school.analyst.review.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.candidate.entity.User;
-import ru.hh.school.analyst.review.dto.OpenTaskAnswerDetailsResponse;
-import ru.hh.school.analyst.review.dto.OpenTaskAnswerShortResponse;
-import ru.hh.school.analyst.review.dto.OpenTaskReviewResponse;
-import ru.hh.school.analyst.review.dto.ReviewOpenTaskAnswerRequest;
+import ru.hh.school.analyst.review.dto.ReviewRequest;
+import ru.hh.school.analyst.review.dto.ReviewResponse;
 import ru.hh.school.analyst.review.entity.OpenTaskReview;
-import ru.hh.school.analyst.review.exception.OpenTaskAnswerNotFoundException;
-import ru.hh.school.analyst.review.exception.OpenTaskReviewValidationException;
+import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
+import ru.hh.school.analyst.review.exception.ReviewNotFoundException;
+import ru.hh.school.analyst.review.exception.ReviewValidationException;
 import ru.hh.school.analyst.review.repository.OpenTaskReviewRepository;
 import ru.hh.school.analyst.submission.entity.AnswerStatus;
 import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
+import ru.hh.school.analyst.submission.exception.OpenTaskAnswerNotFoundException;
 import ru.hh.school.analyst.submission.repository.OpenTaskAnswerRepository;
 
-import java.util.List;
+import java.time.Instant;
+
 
 @Service
 public class OpenTaskReviewService {
 
-  private final OpenTaskAnswerRepository openTaskAnswerRepository;
-  private final OpenTaskReviewRepository openTaskReviewRepository;
+  private static final Logger log = LoggerFactory.getLogger(OpenTaskReviewService.class);
 
-  public OpenTaskReviewService(
-      OpenTaskAnswerRepository openTaskAnswerRepository,
-      OpenTaskReviewRepository openTaskReviewRepository
-  ) {
-    this.openTaskAnswerRepository = openTaskAnswerRepository;
-    this.openTaskReviewRepository = openTaskReviewRepository;
-  }
+  private final OpenTaskReviewRepository reviewRepo;
+  private final OpenTaskAnswerRepository answerRepo;
 
-  @Transactional(readOnly = true)
-  public List<OpenTaskAnswerShortResponse> getSubmittedAnswers() {
-    return openTaskAnswerRepository.findAllByStatusOrderBySubmittedAtDesc(AnswerStatus.SUBMITTED)
-        .stream()
-        .map(OpenTaskAnswerShortResponse::from)
-        .toList();
-  }
-
-  @Transactional(readOnly = true)
-  public OpenTaskAnswerDetailsResponse getAnswerById(Long answerId) {
-    OpenTaskAnswer answer = findAnswerOrThrow(answerId);
-    OpenTaskReview review = openTaskReviewRepository.findByOpenTaskAnswer(answer).orElse(null);
-
-    return OpenTaskAnswerDetailsResponse.from(answer, review);
+  public OpenTaskReviewService(OpenTaskReviewRepository reviewRepo,
+                               OpenTaskAnswerRepository answerRepo) {
+    this.reviewRepo = reviewRepo;
+    this.answerRepo = answerRepo;
   }
 
   @Transactional
-  public OpenTaskReviewResponse reviewAnswer(Long answerId, ReviewOpenTaskAnswerRequest request, User reviewer) {
-    OpenTaskAnswer answer = findAnswerOrThrow(answerId);
+  public ReviewResponse create(Long answerId, ReviewRequest req, User reviewer) {
 
-    validateAnswerCanBeReviewed(answer);
-    validateScore(answer, request.score());
+    OpenTaskAnswer answer = answerRepo.findById(answerId)
+        .orElseThrow(() -> {
+          log.warn("OpenTaskAnswer not found: {}", answerId);
+          return new OpenTaskAnswerNotFoundException(answerId);
+        });
 
-    if (openTaskReviewRepository.existsByOpenTaskAnswer(answer)) {
-      throw new OpenTaskReviewValidationException("Open task answer has already been reviewed");
+    validate(answer, req.score());
+
+    if (reviewRepo.existsByAnswerId(answerId)) {
+      log.warn("Review already exists: answerId={}", answerId);
+      throw new ReviewAlreadyExistsException(answerId);
     }
 
-    OpenTaskReview review = new OpenTaskReview(answer, reviewer, request.score(), request.comment());
-    OpenTaskReview savedReview = openTaskReviewRepository.save(review);
-    return OpenTaskReviewResponse.from(savedReview);
+    OpenTaskReview review = new OpenTaskReview();
+    review.setAnswer(answer);
+    review.setReviewer(reviewer);
+    review.setScore(req.score());
+    review.setComment(req.comment());
+    review.setReviewedAt(Instant.now());
+
+    OpenTaskReview saved = reviewRepo.save(review);
+
+    log.info("Review created successfully: reviewId={}, answerId={}", saved.getId(), answerId);
+
+    return ReviewResponse.from(saved);
   }
 
   @Transactional
-  public OpenTaskReviewResponse updateReview(Long answerId, ReviewOpenTaskAnswerRequest request, User reviewer) {
-    OpenTaskAnswer answer = findAnswerOrThrow(answerId);
+  public ReviewResponse update(Long answerId, ReviewRequest req, User reviewer) {
 
-    validateAnswerCanBeReviewed(answer);
-    validateScore(answer, request.score());
+    OpenTaskReview review = reviewRepo.findByAnswerId(answerId)
+        .orElseThrow(() -> {
+          log.warn("Review not found for update: answerId={}", answerId);
+          return new ReviewNotFoundException(answerId);
+        });
 
-    OpenTaskReview review = openTaskReviewRepository.findByOpenTaskAnswer(answer)
-        .orElseThrow(() -> new OpenTaskReviewValidationException("Open task review was not found"));
+    validate(review.getAnswer(), req.score());
 
-    review.update(reviewer, request.score(), request.comment());
-    return OpenTaskReviewResponse.from(review);
+    review.setScore(req.score());
+    review.setComment(req.comment());
+    review.setReviewer(reviewer);
+    review.setReviewedAt(Instant.now());
+
+    log.info("Review updated: reviewId={}, answerId={}", review.getId(), answerId);
+
+    return ReviewResponse.from(review);
   }
 
-  private OpenTaskAnswer findAnswerOrThrow(Long answerId) {
-    return openTaskAnswerRepository.findById(answerId)
-        .orElseThrow(() -> new OpenTaskAnswerNotFoundException(answerId));
+  @Transactional(readOnly = true)
+  public ReviewResponse getByAnswerId(Long answerId) {
+
+    OpenTaskReview review = reviewRepo.findByAnswerId(answerId)
+        .orElseThrow(() -> {
+          log.warn("Review not found: answerId={}", answerId);
+          return new ReviewNotFoundException(answerId);
+        });
+
+    return ReviewResponse.from(review);
   }
 
-  private void validateAnswerCanBeReviewed(OpenTaskAnswer answer) {
+  private void validate(OpenTaskAnswer answer, Integer score) {
+
     if (answer.getStatus() != AnswerStatus.SUBMITTED) {
-      throw new OpenTaskReviewValidationException("Only submitted open task answers can be reviewed");
+      log.warn("Validation failed: answer not submitted, answerId={}", answer.getId());
+      throw new ReviewValidationException("Answer is not submitted");
     }
-  }
 
-  private void validateScore(OpenTaskAnswer answer, Integer score) {
-    Integer maxScore = answer.getOpenTask().getMaxScore();
-
-    if (score > maxScore) {
-      throw new OpenTaskReviewValidationException("Score must not exceed open task maximum score");
+    if (score < 0 || score > answer.getOpenTask().getMaxScore()) {
+      log.warn("Validation failed: score out of range, score={}, answerId={}", score, answer.getId());
+      throw new ReviewValidationException("Score out of range");
     }
   }
 }

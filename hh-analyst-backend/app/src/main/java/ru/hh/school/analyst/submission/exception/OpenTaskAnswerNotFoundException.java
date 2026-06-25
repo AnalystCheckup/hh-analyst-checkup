@@ -1,8 +1,7 @@
-package ru.hh.school.analyst.review.exception;
+package ru.hh.school.analyst.submission.exception;
 
 public class OpenTaskAnswerNotFoundException extends RuntimeException {
-
   public OpenTaskAnswerNotFoundException(Long answerId) {
-    super("Open task answer with id " + answerId + " was not found");
+    super("OpenTaskAnswer not found: " + answerId);
   }
 }
