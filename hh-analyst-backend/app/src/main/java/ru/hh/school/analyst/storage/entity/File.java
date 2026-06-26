@@ -100,4 +100,8 @@ public class File {
     public Instant getUploadedAt() {
         return uploadedAt;
     }
+
+    public void setEntityId(Long entityId) {
+        this.entityId = entityId;
+    }
 }
