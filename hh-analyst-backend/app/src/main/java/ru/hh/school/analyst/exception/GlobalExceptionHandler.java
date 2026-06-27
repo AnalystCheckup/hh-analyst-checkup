@@ -19,7 +19,6 @@ import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
 import ru.hh.school.analyst.review.exception.ReviewNotFoundException;
 import ru.hh.school.analyst.review.exception.ReviewValidationException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
-import ru.hh.school.analyst.submission.exception.OpenTaskAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
@@ -243,23 +242,6 @@ public class GlobalExceptionHandler {
       return ResponseEntity
               .status(HttpStatus.BAD_REQUEST)
               .body(response);
-  }
-
-  @ExceptionHandler(OpenTaskAnswerNotFoundException.class)
-  public ResponseEntity<ErrorResponse> handleOpenTaskAnswerNotFound(
-      OpenTaskAnswerNotFoundException exception,
-      HttpServletRequest request
-  ) {
-    ErrorResponse response = ErrorResponse.of(
-        HttpStatus.NOT_FOUND.value(),
-        HttpStatus.NOT_FOUND.getReasonPhrase(),
-        exception.getMessage(),
-        request.getRequestURI()
-    );
-
-    return ResponseEntity
-        .status(HttpStatus.NOT_FOUND)
-        .body(response);
   }
 
   @ExceptionHandler(ReviewAlreadyExistsException.class)
