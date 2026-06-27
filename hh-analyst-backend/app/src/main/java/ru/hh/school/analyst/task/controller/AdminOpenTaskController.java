@@ -29,7 +29,7 @@ import java.util.List;
 
 @Tag(name = "Admin Open Tasks", description = "Администрирование открытых заданий")
 @RestController
-@RequestMapping("/api/admin/open-tasks")
+@RequestMapping("/api/admin/openTasks")
 public class AdminOpenTaskController {
 
   private final OpenTaskService openTaskService;

@@ -14,8 +14,7 @@ import ru.hh.school.analyst.review.exception.ReviewValidationException;
 import ru.hh.school.analyst.review.repository.OpenTaskReviewRepository;
 import ru.hh.school.analyst.submission.entity.AnswerStatus;
 import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
-import ru.hh.school.analyst.submission.exception.OpenTaskAnswerNotFoundException;
-import ru.hh.school.analyst.submission.repository.OpenTaskAnswerRepository;
+import ru.hh.school.analyst.submission.service.OpenTaskAnswerService;
 
 import java.time.Instant;
 
@@ -26,22 +25,18 @@ public class OpenTaskReviewService {
   private static final Logger log = LoggerFactory.getLogger(OpenTaskReviewService.class);
 
   private final OpenTaskReviewRepository reviewRepo;
-  private final OpenTaskAnswerRepository answerRepo;
+  private final OpenTaskAnswerService answerService;
 
   public OpenTaskReviewService(OpenTaskReviewRepository reviewRepo,
-                               OpenTaskAnswerRepository answerRepo) {
+                               OpenTaskAnswerService answerService) {
     this.reviewRepo = reviewRepo;
-    this.answerRepo = answerRepo;
+    this.answerService = answerService;
   }
 
   @Transactional
   public ReviewResponse create(Long answerId, ReviewRequest req, User reviewer) {
 
-    OpenTaskAnswer answer = answerRepo.findById(answerId)
-        .orElseThrow(() -> {
-          log.warn("OpenTaskAnswer not found: {}", answerId);
-          return new OpenTaskAnswerNotFoundException(answerId);
-        });
+    OpenTaskAnswer answer = answerService.getByIdOrThrow(answerId);
 
     validate(answer, req.score());
 
