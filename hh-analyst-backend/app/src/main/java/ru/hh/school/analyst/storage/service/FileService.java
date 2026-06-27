@@ -1,5 +1,6 @@
 package ru.hh.school.analyst.storage.service;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -8,6 +9,7 @@ import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.storage.dto.FileResponse;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.entity.File;
+import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 import ru.hh.school.analyst.storage.repository.FileRepository;
 import ru.hh.school.analyst.storage.util.FilenameSanitizer;
@@ -74,5 +76,11 @@ public class FileService {
     public File getByIdOrThrow(Long id) {
         return fileRepository.findById(id)
             .orElseThrow(() -> new FileRecordNotFoundException(id));
+    }
+
+    public void validateFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new FileProcessingException("File is empty");
+        }
     }
 }

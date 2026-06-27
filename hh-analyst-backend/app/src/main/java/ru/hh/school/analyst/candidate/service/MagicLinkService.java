@@ -3,36 +3,49 @@ package ru.hh.school.analyst.candidate.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.ott.GenerateOneTimeTokenRequest;
 import org.springframework.security.authentication.ott.OneTimeToken;
 import org.springframework.security.authentication.ott.OneTimeTokenService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
+import ru.hh.school.analyst.candidate.listener.MagicLinkEventListener;
 import ru.hh.school.analyst.mail.MailService;
 import ru.hh.school.analyst.mail.dto.MailMessage;
+import ru.hh.school.analyst.storage.exception.FileProcessingException;
+import ru.hh.school.analyst.storage.service.FileService;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class MagicLinkService {
     private static final Logger logger = LoggerFactory.getLogger(MagicLinkService.class);
     private final OneTimeTokenService tokenService;
     private final UserService userService;
-    private final MailService mailService;
+    private final FileService fileService;
+    private final ApplicationEventPublisher eventPublisher;
 
     private final int days;
     private final String frontUrl;
 
-    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, MailService mailService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
+    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileService fileService, ApplicationEventPublisher eventPublisher, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
         this.tokenService = tokenService;
         this.userService = userService;
-        this.mailService = mailService;
+        this.fileService = fileService;
+        this.eventPublisher = eventPublisher;
         this.days = days;
         this.frontUrl = normalizeBaseUrl(baseUrl);
     }
 
-    public void processLinks(List<String> emails){
+    @Transactional
+    public void processLinks(List<String> emails) {
         for (String email : emails) {
             userService.createIfNotExists(email);
             var generateTokenRequest =  new GenerateOneTimeTokenRequest(email, Duration.ofDays(days));
@@ -40,12 +53,32 @@ public class MagicLinkService {
             OneTimeToken token = tokenService.generate(generateTokenRequest);
             String url = UriComponentsBuilder.fromUriString(frontUrl)
                     .path("/api/auth/magicLink")
-                    .queryParam("token", token)
+                    .queryParam("token", token.getTokenValue())
                     .toUriString();
 
             var mailMessage = new MailMessage(email, "Invite link", url);
-            mailService.send(mailMessage);
-            logger.atInfo().addKeyValue("email", email).log("Magic link sent");
+            eventPublisher.publishEvent(mailMessage);
+        }
+    }
+
+    @Transactional
+    public void processLinksFile(MultipartFile file) {
+        fileService.validateFile(file);
+        // валидация типа файла FileService
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
+            List<String> emails = reader.lines()
+                .map(String::trim)
+                .filter(line -> !line.isBlank())
+                .filter(line -> line.contains("@"))
+                .collect(Collectors.toList());
+
+            logger.info("Read {} addresses from file {}", emails.size(), file.getOriginalFilename());
+            processLinks(emails);
+        }
+        catch (IOException e) {
+            logger.error("File reading error {}: {}", file.getOriginalFilename(), e.getMessage(), e);
+            throw new FileProcessingException("Cannot read file: " + file.getOriginalFilename());
         }
     }
 
