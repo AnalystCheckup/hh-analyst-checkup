@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.task.dto.OpenTaskShortResponse;
+import ru.hh.school.analyst.task.dto.CandidateOpenTaskResponse;
 
 import java.util.List;
 
@@ -37,7 +37,7 @@ public class CandidateTaskController {
   @ApiResponse(
       responseCode = "200",
       description = "Список назначенных заданий",
-      content = @Content(array = @ArraySchema(schema = @Schema(implementation = OpenTaskShortResponse.class)))
+      content = @Content(array = @ArraySchema(schema = @Schema(implementation = CandidateOpenTaskResponse.class)))
   )
   @ApiResponse(
       responseCode = "401",
@@ -45,10 +45,10 @@ public class CandidateTaskController {
       content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @GetMapping("/assigned")
-  public ResponseEntity<List<OpenTaskShortResponse>> getAssignedTasks(
+  public ResponseEntity<List<CandidateOpenTaskResponse>> getAssignedTasks(
       @AuthenticationPrincipal User user
   ) {
-    List<OpenTaskShortResponse> tasks = assignmentService.getAssignedOpenTasks(user.getId());
+    List<CandidateOpenTaskResponse> tasks = assignmentService.getAssignedOpenTasks(user.getId());
     return ResponseEntity.ok(tasks);
   }
 }

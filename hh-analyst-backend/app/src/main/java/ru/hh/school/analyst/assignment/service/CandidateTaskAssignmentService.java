@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
 import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
-import ru.hh.school.analyst.task.dto.OpenTaskShortResponse;
+import ru.hh.school.analyst.task.dto.CandidateOpenTaskResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
 
 import java.util.List;
@@ -20,11 +20,11 @@ public class CandidateTaskAssignmentService {
 
   // TODO: добавить аналогичный метод для MCQ заданий
   @Transactional(readOnly = true)
-  public List<OpenTaskShortResponse> getAssignedOpenTasks(Long userId) {
+  public List<CandidateOpenTaskResponse> getAssignedOpenTasks(Long userId) {
     return assignmentRepository.findAllByAccountUserId(userId).stream()
         .map(CandidateTaskAssignment::getOpenTask)
         .filter(OpenTask::isPublished)
-        .map(OpenTaskShortResponse::from)
+        .map(CandidateOpenTaskResponse::from)
         .toList();
   }
 }
