@@ -4,22 +4,27 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import ru.hh.school.analyst.exception.SecurityExceptionHandler;
 
 @Configuration
+@EnableMethodSecurity
 public class MagicLinkSecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            SecurityExceptionHandler exceptionHandler
+            SecurityExceptionHandler exceptionHandler,
+            CandidateSessionFilter candidateSessionFilter
     ) throws Exception {
         http
+                .addFilterAfter(candidateSessionFilter, BasicAuthenticationFilter.class)
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
@@ -27,7 +32,7 @@ public class MagicLinkSecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         // TODO: "/api/tasks/*/files" временно только для ADMIN, открыть кандидатам,
                         // когда появится логика назначения заданий кандидатам (from SHKO-24)
-                        .requestMatchers("/api/users/admins", "/api/magicLinks/send", "/api/admin/**", "/api/tasks/*/files").hasRole("ADMIN")
+                        .requestMatchers("/api/users/admins", "/api/magicLinks/**", "/api/admin/**", "/api/tasks/*/files").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oneTimeTokenLogin(ott -> ott

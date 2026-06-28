@@ -2,12 +2,14 @@ package ru.hh.school.analyst.storage.entity;
 
 public enum FileEntityType {
     TASK,
-    SUBMISSION;
+    SUBMISSION,
+    CV;
 
     public String getStoragePrefix() {
         return switch (this) {
             case TASK -> "tasks";
             case SUBMISSION -> "submissions";
+            case CV -> "cv";
         };
     }
 

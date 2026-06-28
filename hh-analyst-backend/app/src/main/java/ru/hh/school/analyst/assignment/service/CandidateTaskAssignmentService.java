@@ -8,6 +8,7 @@ import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
 import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.config.properties.TaskAssignmentProperties;
+import ru.hh.school.analyst.task.dto.CandidateOpenTaskResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
@@ -71,5 +72,15 @@ public class CandidateTaskAssignmentService {
                 .addKeyValue("userId", candidate.getId())
                 .addKeyValue("total", assignments.size())
                 .log("Assigned tasks to candidate");
+    }
+
+    // TODO: добавить аналогичный метод для MCQ заданий
+    @Transactional(readOnly = true)
+    public List<CandidateOpenTaskResponse> getAssignedOpenTasks(Long userId) {
+        return assignmentRepository.findAllByAccountUserId(userId).stream()
+                .map(CandidateTaskAssignment::getOpenTask)
+                .filter(OpenTask::isPublished)
+                .map(CandidateOpenTaskResponse::from)
+                .toList();
     }
 }

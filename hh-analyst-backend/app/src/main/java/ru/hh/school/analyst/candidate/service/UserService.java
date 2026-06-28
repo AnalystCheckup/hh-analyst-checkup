@@ -2,6 +2,7 @@ package ru.hh.school.analyst.candidate.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -11,8 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,6 +63,22 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
+    public boolean checkAndExpireIfNeeded(Long userId) {
+        return userRepository.findById(userId)
+            .map(user -> {
+                if (user.getRole() != Role.CANDIDATE) {
+                    return false;
+                }
+                if (user.getTokenExpiresAt() == null || user.getTokenExpiresAt().isBefore(Instant.now())) {
+                    user.setStatus(Status.EXPIRED);
+                    return true;
+                }
+                return false;
+            })
+            .orElse(false);
+    }
+
+    @Transactional
     public void updateProfile(String email, String firstName, String lastName, String password) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(email));
@@ -72,4 +91,10 @@ public class UserService implements UserDetailsService {
 
         user.setStatus(Status.COMPLETED);
     }
+
+    public User getByIdOrThrow(Long id) {
+        return userRepository.findById(id)
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+    }
+
 }
