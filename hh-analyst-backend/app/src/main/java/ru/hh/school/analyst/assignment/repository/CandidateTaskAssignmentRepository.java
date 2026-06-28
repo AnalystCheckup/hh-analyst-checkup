@@ -8,6 +8,8 @@ import java.util.List;
 @Repository
 public interface CandidateTaskAssignmentRepository extends JpaRepository<CandidateTaskAssignment, Long> {
 
+  boolean existsByAccountUserId(Long accountUserId);
+
   List<CandidateTaskAssignment> findAllByAccountUserId(Long accountUserId);
 
   List<CandidateTaskAssignment> findAllByOpenTaskId(Long openTaskId);

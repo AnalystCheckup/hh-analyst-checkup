@@ -1,0 +1,75 @@
+package ru.hh.school.analyst.assignment.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
+import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
+import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.config.properties.TaskAssignmentProperties;
+import ru.hh.school.analyst.task.entity.OpenTask;
+import ru.hh.school.analyst.task.entity.TaskStatus;
+import ru.hh.school.analyst.task.repository.OpenTaskRepository;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+@Service
+public class CandidateTaskAssignmentService {
+
+    private static final Logger logger = LoggerFactory.getLogger(CandidateTaskAssignmentService.class);
+
+    private final CandidateTaskAssignmentRepository assignmentRepository;
+    private final OpenTaskRepository openTaskRepository;
+    private final TaskAssignmentProperties properties;
+
+    public CandidateTaskAssignmentService(
+            CandidateTaskAssignmentRepository assignmentRepository,
+            OpenTaskRepository openTaskRepository,
+            TaskAssignmentProperties properties
+    ) {
+        this.assignmentRepository = assignmentRepository;
+        this.openTaskRepository = openTaskRepository;
+        this.properties = properties;
+    }
+
+    @Transactional
+    public void assignTasksIfNeeded(User candidate) {
+        if (assignmentRepository.existsByAccountUserId(candidate.getId())) {
+            logger.atDebug().addKeyValue("userId", candidate.getId()).log("Tasks already assigned, skipping");
+            return;
+        }
+
+        List<OpenTask> published = openTaskRepository.findAllByStatusOrderByCreatedAtDesc(TaskStatus.PUBLISHED);
+
+        List<OpenTask> codingPool = new ArrayList<>();
+        List<OpenTask> nonCodingPool = new ArrayList<>();
+        for (OpenTask task : published) {
+            if (Boolean.TRUE.equals(task.getWithCoding())) {
+                codingPool.add(task);
+            } else {
+                nonCodingPool.add(task);
+            }
+        }
+
+        Collections.shuffle(codingPool);
+        Collections.shuffle(nonCodingPool);
+
+        List<OpenTask> selected = new ArrayList<>();
+        selected.addAll(codingPool.subList(0, Math.min(properties.withCodingCount(), codingPool.size())));
+        selected.addAll(nonCodingPool.subList(0, Math.min(properties.withoutCodingCount(), nonCodingPool.size())));
+
+        List<CandidateTaskAssignment> assignments = selected.stream()
+                .map(task -> new CandidateTaskAssignment(candidate, task))
+                .toList();
+
+        assignmentRepository.saveAll(assignments);
+
+        logger.atInfo()
+                .addKeyValue("userId", candidate.getId())
+                .addKeyValue("total", assignments.size())
+                .log("Assigned tasks to candidate");
+    }
+}
