@@ -32,7 +32,7 @@ public class MagicLinkSecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         // TODO: "/api/tasks/*/files" временно только для ADMIN, открыть кандидатам,
                         // когда появится логика назначения заданий кандидатам (from SHKO-24)
-                        .requestMatchers("/api/users/admins", "/api/magicLinks/**", "/api/admin/**", "/api/tasks/*/files").hasRole("ADMIN")
+                        .requestMatchers("/api/users/admins", "/api/magicLinks/**", "/api/admin/**", "/api/tasks/*/files", "/api/settings/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oneTimeTokenLogin(ott -> ott
@@ -40,6 +40,12 @@ public class MagicLinkSecurityConfig {
                         .loginProcessingUrl("/api/auth/magicLink")
                         .successHandler((request, response, authentication) -> response.setStatus(HttpServletResponse.SC_NO_CONTENT))
                         .showDefaultSubmitPage(false)
+                        .failureHandler((request, response, exception) ->
+                            exceptionHandler.writeUnauthorized(
+                                response,
+                                exception.getMessage(),
+                                request.getRequestURI()
+                            ))
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(exceptionHandler)
