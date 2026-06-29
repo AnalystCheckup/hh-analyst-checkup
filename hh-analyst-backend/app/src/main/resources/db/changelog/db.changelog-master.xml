@@ -10,6 +10,7 @@
     <include file="sql/SHKO-32.sql" relativeToChangelogFile="true"/>
     <include file="sql/SHKO-55.sql" relativeToChangelogFile="true"/>
     <include file="sql/SHKO-69.sql" relativeToChangelogFile="true"/>
+    <include file="sql/SHKO-66.sql" relativeToChangelogFile="true"/>
     <include file="sql/SHKO-71.sql" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

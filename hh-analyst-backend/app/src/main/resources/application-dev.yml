@@ -1,14 +1,8 @@
 spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5433/school_analyst
-    username: school_analyst_user
-    password: changeme
-
-minio:
-  url: http://localhost:9000
-  access-key: minioadmin
-  secret-key: changeme
-  bucket: school-analyst
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:db/seed/*.sql
 
 logging:
   level:

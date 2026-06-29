@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import ru.hh.school.analyst.candidate.dto.EmailsFileRequest;
 import ru.hh.school.analyst.candidate.dto.EmailsRequest;
 import ru.hh.school.analyst.candidate.service.MagicLinkService;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
@@ -42,6 +44,25 @@ public class LinkController {
     @PostMapping("/send")
     public ResponseEntity<Void> sendMagicLinks(@RequestBody @Valid EmailsRequest request) {
         magicLinkService.processLinks(request.emails());
+        return ResponseEntity.ok().build();
+    }
+
+    @Operation(
+        summary = "Отправить Magic Links",
+        description = "Создаёт пользователей если не существуют, генерирует токены и отправляет Magic Links на почту. Требует роль ADMIN."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Magic Links успешно отправлены"),
+        @ApiResponse(responseCode = "400", description = "Ошибка валидации",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "403", description = "Недостаточно прав",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    @PostMapping("/sendFile")
+    public ResponseEntity<Void> sendMagicLinksFromFile(@Valid @ModelAttribute EmailsFileRequest request) {
+        magicLinkService.processLinksFile(request.file());
         return ResponseEntity.ok().build();
     }
 }
