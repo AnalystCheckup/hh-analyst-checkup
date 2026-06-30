@@ -1,9 +1,12 @@
-import { Provider } from 'react-redux'
-import { MemoryRouter, Route, Routes } from 'react-router'
-import { render, screen, waitFor } from '@testing-library/react'
+import { Route, Routes } from 'react-router'
+import { screen, waitFor } from '@testing-library/react'
+import { server } from '@tests/msw/server'
 import { describe, expect, it, vi } from 'vitest'
 
+import { getProfileUnauthorizedHandler } from './testing/handlers'
 import { PrivateRoute } from './PrivateRoute'
+
+import { renderWithProviders } from '@/../tests/render'
 
 vi.mock('@/app/store', async (importOriginal) => {
   const actual = await importOriginal()
@@ -24,7 +27,7 @@ vi.mock('@/entities/session', async (importOriginal) => {
   }
 })
 
-vi.mock('@/features/auth/magic-link/api/profile.api', () => ({
+vi.mock('@/features/auth/magic-link/api/profile-api', () => ({
   useGetProfileQuery: vi.fn(() => ({
     data: undefined,
     isSuccess: false,
@@ -33,20 +36,19 @@ vi.mock('@/features/auth/magic-link/api/profile.api', () => ({
   })),
 }))
 
-import { store, useAppSelector } from '@/app/store'
+import { useAppSelector } from '@/app/store'
+import { useGetProfileQuery } from '@/features/auth/magic-link/api/profile-api' // ← добавлен импорт
+
 const mockUseAppSelector = vi.mocked(useAppSelector)
 
-function renderWithRouter(ui: React.ReactNode) {
-  return render(
-    <Provider store={store}>
-      <MemoryRouter initialEntries={['/protected']}>
-        <Routes>
-          <Route path="/protected" element={ui} />
-          <Route path="/401" element={<div>401 страница</div>} />
-          <Route path="/403" element={<div>403 страница</div>} />
-        </Routes>
-      </MemoryRouter>
-    </Provider>,
+function renderRoute(ui: React.ReactNode) {
+  return renderWithProviders(
+    <Routes>
+      <Route path="/protected" element={ui} />
+      <Route path="/401" element={<div>401 страница</div>} />
+      <Route path="/403" element={<div>403 страница</div>} />
+    </Routes>,
+    { route: '/protected' },
   )
 }
 
@@ -56,7 +58,7 @@ describe('PrivateRoute', () => {
       .mockReturnValueOnce(true)
       .mockReturnValueOnce({ role: 'CANDIDATE', status: 'COMPLETED' })
 
-    renderWithRouter(
+    renderRoute(
       <PrivateRoute>
         <div>Защищённая страница</div>
       </PrivateRoute>,
@@ -66,9 +68,18 @@ describe('PrivateRoute', () => {
   })
 
   it('редиректит на /401 если пользователь не авторизован', async () => {
+    server.use(getProfileUnauthorizedHandler)
+
+    vi.mocked(useGetProfileQuery).mockReturnValueOnce({
+      data: undefined,
+      isSuccess: false,
+      isError: true,
+      isLoading: false,
+    } as unknown as ReturnType<typeof useGetProfileQuery>)
+
     mockUseAppSelector.mockReturnValueOnce(false).mockReturnValueOnce(null)
 
-    renderWithRouter(
+    renderRoute(
       <PrivateRoute>
         <div>Защищённая страница</div>
       </PrivateRoute>,
@@ -85,7 +96,7 @@ describe('PrivateRoute', () => {
       .mockReturnValueOnce(true)
       .mockReturnValueOnce({ role: 'CANDIDATE', status: 'COMPLETED' })
 
-    renderWithRouter(
+    renderRoute(
       <PrivateRoute requiredRole="ADMIN">
         <div>Только для админа</div>
       </PrivateRoute>,
@@ -100,7 +111,7 @@ describe('PrivateRoute', () => {
       .mockReturnValueOnce(true)
       .mockReturnValueOnce({ role: 'ADMIN', status: 'COMPLETED' })
 
-    renderWithRouter(
+    renderRoute(
       <PrivateRoute requiredRole="ADMIN">
         <div>Только для админа</div>
       </PrivateRoute>,
@@ -114,7 +125,7 @@ describe('PrivateRoute', () => {
       .mockReturnValueOnce(true)
       .mockReturnValueOnce({ role: 'CANDIDATE', status: 'COMPLETED' })
 
-    renderWithRouter(
+    renderRoute(
       <PrivateRoute>
         <div>Общая защищённая страница</div>
       </PrivateRoute>,
