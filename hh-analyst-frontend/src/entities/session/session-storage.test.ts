@@ -1,34 +1,90 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/shared/lib/storage', () => ({
+  CacheType: { LOCAL: 'local' },
+  readCache: vi.fn(),
+  writeCache: vi.fn(),
+  removeCache: vi.fn(),
+}))
+
+import { readCache, removeCache, writeCache } from '@/shared/lib/storage'
+const mockReadCache = vi.mocked(readCache)
+const mockWriteCache = vi.mocked(writeCache)
+const mockRemoveCache = vi.mocked(removeCache)
 
 import { getSessionUser, removeSessionUser, saveSessionUser } from './session-storage'
 
-describe('session storage', () => {
+const validUser = {
+  firstName: 'Иван',
+  lastName: 'Иванов',
+  role: 'ADMIN' as const,
+  status: 'COMPLETED' as const,
+  tokenExpiresAt: '2030-01-01T00:00:00.000Z',
+}
+
+describe('session-storage', () => {
   beforeEach(() => {
-    localStorage.clear()
-    sessionStorage.clear()
+    vi.clearAllMocks()
   })
 
-  afterEach(() => {
-    localStorage.clear()
-    sessionStorage.clear()
+  describe('getSessionUser', () => {
+    it('возвращает пользователя если данные валидны', () => {
+      mockReadCache.mockReturnValue(validUser)
+      expect(getSessionUser()).toEqual(validUser)
+    })
+
+    it('возвращает null если данных нет', () => {
+      mockReadCache.mockReturnValue(null)
+      expect(getSessionUser()).toBeNull()
+    })
+
+    it('возвращает null если отсутствует поле role', () => {
+      mockReadCache.mockReturnValue({
+        firstName: 'Иван',
+        lastName: 'Иванов',
+        status: 'COMPLETED',
+        tokenExpiresAt: '2030-01-01T00:00:00.000Z',
+      })
+      expect(getSessionUser()).toBeNull()
+    })
+
+    it('возвращает null если role невалидна', () => {
+      mockReadCache.mockReturnValue({ ...validUser, role: 'SUPERUSER' })
+      expect(getSessionUser()).toBeNull()
+    })
+
+    it('возвращает null если отсутствует поле status', () => {
+      mockReadCache.mockReturnValue({
+        firstName: 'Иван',
+        lastName: 'Иванов',
+        role: 'ADMIN',
+        tokenExpiresAt: '2030-01-01T00:00:00.000Z',
+      })
+      expect(getSessionUser()).toBeNull()
+    })
+
+    it('возвращает null если данные не объект', () => {
+      mockReadCache.mockReturnValue('строка')
+      expect(getSessionUser()).toBeNull()
+    })
+
+    it('принимает CANDIDATE как валидную роль', () => {
+      mockReadCache.mockReturnValue({ ...validUser, role: 'CANDIDATE' })
+      expect(getSessionUser()).not.toBeNull()
+    })
   })
 
-  it('saves and reads session user', () => {
-    saveSessionUser({ firstName: 'John', lastName: 'Doe' })
-
-    expect(getSessionUser()).toEqual({ firstName: 'John', lastName: 'Doe' })
+  describe('saveSessionUser', () => {
+    it('вызывает writeCache с правильными аргументами', () => {
+      saveSessionUser(validUser)
+      expect(mockWriteCache).toHaveBeenCalledWith('user.state', validUser, 'local')
+    })
   })
 
-  it('returns null for malformed data', () => {
-    localStorage.setItem('user.state', JSON.stringify({ firstName: 'John' }))
-
-    expect(getSessionUser()).toBeNull()
-  })
-
-  it('removes session user', () => {
-    saveSessionUser({ firstName: 'John', lastName: 'Doe' })
-    removeSessionUser()
-
-    expect(getSessionUser()).toBeNull()
+  describe('removeSessionUser', () => {
+    it('вызывает removeCache с правильным ключом', () => {
+      removeSessionUser()
+      expect(mockRemoveCache).toHaveBeenCalledWith('user.state', 'local')
+    })
   })
 })
