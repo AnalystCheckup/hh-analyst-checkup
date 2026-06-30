@@ -6,6 +6,7 @@ CREATE TABLE account_user (
     password VARCHAR(255),
     role VARCHAR(50) NOT NULL,
     status VARCHAR(50) NOT NULL,
+    selection_result VARCHAR(50),
     token VARCHAR(255) UNIQUE,
     token_expires_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
