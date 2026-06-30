@@ -95,10 +95,10 @@ public class AdminOpenTaskController {
       TaskStatus status,
 
       @RequestParam(required = false)
-      @Min(value = 1, message = "Minimum score must be at least 1")
-      @Max(value = 100, message = "Minimum score must not exceed 100")
-      @Parameter(description = "Нижняя граница максимального балла")
-      Integer minScore,
+      @Min(value = 1, message = "Parameter 'maxScoreFrom' must be at least 1")
+      @Max(value = 100, message = "Parameter 'maxScoreFrom' must not exceed 100")
+      @Parameter(description = "Нижняя граница максимального балла задания")
+      Integer maxScoreFrom,
 
       @RequestParam(required = false)
       @Parameter(description = "Признак наличия кодового блока")
@@ -108,7 +108,7 @@ public class AdminOpenTaskController {
       @Parameter(description = "Направление сортировки по дате создания: ASC или DESC")
       Sort.Direction sortDirection
   ) {
-    return openTaskService.getOpenTasks(title, status, minScore, withCoding, sortDirection);
+    return openTaskService.getOpenTasks(title, status, maxScoreFrom, withCoding, sortDirection);
   }
 
   @Operation(summary = "Получить карточку открытого задания")

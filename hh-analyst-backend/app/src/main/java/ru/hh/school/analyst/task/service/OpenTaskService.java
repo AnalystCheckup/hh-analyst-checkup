@@ -50,17 +50,17 @@ public class OpenTaskService {
   }
 
   @Transactional(readOnly = true)
-  public List<OpenTaskShortResponse> getOpenTasks(String title, TaskStatus status, Integer minScore, Boolean withCoding, Sort.Direction sortDirection) {
-    validateFilterParameters(minScore);
+  public List<OpenTaskShortResponse> getOpenTasks(String title, TaskStatus status, Integer maxScoreFrom, Boolean withCoding, Sort.Direction sortDirection) {
+    validateFilterParameters(maxScoreFrom);
 
     Sort.Direction effectiveDirection = sortDirection != null ? sortDirection : Sort.Direction.DESC;
 
-    log.debug("Searching open tasks: title='{}', status={}, minScore={}, withCoding={}, sortDirection={}", title, status, minScore, withCoding, effectiveDirection);
+    log.debug("Searching open tasks: title='{}', status={}, maxScoreFrom={}, withCoding={}, sortDirection={}", title, status, maxScoreFrom, withCoding, effectiveDirection);
 
     Specification<OpenTask> specification =
         OpenTaskSpecifications.titleContains(title)
             .and(OpenTaskSpecifications.hasStatus(status))
-            .and(OpenTaskSpecifications.hasMinimumScore(minScore))
+            .and(OpenTaskSpecifications.hasMaxScoreFrom(maxScoreFrom))
             .and(OpenTaskSpecifications.hasCoding(withCoding));
 
     Sort sort = Sort.by(effectiveDirection, "createdAt");
@@ -70,17 +70,17 @@ public class OpenTaskService {
         .toList();
   }
 
-  private void validateFilterParameters(Integer minScore) {
-    if (minScore == null) {
+  private void validateFilterParameters(Integer maxScoreFrom) {
+    if (maxScoreFrom == null) {
       return;
     }
 
-    if (minScore < 1) {
-      throw new TaskValidationException("Minimum score must be at least 1");
+    if (maxScoreFrom < 1) {
+      throw new TaskValidationException("Parameter 'maxScoreFrom' must be at least 1");
     }
 
-    if (minScore > 100) {
-      throw new TaskValidationException("Minimum score must not exceed 100");
+    if (maxScoreFrom > 100) {
+      throw new TaskValidationException("Parameter 'maxScoreFrom' must not exceed 100");
     }
   }
 

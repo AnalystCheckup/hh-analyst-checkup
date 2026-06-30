@@ -9,6 +9,8 @@ import java.util.Locale;
 
 public final class OpenTaskSpecifications {
 
+  private static final char LIKE_ESCAPE_CHARACTER = '\\';
+
   private OpenTaskSpecifications() {
   }
 
@@ -19,10 +21,12 @@ public final class OpenTaskSpecifications {
       }
 
       String normalizedTitle = title.trim().toLowerCase(Locale.ROOT);
+      String escapedTitle = escapeLikePattern(normalizedTitle);
 
       return criteriaBuilder.like(
           criteriaBuilder.lower(root.get("title")),
-          "%" + normalizedTitle + "%"
+          "%" + escapedTitle + "%",
+          LIKE_ESCAPE_CHARACTER
       );
     };
   }
@@ -37,15 +41,15 @@ public final class OpenTaskSpecifications {
     };
   }
 
-  public static Specification<OpenTask> hasMinimumScore(Integer minScore) {
+  public static Specification<OpenTask> hasMaxScoreFrom(Integer maxScoreFrom) {
     return (root, query, criteriaBuilder) -> {
-      if (minScore == null) {
+      if (maxScoreFrom == null) {
         return criteriaBuilder.conjunction();
       }
 
       return criteriaBuilder.greaterThanOrEqualTo(
           root.get("maxScore"),
-          minScore
+          maxScoreFrom
       );
     };
   }
@@ -56,7 +60,17 @@ public final class OpenTaskSpecifications {
         return criteriaBuilder.conjunction();
       }
 
-      return criteriaBuilder.equal(root.get("withCoding"), withCoding);
+      return criteriaBuilder.equal(
+          root.get("withCoding"),
+          withCoding
+      );
     };
+  }
+
+  private static String escapeLikePattern(String value) {
+    return value
+        .replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_");
   }
 }
