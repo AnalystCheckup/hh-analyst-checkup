@@ -47,19 +47,28 @@ public class CandidateTaskAssignmentService {
         List<OpenTask> codingPool = new ArrayList<>();
         List<OpenTask> nonCodingPool = new ArrayList<>();
         for (OpenTask task : published) {
-            if (Boolean.TRUE.equals(task.getWithCoding())) {
+            if (task.getWithCoding()) {
                 codingPool.add(task);
             } else {
                 nonCodingPool.add(task);
             }
         }
 
+        if (codingPool.size() < properties.withCodingCount()) {
+            throw new IllegalStateException("Not enough published coding tasks: required "
+                    + properties.withCodingCount() + ", available " + codingPool.size());
+        }
+        if (nonCodingPool.size() < properties.withoutCodingCount()) {
+            throw new IllegalStateException("Not enough published non-coding tasks: required "
+                    + properties.withoutCodingCount() + ", available " + nonCodingPool.size());
+        }
+
         Collections.shuffle(codingPool);
         Collections.shuffle(nonCodingPool);
 
         List<OpenTask> selected = new ArrayList<>();
-        selected.addAll(codingPool.subList(0, Math.min(properties.withCodingCount(), codingPool.size())));
-        selected.addAll(nonCodingPool.subList(0, Math.min(properties.withoutCodingCount(), nonCodingPool.size())));
+        selected.addAll(codingPool.subList(0, properties.withCodingCount()));
+        selected.addAll(nonCodingPool.subList(0, properties.withoutCodingCount()));
 
         List<CandidateTaskAssignment> assignments = selected.stream()
                 .map(task -> new CandidateTaskAssignment(candidate, task))

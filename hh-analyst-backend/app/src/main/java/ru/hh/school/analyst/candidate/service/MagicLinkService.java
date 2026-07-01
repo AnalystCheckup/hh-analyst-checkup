@@ -8,6 +8,8 @@ import org.springframework.security.authentication.ott.OneTimeToken;
 import org.springframework.security.authentication.ott.OneTimeTokenService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
+import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
+import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.mail.MailService;
 import ru.hh.school.analyst.mail.dto.MailMessage;
 
@@ -20,21 +22,24 @@ public class MagicLinkService {
     private final OneTimeTokenService tokenService;
     private final UserService userService;
     private final MailService mailService;
+    private final CandidateTaskAssignmentService assignmentService;
 
     private final int days;
     private final String frontUrl;
 
-    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, MailService mailService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
+    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, MailService mailService, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
         this.tokenService = tokenService;
         this.userService = userService;
         this.mailService = mailService;
+        this.assignmentService = assignmentService;
         this.days = days;
         this.frontUrl = normalizeBaseUrl(baseUrl);
     }
 
     public void processLinks(List<String> emails){
         for (String email : emails) {
-            userService.createIfNotExists(email);
+            User user = userService.createIfNotExists(email);
+            assignmentService.assignTasksIfNeeded(user);
             var generateTokenRequest =  new GenerateOneTimeTokenRequest(email, Duration.ofDays(days));
 
             OneTimeToken token = tokenService.generate(generateTokenRequest);

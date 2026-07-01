@@ -34,13 +34,13 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public void createIfNotExists(String email) {
-        Optional<User> user = userRepository.findByEmail(email);
-        if (user.isEmpty()) {
+    public User createIfNotExists(String email) {
+        return userRepository.findByEmail(email).orElseGet(() -> {
             User newUser = new User(email, null, null, Role.CANDIDATE, Status.INVITED, null, null);
             userRepository.save(newUser);
             logger.atInfo().addKeyValue("email", email).log("Created new user");
-        }
+            return newUser;
+        });
     }
 
     @Transactional

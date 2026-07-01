@@ -11,7 +11,6 @@ import org.springframework.security.authentication.ott.DefaultOneTimeToken;
 import org.springframework.security.authentication.ott.OneTimeTokenAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
@@ -23,12 +22,10 @@ import java.util.Base64;
 public class TokenService implements OneTimeTokenService {
     private static final Logger logger = LoggerFactory.getLogger(TokenService.class);
     private final UserRepository userRepository;
-    private final CandidateTaskAssignmentService assignmentService;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-    public TokenService(UserRepository userRepository, CandidateTaskAssignmentService assignmentService) {
+    public TokenService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.assignmentService = assignmentService;
     }
 
     @Override
@@ -59,7 +56,6 @@ public class TokenService implements OneTimeTokenService {
         }
 
         logger.atInfo().log("Consumed token");
-        assignmentService.assignTasksIfNeeded(user);
         return new DefaultOneTimeToken(user.getTokenValue(), user.getEmail(), user.getTokenExpiresAt());
     }
 
