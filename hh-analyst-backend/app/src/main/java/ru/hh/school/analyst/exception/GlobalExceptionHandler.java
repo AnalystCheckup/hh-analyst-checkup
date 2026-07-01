@@ -10,9 +10,18 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
+import ru.hh.school.analyst.candidate.exception.CvValidationException;
+import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.mail.exception.MailFormattingException;
+import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
+import ru.hh.school.analyst.review.exception.ReviewNotFoundException;
+import ru.hh.school.analyst.review.exception.ReviewValidationException;
+import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
+import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
+import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
 
@@ -57,7 +66,7 @@ public class GlobalExceptionHandler {
     ErrorResponse response = ErrorResponse.of(
         HttpStatus.NOT_FOUND.value(),
         HttpStatus.NOT_FOUND.getReasonPhrase(),
-        exception.getMessage(),
+        "File not found",
         request.getRequestURI()
     );
 
@@ -117,6 +126,91 @@ public class GlobalExceptionHandler {
         .body(response);
   }
 
+  @ExceptionHandler(UserNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleUserNotFound(
+      UserNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(SubmissionNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleSubmissionNotFound(
+      SubmissionNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(BusinessRuleSubmissionViolationException.class)
+  public ResponseEntity<ErrorResponse> handleInvalidAnswerStatus(
+      BusinessRuleSubmissionViolationException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(CvRequestValidationException.class)
+  public ResponseEntity<ErrorResponse> handleCvRequestValidation(
+      CvRequestValidationException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(CvValidationException.class)
+  public ResponseEntity<ErrorResponse> handleCvValidation(
+      CvValidationException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
   @ExceptionHandler(MailSendException.class)
   public ResponseEntity<ErrorResponse> handleMailSend(
           MailSendException exception,
@@ -149,6 +243,74 @@ public class GlobalExceptionHandler {
       return ResponseEntity
               .status(HttpStatus.BAD_REQUEST)
               .body(response);
+  }
+
+  @ExceptionHandler(FileProcessingException.class)
+  public ResponseEntity<ErrorResponse> handleFileProcessing(
+      FileProcessingException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(ReviewAlreadyExistsException.class)
+  public ResponseEntity<ErrorResponse> handleReviewAlreadyExists(
+      ReviewAlreadyExistsException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(ReviewNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleReviewNotFound(
+      ReviewNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(ReviewValidationException.class)
+  public ResponseEntity<ErrorResponse> handleOpenTaskReviewValidation(
+      ReviewValidationException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
   }
 
   @ExceptionHandler(Exception.class)

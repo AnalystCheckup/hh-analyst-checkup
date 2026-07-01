@@ -67,6 +67,11 @@ public class OpenTaskService {
     return OpenTaskDetailsResponse.from(openTask);
   }
 
+  public OpenTask getByIdOrThrow(Long openTaskId) {
+    return openTaskRepository.findById(openTaskId)
+        .orElseThrow(() -> new TaskNotFoundException(openTaskId));
+  }
+
   @Transactional
   public OpenTaskDetailsResponse updateOpenTask(Long openTaskId, UpdateOpenTaskRequest request) {
     OpenTask openTask = findOpenTaskOrThrow(openTaskId);
