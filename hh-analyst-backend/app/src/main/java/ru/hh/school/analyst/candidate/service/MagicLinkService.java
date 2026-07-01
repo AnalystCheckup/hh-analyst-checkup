@@ -11,8 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
-import ru.hh.school.analyst.candidate.listener.MagicLinkEventListener;
-import ru.hh.school.analyst.mail.MailService;
 import ru.hh.school.analyst.mail.dto.MailMessage;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.service.FileService;
@@ -63,8 +61,7 @@ public class MagicLinkService {
 
     @Transactional
     public void processLinksFile(MultipartFile file) {
-        fileService.validateFile(file);
-        // валидация типа файла FileService
+        fileService.validateEmailsFile(file);
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
             List<String> emails = reader.lines()
