@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
-    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom", "node"],
     "lib": ["ESNext", "DOM", "DOM.Iterable", "ES2023"],
     "paths": {
       "@": ["src"],
@@ -28,6 +28,7 @@
     "src/**/__mocks__/**/*.ts",
     "tests/**/*.ts",
     "tests/**/*.tsx",
+    "tests/**/*.d.ts",
     "vitest.setup.ts"
   ],
   "exclude": []

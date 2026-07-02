@@ -8,7 +8,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.candidate.dto.EmailsRequest;
 import ru.hh.school.analyst.candidate.dto.UpdateSelectionResultRequest;
 import ru.hh.school.analyst.candidate.service.UserService;
@@ -47,6 +52,8 @@ public class AdminController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Результат кандидата обновлён"),
         @ApiResponse(responseCode = "400", description = "Некорректный результат или пользователь не является кандидатом",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
         @ApiResponse(responseCode = "404", description = "Пользователь не найден",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
