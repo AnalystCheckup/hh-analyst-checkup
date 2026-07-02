@@ -12,6 +12,7 @@ import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
+import ru.hh.school.analyst.storage.mapper.FileMapper;
 import ru.hh.school.analyst.storage.repository.FileRepository;
 import ru.hh.school.analyst.storage.util.FilenameSanitizer;
 import tools.jackson.databind.JsonNode;
@@ -29,16 +30,18 @@ public class FileService {
     private final FileRepository fileRepository;
     private final FileStorageService fileStorageService;
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private final FileMapper fileMapper;
 
-    public FileService(FileRepository fileRepository, FileStorageService fileStorageService) {
+    public FileService(FileRepository fileRepository, FileStorageService fileStorageService, FileMapper fileMapper) {
         this.fileRepository = fileRepository;
         this.fileStorageService = fileStorageService;
+        this.fileMapper = fileMapper;
     }
 
     @Transactional
     public FileResponse uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
         File savedFile = uploadFileEntity(entityType, entityId, file, uploadedBy);
-        return FileResponse.from(savedFile, fileStorageService.getPresignedUrl(savedFile.getStorageKey()));
+        return fileMapper.toResponse(savedFile);
     }
 
     @Transactional
@@ -76,8 +79,13 @@ public class FileService {
     @Transactional(readOnly = true)
     public List<FileResponse> getFiles(FileEntityType entityType, Long entityId) {
         return fileRepository.findAllByEntityTypeAndEntityIdOrderByUploadedAtAsc(entityType, entityId).stream()
-                .map(file -> FileResponse.from(file, fileStorageService.getPresignedUrl(file.getStorageKey())))
+                .map(fileMapper::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<File> getFileEntities(FileEntityType entityType, Long entityId) {
+        return fileRepository.findAllByEntityTypeAndEntityIdOrderByUploadedAtAsc(entityType, entityId);
     }
 
     public File getByIdOrThrow(Long id) {

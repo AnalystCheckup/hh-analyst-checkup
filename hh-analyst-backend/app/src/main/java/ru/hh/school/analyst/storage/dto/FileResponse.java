@@ -1,7 +1,6 @@
 package ru.hh.school.analyst.storage.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import ru.hh.school.analyst.storage.entity.File;
 
 import java.time.Instant;
 
@@ -26,15 +25,4 @@ public record FileResponse(
         @Schema(description = "Presigned URL для скачивания файла из MinIO", example = "http://localhost:9000/school-analyst/...")
         String url
 ) {
-
-    public static FileResponse from(File file, String url) {
-        return new FileResponse(
-                file.getId(),
-                file.getOriginalName(),
-                file.getContentType(),
-                file.getSizeBytes(),
-                file.getUploadedAt(),
-                url
-        );
-    }
 }
