@@ -1,4 +1,3 @@
 export { selectIsAuthenticated, selectSessionUser } from './selectors'
-export type { SessionUser } from './session-slice'
+export type { SessionUser, UserRole, UserStatus } from './session-slice'
 export { clearSession, sessionReducer, setSessionUser } from './session-slice'
-export { getSessionUser, removeSessionUser, saveSessionUser } from './session-storage'

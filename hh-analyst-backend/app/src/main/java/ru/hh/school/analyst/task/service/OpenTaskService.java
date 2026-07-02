@@ -2,6 +2,8 @@ package ru.hh.school.analyst.task.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -14,6 +16,7 @@ import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
+import ru.hh.school.analyst.task.util.OpenTaskSpecifications;
 
 import java.util.List;
 
@@ -47,18 +50,38 @@ public class OpenTaskService {
   }
 
   @Transactional(readOnly = true)
-  public List<OpenTaskShortResponse> getOpenTasks(TaskStatus status) {
-    List<OpenTask> openTasks;
+  public List<OpenTaskShortResponse> getOpenTasks(String title, TaskStatus status, Integer maxScoreFrom, Boolean withCoding, Sort.Direction sortDirection) {
+    validateFilterParameters(maxScoreFrom);
 
-    if (status == null) {
-      openTasks = openTaskRepository.findAllByOrderByCreatedAtDesc();
-    } else {
-      openTasks = openTaskRepository.findAllByStatusOrderByCreatedAtDesc(status);
-    }
+    Sort.Direction effectiveDirection = sortDirection != null ? sortDirection : Sort.Direction.DESC;
 
-    return openTasks.stream()
+    log.debug("Searching open tasks: title='{}', status={}, maxScoreFrom={}, withCoding={}, sortDirection={}", title, status, maxScoreFrom, withCoding, effectiveDirection);
+
+    Specification<OpenTask> specification =
+        OpenTaskSpecifications.titleContains(title)
+            .and(OpenTaskSpecifications.hasStatus(status))
+            .and(OpenTaskSpecifications.hasMaxScoreFrom(maxScoreFrom))
+            .and(OpenTaskSpecifications.hasCoding(withCoding));
+
+    Sort sort = Sort.by(effectiveDirection, "createdAt");
+
+    return openTaskRepository.findAll(specification, sort).stream()
         .map(OpenTaskShortResponse::from)
         .toList();
+  }
+
+  private void validateFilterParameters(Integer maxScoreFrom) {
+    if (maxScoreFrom == null) {
+      return;
+    }
+
+    if (maxScoreFrom < 1) {
+      throw new TaskValidationException("Parameter 'maxScoreFrom' must be at least 1");
+    }
+
+    if (maxScoreFrom > 100) {
+      throw new TaskValidationException("Parameter 'maxScoreFrom' must not exceed 100");
+    }
   }
 
   @Transactional(readOnly = true)

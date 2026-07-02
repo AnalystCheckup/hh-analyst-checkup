@@ -91,3 +91,38 @@ docker compose -f docker-compose.yml down
 docker compose -f docker-compose.dev.yml config
 docker compose -f docker-compose.yml config
 ```
+
+## E2E Тесты
+
+E2E тесты находятся в `hh-analyst-frontend/tests/e2e/` и используют Playwright.
+
+### Быстрый старт
+
+```bash
+cd hh-analyst-frontend
+
+# Установка браузеров
+pnpm test:e2e:install
+
+# Запуск (автоматически собирает фронтенд)
+pnpm test:e2e
+```
+
+### E2E с Docker
+
+```bash
+# Подними фронтенд
+docker compose -f docker-compose.dev.yml up -d frontend
+
+# Запусти тесты (фронтенд уже запущен)
+PLAYWRIGHT_DOCKER=1 PLAYWRIGHT_BASE_URL=http://localhost:5173 pnpm test:e2e
+```
+
+### Подробная документация
+
+Смотри `hh-analyst-frontend/tests/e2e/README.md` для полной документации по:
+
+- Настройке окружения
+- Мокам API
+- Отладке и trace viewer
+- CI/CD интеграции

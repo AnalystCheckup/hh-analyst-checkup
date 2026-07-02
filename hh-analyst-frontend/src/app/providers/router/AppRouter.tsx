@@ -19,7 +19,7 @@ function AppRoutes() {
       <Route
         path="/admin-panel"
         element={
-          <PrivateRoute>
+          <PrivateRoute requiredRole="ADMIN">
             <AdminPage />
           </PrivateRoute>
         }

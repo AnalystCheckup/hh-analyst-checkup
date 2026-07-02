@@ -1,0 +1,20 @@
+import type { ReactNode } from 'react'
+
+import { useAppDispatch } from '@/app/store'
+import { setSessionUser } from '@/entities/session'
+import { useGetProfileQuery } from '@/features/auth/magic-link/api/profile-api'
+
+type SessionProviderProps = {
+  children: ReactNode
+}
+
+export function SessionProvider({ children }: SessionProviderProps) {
+  const dispatch = useAppDispatch()
+  const { data, isSuccess } = useGetProfileQuery(undefined)
+
+  if (isSuccess) {
+    dispatch(setSessionUser(data))
+  }
+
+  return <>{children}</>
+}

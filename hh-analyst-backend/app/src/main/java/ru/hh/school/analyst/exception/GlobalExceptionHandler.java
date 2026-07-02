@@ -3,13 +3,19 @@ package ru.hh.school.analyst.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.MailSendException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
 import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
@@ -25,7 +31,10 @@ import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -213,36 +222,106 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(MailSendException.class)
   public ResponseEntity<ErrorResponse> handleMailSend(
-          MailSendException exception,
-          HttpServletRequest request
+      MailSendException exception,
+      HttpServletRequest request
   ) {
-      ErrorResponse response = ErrorResponse.of(
-              HttpStatus.SERVICE_UNAVAILABLE.value(),
-              HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase(),
-              exception.getMessage(),
-              request.getRequestURI()
-      );
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.SERVICE_UNAVAILABLE.value(),
+        HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
 
-      return ResponseEntity
-              .status(HttpStatus.SERVICE_UNAVAILABLE)
-              .body(response);
+    return ResponseEntity
+        .status(HttpStatus.SERVICE_UNAVAILABLE)
+        .body(response);
   }
 
   @ExceptionHandler(MailFormattingException.class)
   public ResponseEntity<ErrorResponse> handleMailFormatting(
-          MailFormattingException exception,
-          HttpServletRequest request
+      MailFormattingException exception,
+      HttpServletRequest request
   ) {
-      ErrorResponse response = ErrorResponse.of(
-              HttpStatus.BAD_REQUEST.value(),
-              HttpStatus.BAD_REQUEST.getReasonPhrase(),
-              exception.getMessage(),
-              request.getRequestURI()
-      );
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
 
-      return ResponseEntity
-              .status(HttpStatus.BAD_REQUEST)
-              .body(response);
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatch(
+      MethodArgumentTypeMismatchException exception,
+      HttpServletRequest request
+  ) {
+    String message = buildTypeMismatchMessage(exception);
+
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        message,
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  private String buildTypeMismatchMessage(
+      MethodArgumentTypeMismatchException exception
+  ) {
+    Class<?> requiredType = exception.getRequiredType();
+
+    if (requiredType != null && requiredType.isEnum()) {
+      String allowedValues = Arrays.stream(requiredType.getEnumConstants())
+          .map(Object::toString)
+          .collect(Collectors.joining(", "));
+
+      return "Invalid value '%s' for parameter '%s'. Allowed values: %s"
+          .formatted(
+              exception.getValue(),
+              exception.getName(),
+              allowedValues
+          );
+    }
+
+    return "Invalid value '%s' for parameter '%s'"
+        .formatted(
+            exception.getValue(),
+            exception.getName()
+        );
+  }
+
+  @ExceptionHandler(HandlerMethodValidationException.class)
+  public ResponseEntity<ErrorResponse> handleMethodValidation(
+      HandlerMethodValidationException exception,
+      HttpServletRequest request
+  ) {
+    String message = exception.getAllErrors()
+        .stream()
+        .map(MessageSourceResolvable::getDefaultMessage)
+        .filter(Objects::nonNull)
+        .distinct()
+        .collect(Collectors.joining("; "));
+
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        message.isBlank()
+            ? "Request parameter validation failed"
+            : message,
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
   }
 
   @ExceptionHandler(FileProcessingException.class)
@@ -299,6 +378,57 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(ReviewValidationException.class)
   public ResponseEntity<ErrorResponse> handleOpenTaskReviewValidation(
       ReviewValidationException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(MultipartException.class)
+  public ResponseEntity<ErrorResponse> handleMultipart (
+      MultipartException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(NoResourceFoundException.class)
+  public ResponseEntity<ErrorResponse> handleNoResourceFound (
+      NoResourceFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        "Not Found",
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ResponseEntity<ErrorResponse> handleIllegalArgument (
+      IllegalArgumentException exception,
       HttpServletRequest request
   ) {
     ErrorResponse response = ErrorResponse.of(

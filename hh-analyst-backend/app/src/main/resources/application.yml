@@ -41,7 +41,6 @@ app:
   cv:
     max-files: ${CV_MAX_FILES:5}
     max-size-mb: ${CV_MAX_SIZE_MB:5}
-    allowed-content-types: ${CV_ALLOWED_CONTENT_TYPES:application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document}
   max-count-answers: 2
 
 springdoc:

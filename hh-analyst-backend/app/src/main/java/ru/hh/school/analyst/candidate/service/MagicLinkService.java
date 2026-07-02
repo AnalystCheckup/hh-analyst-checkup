@@ -66,7 +66,7 @@ public class MagicLinkService {
 
     @Transactional
     public void processLinksFile(MultipartFile file) {
-        fileService.validateFile(file);
+        fileService.validateEmailsFile(file);
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
             List<String> emails = reader.lines()
