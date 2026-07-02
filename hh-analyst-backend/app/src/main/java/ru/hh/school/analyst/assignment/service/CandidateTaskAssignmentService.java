@@ -48,7 +48,7 @@ public class CandidateTaskAssignmentService {
             return;
         }
 
-        List<OpenTask> published = openTaskRepository.findAllByStatusOrderByCreatedAtDesc(TaskStatus.PUBLISHED);
+        List<OpenTask> published = openTaskRepository.findAllByStatus(TaskStatus.PUBLISHED);
 
         List<OpenTask> codingPool = new ArrayList<>();
         List<OpenTask> nonCodingPool = new ArrayList<>();
