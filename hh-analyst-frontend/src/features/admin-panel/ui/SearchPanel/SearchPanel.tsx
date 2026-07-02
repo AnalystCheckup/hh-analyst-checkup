@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Button, Flex, SearchInput, useBreakpoint } from '@hh.ru/magritte-ui'
 
+import type { Type } from '../../types'
+
 import { SearchActions } from './SearchAction'
 
 import './SearchPanel.scss'
@@ -8,10 +10,16 @@ import './SearchPanel.scss'
 export type SearchPanelProps = {
   query: string
   onQueryChange: (value: string) => void
+  openCreateTaskModal: (taskType: Type) => void
   onOpenFilters: () => void
 }
 
-export function SearchPanel({ query, onQueryChange, onOpenFilters }: SearchPanelProps) {
+export function SearchPanel({
+  query,
+  onQueryChange,
+  openCreateTaskModal,
+  onOpenFilters,
+}: SearchPanelProps) {
   const [isFocused, setIsFocused] = useState<boolean>(false)
   const isMobile = useBreakpoint().isMobile
 
@@ -33,14 +41,18 @@ export function SearchPanel({ query, onQueryChange, onOpenFilters }: SearchPanel
           }}
         />
 
-        {!isMobile && showActions && <SearchActions onOpenFilters={onOpenFilters} />}
+        {!isMobile && showActions && (
+          <SearchActions onOpenFilters={onOpenFilters} openCreateTaskModal={openCreateTaskModal} />
+        )}
 
         <Button mode="primary" style="accent">
           Найти
         </Button>
       </Flex>
 
-      {isMobile && showActions && <SearchActions onOpenFilters={onOpenFilters} />}
+      {isMobile && showActions && (
+        <SearchActions onOpenFilters={onOpenFilters} openCreateTaskModal={openCreateTaskModal} />
+      )}
     </Flex>
   )
 }

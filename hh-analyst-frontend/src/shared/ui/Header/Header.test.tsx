@@ -1,3 +1,5 @@
+import type * as ReactRouter from 'react-router'
+import type * as MagritteUI from '@hh.ru/magritte-ui'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders, screen } from '@tests/render'
 
@@ -6,7 +8,7 @@ import { Header } from './Header'
 const mockNavigate = vi.fn()
 
 vi.mock('react-router', async () => {
-  const actual = await vi.importActual('react-router')
+  const actual = await vi.importActual<typeof ReactRouter>('react-router')
 
   return {
     ...actual,
@@ -15,7 +17,7 @@ vi.mock('react-router', async () => {
 })
 
 vi.mock('@hh.ru/magritte-ui', async () => {
-  const actual = await vi.importActual('@hh.ru/magritte-ui')
+  const actual = await vi.importActual<typeof MagritteUI>('@hh.ru/magritte-ui')
 
   return {
     ...actual,

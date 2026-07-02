@@ -14,7 +14,7 @@ import type { DetailedTask, Task } from '@/features/admin-panel/types'
 // ==================== МОКИ СПИСКА ЗАДАЧ ====================
 
 export async function mockGetTasks(_page: Page, mockApi: ApiMock, tasks: Task[] = tasksFixture) {
-  await mockApi.get('/admin/tasks', { body: tasks })
+  await mockApi.get('/admin/openTasks', { body: tasks })
 }
 
 export async function mockGetDetailedTask(
@@ -22,15 +22,17 @@ export async function mockGetDetailedTask(
   mockApi: ApiMock,
   task: DetailedTask = detailedTaskFixture,
 ) {
-  await mockApi.get('/admin/tasks/:taskId', { body: task })
+  await mockApi.get(`/admin/openTasks/${task.id.toString()}`, { body: task })
 }
 
 export async function mockGetDraftTask(_page: Page, mockApi: ApiMock) {
-  await mockApi.get('/admin/tasks/:taskId', { body: draftDetailedTask })
+  await mockApi.get(`/admin/openTasks/${draftDetailedTask.id.toString()}`, {
+    body: draftDetailedTask,
+  })
 }
 
 export async function mockGetPublishedTask(_page: Page, mockApi: ApiMock) {
-  await mockApi.get('/admin/tasks/:taskId', { body: publishedTask })
+  await mockApi.get(`/admin/openTasks/${publishedTask.id.toString()}`, { body: publishedTask })
 }
 
 // ==================== МОКИ СОЗДАНИЯ ЗАДАЧ ====================
@@ -40,7 +42,7 @@ export async function mockCreateTask(
   mockApi: ApiMock,
   task: DetailedTask = detailedTaskFixture,
 ) {
-  await mockApi.post('/admin/tasks', { body: task })
+  await mockApi.post('/admin/openTasks', { body: task })
 }
 
 export async function mockCreateAndPublishTask(_page: Page, mockApi: ApiMock) {
@@ -51,8 +53,10 @@ export async function mockCreateAndPublishTask(_page: Page, mockApi: ApiMock) {
     publishedAt: '2026-06-15T15:35:00Z',
   }
 
-  await mockApi.post('/admin/tasks', { body: createdTask })
-  await mockApi.post('/admin/tasks/:taskId/publish', { body: publishedTaskResult })
+  await mockApi.post('/admin/openTasks', { body: createdTask })
+  await mockApi.post(`/admin/openTasks/${createdTask.id.toString()}/publish`, {
+    body: publishedTaskResult,
+  })
 }
 
 // ==================== МОКИ РЕДАКТИРОВАНИЯ ====================
@@ -62,7 +66,7 @@ export async function mockUpdateTask(
   mockApi: ApiMock,
   task: DetailedTask = detailedTaskFixture,
 ) {
-  await mockApi.put('/admin/tasks/:taskId', { body: task })
+  await mockApi.put(`/admin/openTasks/${task.id.toString()}`, { body: task })
 }
 
 // ==================== МОКИ ПУБЛИКАЦИИ ====================
@@ -72,7 +76,7 @@ export async function mockPublishTask(
   mockApi: ApiMock,
   task: DetailedTask = publishedTask,
 ) {
-  await mockApi.post('/admin/tasks/:taskId/publish', { body: task })
+  await mockApi.post(`/admin/openTasks/${task.id.toString()}/publish`, { body: task })
 }
 
 // ==================== МОКИ АРХИВИРОВАНИЯ ====================
@@ -83,7 +87,9 @@ export async function mockArchiveTask(_page: Page, mockApi: ApiMock) {
     status: 'ARCHIVED',
     archivedAt: '2026-06-15T15:40:00Z',
   }
-  await mockApi.post('/admin/tasks/:taskId/archive', { body: archivedTask })
+  await mockApi.post(`/admin/openTasks/${detailedTaskFixture.id.toString()}/archive`, {
+    body: archivedTask,
+  })
 }
 
 // ==================== МОКИ ФАЙЛОВ ====================
@@ -93,18 +99,21 @@ export async function mockGetTaskFiles(
   mockApi: ApiMock,
   files = [uploadedTaskFileFixture],
 ) {
-  await mockApi.get('/admin/tasks/:taskId/files', { body: files })
+  await mockApi.get(`/tasks/${detailedTaskFixture.id.toString()}/files`, { body: files })
 }
 
 export async function mockUploadFile(_page: Page, mockApi: ApiMock) {
-  await mockApi.post('/admin/tasks/:taskId/files', {
+  await mockApi.post(`/admin/tasks/${detailedTaskFixture.id.toString()}/files`, {
     body: uploadedTaskFileFixture,
     status: 201,
   })
 }
 
 export async function mockDeleteFile(_page: Page, mockApi: ApiMock) {
-  await mockApi.delete('/admin/tasks/:taskId/files/:fileId', { body: null })
+  await mockApi.delete(
+    `/admin/tasks/${detailedTaskFixture.id.toString()}/files/${uploadedTaskFileFixture.id.toString()}`,
+    { body: null },
+  )
 }
 
 // ==================== ХЕЛПЕРЫ ДЛЯ UI ====================
