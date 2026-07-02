@@ -46,6 +46,10 @@ public class User implements UserDetails {
     @Column(name = "status", nullable = false)
     private Status status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "selection_result")
+    private SelectionResult selectionResult;
+
     @Column(name = "token", nullable = true, unique = true)
     private String tokenValue;
 
@@ -150,5 +154,13 @@ public class User implements UserDetails {
 
     public void setTokenExpiresAt(Instant tokenExpiresAt) {
         this.tokenExpiresAt = tokenExpiresAt;
+    }
+
+    public SelectionResult getSelectionResult() {
+        return selectionResult;
+    }
+
+    public void setSelectionResult(SelectionResult selectionResult) {
+        this.selectionResult = selectionResult;
     }
 }
