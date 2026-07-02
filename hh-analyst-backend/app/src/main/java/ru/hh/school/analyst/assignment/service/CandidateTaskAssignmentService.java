@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
 import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.config.properties.TaskAssignmentProperties;
 import ru.hh.school.analyst.task.dto.CandidateOpenTaskResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
@@ -25,19 +26,23 @@ public class CandidateTaskAssignmentService {
     private final CandidateTaskAssignmentRepository assignmentRepository;
     private final OpenTaskRepository openTaskRepository;
     private final TaskAssignmentProperties properties;
+    private final UserRepository userRepository;
 
     public CandidateTaskAssignmentService(
             CandidateTaskAssignmentRepository assignmentRepository,
             OpenTaskRepository openTaskRepository,
-            TaskAssignmentProperties properties
+            TaskAssignmentProperties properties,
+            UserRepository userRepository
     ) {
         this.assignmentRepository = assignmentRepository;
         this.openTaskRepository = openTaskRepository;
         this.properties = properties;
+        this.userRepository = userRepository;
     }
 
     @Transactional
     public void assignTasksIfNeeded(User candidate) {
+        userRepository.acquireLock(candidate.getId());
         if (assignmentRepository.existsByAccountUserId(candidate.getId())) {
             logger.atDebug().addKeyValue("userId", candidate.getId()).log("Tasks already assigned, skipping");
             return;
