@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
+import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.service.UserService;
@@ -28,38 +30,48 @@ import java.util.List;
 public class OpenTaskAnswerService {
   private static final Logger log = LoggerFactory.getLogger(OpenTaskAnswerService.class);
   private final OpenTaskAnswerRepository answerRepository;
-  private final FileService fileService;
+  private final CandidateTaskAssignmentService assignmentService;
+//  private final FileService fileService;
   private final UserService userService;
   private final OpenTaskService openTaskService;
-  private final Integer maxCountAnswers;
+//  private final Integer maxCountAnswers;
 
-  public OpenTaskAnswerService(OpenTaskAnswerRepository openTaskAnswerRepository, FileService fileService, UserService userService, OpenTaskService openTaskService, @Value("${app.max-count-answers:2}") Integer maxCountAnswers) {
-    this.answerRepository = openTaskAnswerRepository;
-    this.fileService = fileService;
+  public OpenTaskAnswerService(OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentService assignmentService, UserService userService, OpenTaskService openTaskService) {
+    this.answerRepository = answerRepository;
+    this.assignmentService = assignmentService;
     this.userService = userService;
     this.openTaskService = openTaskService;
-    this.maxCountAnswers = maxCountAnswers;
   }
 
   @Transactional
   public OpenTaskAnswerShortResponse create(OpenTaskAnswerCreateRequest request, Long userId) {
-    // проверка назначения задания пользователю
+    CandidateTaskAssignment assignment = assignmentService.getByIdAndUserIdOrThrow(request.assignmentId(), userId);
 
-    User user = userService.getByIdOrThrow(userId);
-    OpenTask openTask = openTaskService.getByIdOrThrow(request.openTaskId());
+    if (answerRepository.existsByCandidateTaskAssignmentId(assignment.getId())) {
+      throw new BusinessRuleSubmissionViolationException("Answer for this task assignment already exists");
+    }
 
-    int answerCount = answerRepository.countByOpenTaskIdAndAccountUserId(request.openTaskId(), userId);
-    if (answerCount >= maxCountAnswers) throw new BusinessRuleSubmissionViolationException(String.format("You can't attach more than %d answers", maxCountAnswers));
-
-    File file = fileService.uploadFileEntity(FileEntityType.SUBMISSION, null, request.file(), user);
-
-    OpenTaskAnswer answer = new OpenTaskAnswer(openTask, user, file);
+    OpenTaskAnswer answer = new OpenTaskAnswer(assignment);
     OpenTaskAnswer savedAnswer = answerRepository.save(answer);
 
-    file.setEntityId(savedAnswer.getId());
+    log.info(
+        "Open task answer created: answerId={}, assignmentId={}, userId={}",
+        savedAnswer.getId(),
+        assignment.getId(),
+        userId
+    );
 
-    log.info("Open task answer created: openTaskId={}, userId={}", request.openTaskId(), userId);
     return OpenTaskAnswerShortResponse.from(savedAnswer);
+  }
+
+  @Transactional(readOnly = true)
+  public OpenTaskAnswerShortResponse getByAssignment(Long assignmentId, Long userId) {
+    assignmentService.getByIdAndUserIdOrThrow(assignmentId, userId);
+
+    OpenTaskAnswer answer = answerRepository.findByCandidateTaskAssignmentId(assignmentId)
+        .orElseThrow(() -> new SubmissionNotFoundException("Open task answer not found"));
+
+    return OpenTaskAnswerShortResponse.from(answer);
   }
 
   @Transactional(readOnly = true)
@@ -93,8 +105,11 @@ public class OpenTaskAnswerService {
   public void submitAllAnswers(Long userId) {
     userService.getByIdOrThrow(userId);
 
+//    List<OpenTaskAnswer> answers = answerRepository
+//        .findByFilters(userId, null, AnswerStatus.DRAFT);
+
     List<OpenTaskAnswer> answers = answerRepository
-        .findByFilters(userId, null, AnswerStatus.DRAFT);
+        .findAllByCandidateTaskAssignmentAccountUserIdAndStatus(userId, AnswerStatus.DRAFT);
 
     answers.forEach(OpenTaskAnswer::submit);
     log.info("User answers submitted: userId={}", userId);
@@ -110,8 +125,15 @@ public class OpenTaskAnswerService {
     if (user.getRole() == Role.ADMIN) {
       return;
     }
-    if (!answer.getAccountUser().getId().equals(userId)) {
+
+    Long answerOwnerId = answer.getCandidateTaskAssignment().getAccountUser().getId();
+
+    if (!answerOwnerId.equals(userId)) {
       throw new AccessDeniedException("Access denied: answer does not belong to user");
     }
+
+//    if (!answer.getAccountUser().getId().equals(userId)) {
+//      throw new AccessDeniedException("Access denied: answer does not belong to user");
+//    }
   }
 }

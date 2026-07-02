@@ -8,10 +8,10 @@ import org.springframework.web.multipart.MultipartFile;
 public record OpenTaskAnswerCreateRequest (
     @Schema(description = "Идентификатор задания")
     @NotNull
-    Long openTaskId,
+    Long assignmentId
 
-    @Schema(description = "Файл ответа")
-    @NotNull
-    MultipartFile file
+//    @Schema(description = "Файл ответа")
+//    @NotNull
+//    MultipartFile file
 ) {
 }
