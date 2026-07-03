@@ -9,15 +9,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import ru.hh.school.analyst.candidate.entity.User;
-import ru.hh.school.analyst.storage.entity.File;
-import ru.hh.school.analyst.task.entity.OpenTask;
+import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
 
 import java.time.Instant;
 
@@ -28,17 +24,13 @@ public class OpenTaskAnswer {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "open_task_id", nullable = false)
-  private OpenTask openTask;
+  @OneToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "candidate_task_assignment_id", nullable = false, unique = true)
+  private CandidateTaskAssignment candidateTaskAssignment;
 
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "account_user_id", nullable = false)
-  private User accountUser;
-
-  @OneToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "file_id", nullable = false)
-  private File file;
+//  @OneToOne(fetch = FetchType.LAZY)
+//  @JoinColumn(name = "file_id", nullable = false)
+//  private File file;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "status", nullable = false, length = 20)
@@ -55,10 +47,8 @@ public class OpenTaskAnswer {
   @Column(name = "submitted_at")
   private Instant submittedAt;
 
-  public OpenTaskAnswer(OpenTask openTask, User accountUser, File file) {
-    this.openTask = openTask;
-    this.accountUser = accountUser;
-    this.file = file;
+  public OpenTaskAnswer(CandidateTaskAssignment candidateTaskAssignment) {
+    this.candidateTaskAssignment = candidateTaskAssignment;
   }
 
   public OpenTaskAnswer() {
@@ -78,28 +68,8 @@ public class OpenTaskAnswer {
     return id;
   }
 
-  public User getAccountUser() {
-    return accountUser;
-  }
-
-  public void setAccountUser(User accountUser) {
-    this.accountUser = accountUser;
-  }
-
-  public OpenTask getOpenTask() {
-    return openTask;
-  }
-
-  public void setOpenTask(OpenTask openTask) {
-    this.openTask = openTask;
-  }
-
-  public File getFile() {
-    return file;
-  }
-
-  public void setFile(File file) {
-    this.file = file;
+  public CandidateTaskAssignment getCandidateTaskAssignment() {
+    return candidateTaskAssignment;
   }
 
   public AnswerStatus getStatus() {

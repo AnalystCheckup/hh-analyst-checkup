@@ -99,7 +99,7 @@ public class OpenTaskReviewService {
       throw new ReviewValidationException("Answer is not submitted");
     }
 
-    if (score < 0 || score > answer.getOpenTask().getMaxScore()) {
+    if (score < 0 || score > answer.getCandidateTaskAssignment().getOpenTask().getMaxScore()) {
       log.warn("Validation failed: score out of range, score={}, answerId={}", score, answer.getId());
       throw new ReviewValidationException("Score out of range");
     }

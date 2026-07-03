@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
+import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
 import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
@@ -88,13 +89,19 @@ public class CandidateTaskAssignmentService {
                 .log("Assigned tasks to candidate");
     }
 
-    // TODO: добавить аналогичный метод для MCQ заданий
-    @Transactional(readOnly = true)
-    public List<CandidateOpenTaskResponse> getAssignedOpenTasks(Long userId) {
-        return assignmentRepository.findAllByAccountUserId(userId).stream()
-                .map(CandidateTaskAssignment::getOpenTask)
-                .filter(OpenTask::isPublished)
-                .map(CandidateOpenTaskResponse::from)
-                .toList();
-    }
+  // TODO: добавить аналогичный метод для MCQ заданий
+  @Transactional(readOnly = true)
+  public List<CandidateOpenTaskResponse> getAssignedOpenTasks(Long userId) {
+    return assignmentRepository.findAllByAccountUserId(userId).stream()
+        .map(CandidateTaskAssignment::getOpenTask)
+        .filter(OpenTask::isPublished)
+        .map(CandidateOpenTaskResponse::from)
+        .toList();
+  }
+
+  @Transactional(readOnly = true)
+  public CandidateTaskAssignment getByIdAndUserIdOrThrow(Long assignmentId, Long userId) {
+    return assignmentRepository.findByIdAndAccountUserId(assignmentId, userId)
+        .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
+  }
 }

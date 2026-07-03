@@ -12,8 +12,14 @@ public record OpenTaskAnswerShortResponse(
     @Schema(description = "Идентификатор ответа на задание")
     Long id,
 
-    @Schema(description = "Файл ответа")
-    FileShortResponse file,
+    @Schema(description = "Идентификатор назначения")
+    Long assignmentId,
+
+    @Schema(description = "Идентификатор открытого задания")
+    Long openTaskId,
+
+//    @Schema(description = "Файл ответа")
+//    FileShortResponse file,
 
     @Schema(description = "Статус ответа на задание")
     AnswerStatus status,
@@ -24,7 +30,9 @@ public record OpenTaskAnswerShortResponse(
     public static OpenTaskAnswerShortResponse from(OpenTaskAnswer answer) {
         return new OpenTaskAnswerShortResponse(
             answer.getId(),
-            FileShortResponse.from(answer.getFile()),
+            answer.getCandidateTaskAssignment().getId(),
+            answer.getCandidateTaskAssignment().getOpenTask().getId(),
+//            FileShortResponse.from(answer.getFile()),
             answer.getStatus(),
             answer.getCreatedAt()
         );
