@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
+import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
+import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.mail.dto.MailMessage;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.service.FileService;
@@ -29,15 +31,17 @@ public class MagicLinkService {
     private final UserService userService;
     private final FileService fileService;
     private final ApplicationEventPublisher eventPublisher;
+    private final CandidateTaskAssignmentService assignmentService;
 
     private final int days;
     private final String frontUrl;
 
-    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileService fileService, ApplicationEventPublisher eventPublisher, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
+    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileService fileService, ApplicationEventPublisher eventPublisher, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
         this.tokenService = tokenService;
         this.userService = userService;
         this.fileService = fileService;
         this.eventPublisher = eventPublisher;
+        this.assignmentService = assignmentService;
         this.days = days;
         this.frontUrl = normalizeBaseUrl(baseUrl);
     }
@@ -45,8 +49,9 @@ public class MagicLinkService {
     @Transactional
     public void processLinks(List<String> emails) {
         for (String email : emails) {
-            userService.createIfNotExists(email);
-            var generateTokenRequest =  new GenerateOneTimeTokenRequest(email, Duration.ofDays(days));
+            User user = userService.createIfNotExists(email);
+            assignmentService.assignTasksIfNeeded(user);
+            var generateTokenRequest = new GenerateOneTimeTokenRequest(email, Duration.ofDays(days));
 
             OneTimeToken token = tokenService.generate(generateTokenRequest);
             String url = UriComponentsBuilder.fromUriString(frontUrl)
