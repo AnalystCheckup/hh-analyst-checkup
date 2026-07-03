@@ -130,33 +130,43 @@ describe('Example', () => {
 
 ## E2E-тесты
 
-E2E-тестами покрываются основные пользовательские сценарии в браузере:
-
-- login flow;
-- critical user journeys;
-- checkout/order flow;
-- profile update.
+E2E-тестами покрываем основные пользовательские сценарии, которые уже есть в приложении. Сейчас набор проверяет админку с моками API и редирект неавторизованного пользователя.
 
 Запуск:
 
 ```bash
-pnpm test:e2e
+pnpm test:e2e:install  # Установка браузеров (один раз)
+pnpm test:e2e          # Сборка, preview-сервер и запуск Playwright
 ```
 
-Для API-моков в Playwright используем `tests/e2e/fixtures.ts`:
+Структура:
+
+```text
+tests/e2e/
+  fixtures.ts              # Базовые Playwright fixture и mockApi
+  helpers/
+    admin-panel.ts         # Хелперы для мокинга админки
+  specs/
+    admin-panel.spec.ts    # Список задач, пустое состояние, фильтры, поиск
+    auth.spec.ts           # Редирект неавторизованного пользователя
+```
+
+Пример:
 
 ```ts
-import { test, expect } from './fixtures'
-import { exampleResponse } from '../../src/features/example/testing/fixtures'
+import { expect, test } from '../fixtures'
+import { mockGetTasks } from '../helpers/admin-panel'
 
-test('opens example page', async ({ page, mockApi }) => {
-  await mockApi.get('/api/example', { body: exampleResponse })
+test('показывает список задач', async ({ page, mockApi }) => {
+  await mockGetTasks(page, mockApi)
 
-  await page.goto('/example')
+  await page.goto('/admin-panel')
 
-  await expect(page.getByRole('heading', { name: 'Example' })).toBeVisible()
+  await expect(page.getByText('SQL-анализ')).toBeVisible()
 })
 ```
+
+Для API-моков в Playwright используем `tests/e2e/fixtures.ts`. Хелпер `mockGetTasks(page, mockApi, tasks?)` мокает реальный endpoint текущего фронтенда: `GET /admin/tasks`.
 
 ## Правила для моков
 
@@ -166,3 +176,43 @@ test('opens example page', async ({ page, mockApi }) => {
 - Для error/loading/empty состояний делаем отдельные fixtures: `exampleSuccess`, `exampleEmpty`, `exampleError`.
 - Если endpoint используется многими модулями, переносим handler в `tests/msw/handlers.ts`, но данные все равно лучше держать рядом с доменным владельцем.
 - Для component/unit тестов рядом с самим тестом удобно делать локальный `renderXxx` helper с дефолтными пропсами и переопределяемыми overrides.
+
+## Запуск и отладка
+
+### Основные команды
+
+```bash
+# Установка браузеров
+pnpm test:e2e:install
+
+# Запуск всех тестов
+pnpm test:e2e
+
+# Запуск с видимым браузером
+pnpm test:e2e --headed
+
+# Запуск в debug режиме
+pnpm test:e2e --debug
+
+# Запуск конкретного файла
+pnpm test:e2e tests/e2e/specs/admin-panel.spec.ts
+
+# Запуск по фильтру
+pnpm test:e2e --grep "Admin Panel"
+```
+
+### Просмотр результатов
+
+```bash
+# HTML отчет
+pnpm exec playwright show-report
+```
+
+### CI режим
+
+В CI автоматически:
+
+- Тесты запускаются последовательно (workers: 1)
+- Сохраняются trace файлы для отладки
+- Генерируется HTML отчет
+- Делается 2 retry при падении

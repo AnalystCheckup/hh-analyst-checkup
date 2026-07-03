@@ -10,8 +10,7 @@ create table open_task_review (
     reviewed_at timestamp with time zone not null default now(),
     created_at timestamp with time zone not null default now(),
     updated_at timestamp with time zone not null default now(),
-    constraint chk_open_task_review_score_non_negative check (score >= 0),
-    constraint uq_open_task_review_answer unique (open_task_answer_id)
+    constraint chk_open_task_review_score_non_negative check (score >= 0)
 );
 
 create index idx_open_task_review_answer_id on open_task_review(open_task_answer_id);

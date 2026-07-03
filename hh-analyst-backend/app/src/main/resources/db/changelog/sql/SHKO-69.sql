@@ -3,9 +3,9 @@
 --changeset SHKO-69:create-open-task-answer-table
 CREATE TABLE open_task_answer(
     id                           BIGSERIAL PRIMARY KEY,
-    candidate_task_assignment_id BIGINT      NOT NULL,
+    candidate_task_assignment_id BIGINT      NOT NULL REFERENCES candidate_task_assignment(id) ON DELETE RESTRICT,
 --     file_id                      BIGINT      NOT NULL UNIQUE REFERENCES file (id) ON DELETE RESTRICT,
-    status                       VARCHAR(20) NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'SUBMITTED')),
+    status                       VARCHAR(20) NOT NULL DEFAULT 'DRAFT',
     created_at                   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at                   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     submitted_at                 TIMESTAMPTZ,

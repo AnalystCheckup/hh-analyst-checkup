@@ -18,8 +18,6 @@ public interface OpenTaskAnswerRepository extends JpaRepository<OpenTaskAnswer, 
 
   Optional<OpenTaskAnswer> findByCandidateTaskAssignmentId(Long assignmentId);
 
-  List<OpenTaskAnswer> findAllByCandidateTaskAssignmentAccountUserIdAndStatus(Long userId, AnswerStatus status);
-
   @Query("""
       SELECT answer
       FROM OpenTaskAnswer answer

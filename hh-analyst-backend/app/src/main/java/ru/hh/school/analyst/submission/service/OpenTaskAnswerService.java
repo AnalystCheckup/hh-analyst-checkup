@@ -105,11 +105,8 @@ public class OpenTaskAnswerService {
   public void submitAllAnswers(Long userId) {
     userService.getByIdOrThrow(userId);
 
-//    List<OpenTaskAnswer> answers = answerRepository
-//        .findByFilters(userId, null, AnswerStatus.DRAFT);
-
     List<OpenTaskAnswer> answers = answerRepository
-        .findAllByCandidateTaskAssignmentAccountUserIdAndStatus(userId, AnswerStatus.DRAFT);
+        .findByFilters(userId, null, AnswerStatus.DRAFT);
 
     answers.forEach(OpenTaskAnswer::submit);
     log.info("User answers submitted: userId={}", userId);
@@ -131,9 +128,5 @@ public class OpenTaskAnswerService {
     if (!answerOwnerId.equals(userId)) {
       throw new AccessDeniedException("Access denied: answer does not belong to user");
     }
-
-//    if (!answer.getAccountUser().getId().equals(userId)) {
-//      throw new AccessDeniedException("Access denied: answer does not belong to user");
-//    }
   }
 }
