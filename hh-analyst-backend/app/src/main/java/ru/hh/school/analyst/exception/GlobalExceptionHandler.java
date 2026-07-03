@@ -15,6 +15,8 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
@@ -27,6 +29,8 @@ import ru.hh.school.analyst.mail.exception.MailFormattingException;
 import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
 import ru.hh.school.analyst.review.exception.ReviewNotFoundException;
 import ru.hh.school.analyst.review.exception.ReviewValidationException;
+import ru.hh.school.analyst.setting.exception.DeadlineExpiredException;
+import ru.hh.school.analyst.setting.exception.SettingNotFoundException;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
