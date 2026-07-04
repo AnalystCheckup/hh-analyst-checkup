@@ -30,9 +30,7 @@ public class MagicLinkSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        // TODO: "/api/tasks/*/files" временно только для ADMIN, открыть кандидатам,
-                        // когда появится логика назначения заданий кандидатам (from SHKO-24)
-                        .requestMatchers("/api/users/admins", "/api/magicLinks/**", "/api/admin/**", "/api/tasks/*/files", "/api/settings/**").hasRole("ADMIN")
+                        .requestMatchers("/api/users/admins", "/api/magicLinks/**", "/api/admin/**", "/api/settings/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oneTimeTokenLogin(ott -> ott

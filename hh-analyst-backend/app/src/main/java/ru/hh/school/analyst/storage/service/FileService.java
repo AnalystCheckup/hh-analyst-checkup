@@ -27,7 +27,7 @@ public class FileService {
 
     @Transactional
     public File uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
-        fileTypeValidator.validate(file, entityType);
+        String contentType = fileTypeValidator.validate(file, entityType);
 
         String sanitizedName = FilenameSanitizer.sanitize(file.getOriginalFilename());
         String shortId = UUID.randomUUID().toString().substring(0, 8);
@@ -36,7 +36,6 @@ public class FileService {
         fileStorageService.upload(storageKey, file);
 
         String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : sanitizedName;
-        String contentType = file.getContentType() != null ? file.getContentType() : FileStorageService.DEFAULT_CONTENT_TYPE;
         File newFile = new File(
             entityType,
             entityId,
@@ -60,11 +59,5 @@ public class FileService {
     @Transactional(readOnly = true)
     public List<File> getFiles(FileEntityType entityType, Long entityId) {
         return fileRepository.findAllByEntityTypeAndEntityIdOrderByUploadedAtAsc(entityType, entityId);
-    }
-
-    @Transactional(readOnly = true)
-    public File getByIdOrThrow(Long id) {
-        return fileRepository.findById(id)
-            .orElseThrow(() -> new FileRecordNotFoundException(id));
     }
 }

@@ -19,97 +19,109 @@ public class FileTypeValidator {
     private static final Tika TIKA = new Tika();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    public void validate(MultipartFile file, FileEntityType entityType) {
+    /**
+     * Возвращает MIME-тип, определённый Tika по содержимому файла — доверять
+     * MultipartFile.getContentType() (заголовок из запроса клиента) нельзя.
+     */
+    public String validate(MultipartFile file, FileEntityType entityType) {
         if (file == null || file.isEmpty()) {
             throw new FileProcessingException("File is empty");
         }
-        if (entityType == null) return;
+        if (entityType == null) return null;
 
-        switch (entityType) {
+        return switch (entityType) {
             case FileEntityType.CV -> validateCVFile(file);
             case FileEntityType.SUBMISSION -> validateSubmissionFile(file);
             case FileEntityType.TASK -> validateTaskFile(file);
-            default -> throw new IllegalArgumentException("Unsupported entity type: " + entityType);
-        }
+        };
     }
 
-    public void validateEmailsFile(MultipartFile file) {
+    public String validateEmailsFile(MultipartFile file) {
         validate(file, null);
-        if (!isCSV(file))
+        String mimeType = detectCSV(file);
+        if (mimeType == null) {
             throw new IllegalArgumentException("Only CSV files are allowed");
+        }
+        return mimeType;
     }
 
-    private void validateSubmissionFile(MultipartFile file) {
-        if (isCSV(file) || isIpynb(file) || isXLSX(file) || isTextFile(file) || isPDF(file)) return;
-        throw new IllegalArgumentException("Unsupported file type");
+    private String validateSubmissionFile(MultipartFile file) {
+        String mimeType = firstNonNull(detectCSV(file), detectIpynb(file), detectXLSX(file), detectTextFile(file), detectPDF(file));
+        if (mimeType == null) {
+            throw new IllegalArgumentException("Unsupported file type");
+        }
+        return mimeType;
     }
 
-    private void validateCVFile(MultipartFile file) {
-        if (isPDF(file) || isDocx(file)) return;
-        throw new IllegalArgumentException("Only PDF and DOCX files are allowed");
+    private String validateCVFile(MultipartFile file) {
+        String mimeType = firstNonNull(detectPDF(file), detectDocx(file));
+        if (mimeType == null) {
+            throw new IllegalArgumentException("Only PDF and DOCX files are allowed");
+        }
+        return mimeType;
     }
 
-    private void validateTaskFile(MultipartFile file) {
-        if (isCSV(file) || isPDF(file)) return;
-        throw new IllegalArgumentException("Only PDF and CSV files are allowed");
+    private String validateTaskFile(MultipartFile file) {
+        String mimeType = firstNonNull(detectCSV(file), detectPDF(file));
+        if (mimeType == null) {
+            throw new IllegalArgumentException("Only PDF and CSV files are allowed");
+        }
+        return mimeType;
     }
 
-    private boolean isPDF(MultipartFile file) {
+    @SafeVarargs
+    private String firstNonNull(String... candidates) {
+        for (String candidate : candidates) {
+            if (candidate != null) return candidate;
+        }
+        return null;
+    }
+
+    private String detectPDF(MultipartFile file) {
         try (InputStream inputStream = file.getInputStream()) {
-            String extension = getExtension(file);
-            if (!extension.equals("pdf")) return false;
+            if (!"pdf".equals(getExtension(file))) return null;
 
             String mimeType = TIKA.detect(inputStream);
-            if (!mimeType.equals("application/pdf")) return false;
-
-            return true;
+            return "application/pdf".equals(mimeType) ? mimeType : null;
         } catch (IOException e) {
             logger.atWarn().addKeyValue("file", file.getOriginalFilename()).log("Failed to parse .pdf file");
-            return false;
+            return null;
         }
     }
 
-    private boolean isCSV(MultipartFile file) {
+    private String detectCSV(MultipartFile file) {
         try (InputStream inputStream = file.getInputStream()) {
-            String extension = getExtension(file);
-            if (!extension.equals("csv")) return false;
+            if (!"csv".equals(getExtension(file))) return null;
 
             String mimeType = TIKA.detect(inputStream);
-            if (!mimeType.equals("text/csv")
-                && !mimeType.equals("text/plain")) return false;
-
-            return true;
+            return ("text/csv".equals(mimeType) || "text/plain".equals(mimeType)) ? mimeType : null;
         } catch (IOException e) {
             logger.atWarn().addKeyValue("file", file.getOriginalFilename()).log("Failed to parse .csv file");
-            return false;
+            return null;
         }
     }
 
-    private boolean isXLSX(MultipartFile file) {
+    private String detectXLSX(MultipartFile file) {
         try (InputStream inputStream = file.getInputStream()) {
-            String extension = getExtension(file);
-            if (!extension.equals("xlsx")) return false;
+            if (!"xlsx".equals(getExtension(file))) return null;
 
             String mimeType = TIKA.detect(inputStream);
-            if (!mimeType.equals(
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) return false;
-
-            return true;
+            return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(mimeType) ? mimeType : null;
         } catch (IOException e) {
             logger.atWarn().addKeyValue("file", file.getOriginalFilename()).log("Failed to parse .xlsx file");
-            return false;
+            return null;
         }
     }
 
-    private boolean isIpynb(MultipartFile file) {
+    private String detectIpynb(MultipartFile file) {
         try (InputStream inputStream = file.getInputStream()) {
             if (!"ipynb".equals(getExtension(file))) {
-                return false;
+                return null;
             }
 
             JsonNode root = OBJECT_MAPPER.readTree(inputStream);
 
-            return root.isObject()
+            boolean valid = root.isObject()
                 && root.has("cells")
                 && root.get("cells").isArray()
                 && root.has("metadata")
@@ -119,43 +131,38 @@ public class FileTypeValidator {
                 && root.has("nbformat_minor")
                 && root.get("nbformat_minor").isInt();
 
+            return valid ? "application/x-ipynb+json" : null;
         } catch (IOException e) {
             logger.atWarn().addKeyValue("file", file.getOriginalFilename()).log("Failed to parse .ipynb file");
-            return false;
+            return null;
         }
     }
 
-    private boolean isTextFile(MultipartFile file) {
+    private String detectTextFile(MultipartFile file) {
         try (InputStream inputStream = file.getInputStream()) {
             String extension = getExtension(file);
             if (!extension.equals("py") &&
                 !extension.equals("sql") &&
                 !extension.equals("md") &&
-                !extension.equals("txt")) return false;
+                !extension.equals("txt")) return null;
 
             String mimeType = TIKA.detect(inputStream);
-            if (!mimeType.startsWith("text/")) return false;
-
-            return true;
+            return mimeType.startsWith("text/") ? mimeType : null;
         } catch (IOException e) {
             logger.atWarn().addKeyValue("file", file.getOriginalFilename()).log("Failed to parse text file");
-            return false;
+            return null;
         }
     }
 
-    private boolean isDocx(MultipartFile file) {
+    private String detectDocx(MultipartFile file) {
         try (InputStream inputStream = file.getInputStream()) {
-            String extension = getExtension(file);
-            if (!extension.equals("docx")) return false;
+            if (!"docx".equals(getExtension(file))) return null;
 
             String mimeType = TIKA.detect(inputStream);
-            if (!mimeType
-                .equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) return false;
-
-            return true;
+            return "application/vnd.openxmlformats-officedocument.wordprocessingml.document".equals(mimeType) ? mimeType : null;
         } catch (IOException e) {
             logger.atWarn().addKeyValue("file", file.getOriginalFilename()).log("Failed to parse .docx file");
-            return false;
+            return null;
         }
     }
 
