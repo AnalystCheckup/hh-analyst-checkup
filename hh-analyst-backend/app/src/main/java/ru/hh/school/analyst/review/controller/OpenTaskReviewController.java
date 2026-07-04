@@ -1,6 +1,8 @@
 package ru.hh.school.analyst.review.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.exception.dto.ErrorResponse;
+import ru.hh.school.analyst.review.dto.CandidateOpenTaskReviewsResponse;
 import ru.hh.school.analyst.review.dto.ReviewRequest;
 import ru.hh.school.analyst.review.dto.ReviewResponse;
 import ru.hh.school.analyst.review.service.OpenTaskReviewService;
@@ -58,5 +62,21 @@ public class OpenTaskReviewController {
   @GetMapping("/{answerId}")
   public ReviewResponse get(@PathVariable Long answerId) {
     return service.getByAnswerId(answerId);
+  }
+
+  @Operation(summary = "Получить все сданные ответы кандидата для проверки")
+  @ApiResponse(responseCode = "200", description = "Ответы кандидата получены",
+      content = @Content(schema = @Schema(implementation = CandidateOpenTaskReviewsResponse.class)))
+  @ApiResponse(responseCode = "400", description = "Указанный пользователь не является кандидатом",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "403", description = "Нет прав администратора",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "404", description = "Кандидат не найден",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @GetMapping("/candidates/{candidateId}")
+  public CandidateOpenTaskReviewsResponse getCandidateReviews(@PathVariable Long candidateId) {
+    return service.getCandidateReviews(candidateId);
   }
 }

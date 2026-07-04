@@ -29,7 +29,7 @@ public record ReviewResponse(
         review.getAnswer().getId(),
         review.getScore(),
         review.getComment(),
-        review.getUpdatedAt()
+        review.getReviewedAt()
     );
   }
 }
