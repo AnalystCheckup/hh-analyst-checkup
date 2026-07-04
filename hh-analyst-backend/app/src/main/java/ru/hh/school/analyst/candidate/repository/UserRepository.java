@@ -5,7 +5,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse;
-import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
 
 import java.util.List;
@@ -16,8 +15,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     Optional<User> findByTokenValue(String token);
-
-    List<User> findAllByRole(Role role);
 
     User save(User user);
 

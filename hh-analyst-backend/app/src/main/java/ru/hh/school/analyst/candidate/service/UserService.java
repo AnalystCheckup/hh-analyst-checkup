@@ -98,10 +98,6 @@ public class UserService implements UserDetailsService {
             .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 
-    public List<User> getAllByRole(Role role) {
-        return userRepository.findAllByRole(role);
-    }
-
     @Transactional
     public void updateSelectionResult(Long userId, SelectionResult selectionResult) {
         User user = getByIdOrThrow(userId);
