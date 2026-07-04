@@ -2,6 +2,7 @@ package ru.hh.school.analyst.submission.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,9 +11,8 @@ import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.service.UserService;
-import ru.hh.school.analyst.storage.dto.FileShortResponse;
+import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
-import ru.hh.school.analyst.storage.mapper.FileMapper;
 import ru.hh.school.analyst.storage.service.FileService;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
@@ -21,6 +21,7 @@ import ru.hh.school.analyst.submission.dto.OpenTaskAnswerShortResponse;
 import ru.hh.school.analyst.submission.entity.AnswerStatus;
 import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
 import ru.hh.school.analyst.submission.repository.OpenTaskAnswerRepository;
+import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.service.OpenTaskService;
 
 import java.util.List;
@@ -30,23 +31,14 @@ public class OpenTaskAnswerService {
   private static final Logger log = LoggerFactory.getLogger(OpenTaskAnswerService.class);
   private final OpenTaskAnswerRepository answerRepository;
   private final CandidateTaskAssignmentService assignmentService;
-  private final FileService fileService;
-  private final FileMapper fileMapper;
+//  private final FileService fileService;
   private final UserService userService;
   private final OpenTaskService openTaskService;
+//  private final Integer maxCountAnswers;
 
-  public OpenTaskAnswerService(
-      OpenTaskAnswerRepository answerRepository,
-      CandidateTaskAssignmentService assignmentService,
-      FileService fileService,
-      FileMapper fileMapper,
-      UserService userService,
-      OpenTaskService openTaskService
-  ) {
+  public OpenTaskAnswerService(OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentService assignmentService, UserService userService, OpenTaskService openTaskService) {
     this.answerRepository = answerRepository;
     this.assignmentService = assignmentService;
-    this.fileService = fileService;
-    this.fileMapper = fileMapper;
     this.userService = userService;
     this.openTaskService = openTaskService;
   }
@@ -69,7 +61,7 @@ public class OpenTaskAnswerService {
         userId
     );
 
-    return OpenTaskAnswerShortResponse.from(savedAnswer, resolveFile(savedAnswer));
+    return OpenTaskAnswerShortResponse.from(savedAnswer);
   }
 
   @Transactional(readOnly = true)
@@ -79,7 +71,7 @@ public class OpenTaskAnswerService {
     OpenTaskAnswer answer = answerRepository.findByCandidateTaskAssignmentId(assignmentId)
         .orElseThrow(() -> new SubmissionNotFoundException("Open task answer not found"));
 
-    return OpenTaskAnswerShortResponse.from(answer, resolveFile(answer));
+    return OpenTaskAnswerShortResponse.from(answer);
   }
 
   @Transactional(readOnly = true)
@@ -92,19 +84,8 @@ public class OpenTaskAnswerService {
     }
     return answerRepository.findByFilters(userId, openTaskId, status)
         .stream()
-        .map(answer -> OpenTaskAnswerShortResponse.from(answer, resolveFile(answer)))
+        .map(OpenTaskAnswerShortResponse::from)
         .toList();
-  }
-
-  // TODO: SHKO-79 -- OpenTaskAnswer больше не связан с File напрямую (SHKO-100 убрал file_id
-  // и саму загрузку файла из create()). Ищем файл по entity_type=SUBMISSION/entity_id=answer.id,
-  // на данный момент это будет всегда null, пока загрузка файла для ответа не будет восстановлена
-  // отдельной задачей.
-  private FileShortResponse resolveFile(OpenTaskAnswer answer) {
-    return fileService.getFileEntities(FileEntityType.SUBMISSION, answer.getId()).stream()
-        .findFirst()
-        .map(fileMapper::toShortResponse)
-        .orElse(null);
   }
 
   @Transactional

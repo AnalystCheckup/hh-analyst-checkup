@@ -83,11 +83,6 @@ public class FileService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
-    public List<File> getFileEntities(FileEntityType entityType, Long entityId) {
-        return fileRepository.findAllByEntityTypeAndEntityIdOrderByUploadedAtAsc(entityType, entityId);
-    }
-
     public File getByIdOrThrow(Long id) {
         return fileRepository.findById(id)
             .orElseThrow(() -> new FileRecordNotFoundException(id));

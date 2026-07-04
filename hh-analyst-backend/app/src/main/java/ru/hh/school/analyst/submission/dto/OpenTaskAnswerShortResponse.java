@@ -18,8 +18,8 @@ public record OpenTaskAnswerShortResponse(
     @Schema(description = "Идентификатор открытого задания")
     Long openTaskId,
 
-    @Schema(description = "Файл ответа")
-    FileShortResponse file,
+//    @Schema(description = "Файл ответа")
+//    FileShortResponse file,
 
     @Schema(description = "Статус ответа на задание")
     AnswerStatus status,
@@ -27,12 +27,12 @@ public record OpenTaskAnswerShortResponse(
     @Schema(description = "Время добавления ответа", example = "2026-06-08T15:25:00Z")
     Instant createdAt
 ) {
-    public static OpenTaskAnswerShortResponse from(OpenTaskAnswer answer, FileShortResponse file) {
+    public static OpenTaskAnswerShortResponse from(OpenTaskAnswer answer) {
         return new OpenTaskAnswerShortResponse(
             answer.getId(),
             answer.getCandidateTaskAssignment().getId(),
             answer.getCandidateTaskAssignment().getOpenTask().getId(),
-            file,
+//            FileShortResponse.from(answer.getFile()),
             answer.getStatus(),
             answer.getCreatedAt()
         );
