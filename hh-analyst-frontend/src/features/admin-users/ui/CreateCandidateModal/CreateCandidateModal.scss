@@ -1,0 +1,61 @@
+.create-candidate-modal {
+  min-width: 560px;
+  max-width: 640px;
+}
+
+.create-candidate-modal__email-row {
+  width: 100%;
+}
+
+.create-candidate-modal__email-input {
+  flex: 1;
+}
+
+.create-candidate-modal__list {
+  max-height: 180px;
+  overflow: auto;
+}
+
+.create-candidate-modal__email-item,
+.create-candidate-modal__file {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--magritte-ui-border-secondary, #dcdfe5);
+  border-radius: 8px;
+}
+
+.create-candidate-modal__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.create-candidate-modal__divider {
+  height: 1px;
+  background: var(--magritte-ui-border-secondary, #dcdfe5);
+}
+
+.create-candidate-modal__file-input {
+  display: none;
+}
+
+.create-candidate-modal__error {
+  min-height: 22px;
+}
+
+@media (width <= 700px) {
+  .create-candidate-modal {
+    min-width: 0;
+  }
+
+  .create-candidate-modal__email-row,
+  .create-candidate-modal__actions {
+    flex-direction: column;
+  }
+}

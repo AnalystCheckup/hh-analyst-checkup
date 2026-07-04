@@ -1,0 +1,65 @@
+import type * as MagritteUI from '@hh.ru/magritte-ui'
+import userEvent from '@testing-library/user-event'
+import { renderWithProviders, screen } from '@tests/render'
+import { describe, expect, it, vi } from 'vitest'
+
+import { candidateFixture } from '../../testing/fixtures'
+import type { SelectionResult } from '../../types'
+
+import { CandidateItem } from './CandidateItem'
+
+vi.mock('@hh.ru/magritte-ui', async () => {
+  const actual = await vi.importActual<typeof MagritteUI>('@hh.ru/magritte-ui')
+
+  return {
+    ...actual,
+    useBreakpoint: () => ({
+      isMobile: false,
+    }),
+  }
+})
+
+vi.mock('./CandidateSelectionResult', () => ({
+  CandidateSelectionResult: ({
+    onChange,
+  }: {
+    onChange: (selectionResult: SelectionResult) => void
+  }) => (
+    <button
+      type="button"
+      onClick={() => {
+        onChange('REJECT')
+      }}
+    >
+      change-status
+    </button>
+  ),
+}))
+
+describe('CandidateItem', () => {
+  it('отображает данные кандидата', () => {
+    renderWithProviders(
+      <CandidateItem candidate={candidateFixture} onSelectionResultChange={vi.fn()} />,
+    )
+
+    expect(screen.getByText('Иван Иванов')).toBeInTheDocument()
+    expect(screen.getByText('candidate@example.com')).toBeInTheDocument()
+    expect(screen.getByText('45')).toBeInTheDocument()
+  })
+
+  it('передаёт id кандидата и новый статус наверх', async () => {
+    const user = userEvent.setup()
+    const onSelectionResultChange = vi.fn()
+
+    renderWithProviders(
+      <CandidateItem
+        candidate={candidateFixture}
+        onSelectionResultChange={onSelectionResultChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'change-status' }))
+
+    expect(onSelectionResultChange).toHaveBeenCalledWith(1, 'REJECT')
+  })
+})

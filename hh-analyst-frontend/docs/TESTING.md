@@ -146,8 +146,10 @@ tests/e2e/
   fixtures.ts              # Базовые Playwright fixture и mockApi
   helpers/
     admin-panel.ts         # Хелперы для мокинга админки
+    admin-users.ts         # Хелперы для мокинга списка абитуриентов
   specs/
     admin-panel.spec.ts    # Список задач, пустое состояние, фильтры, поиск
+    admin-users.spec.ts    # Список абитуриентов, фильтры, создание, смена статуса
     auth.spec.ts           # Редирект неавторизованного пользователя
 ```
 

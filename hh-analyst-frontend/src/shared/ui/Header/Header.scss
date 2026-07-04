@@ -8,6 +8,14 @@
   }
 }
 
+.header-menu {
+  min-width: 208px;
+}
+
+.header-nav {
+  flex-wrap: nowrap;
+}
+
 @media (width <= 768px) {
   .header {
     &__logo {
