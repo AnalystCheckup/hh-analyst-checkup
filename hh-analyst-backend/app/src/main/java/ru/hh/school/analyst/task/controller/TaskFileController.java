@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.storage.dto.FileResponse;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
+import ru.hh.school.analyst.storage.mapper.FileMapper;
 import ru.hh.school.analyst.storage.service.FileService;
 
 import java.util.List;
@@ -25,9 +26,11 @@ import java.util.List;
 public class TaskFileController {
 
   private final FileService fileService;
+  private final FileMapper fileMapper;
 
-  public TaskFileController(FileService fileService) {
+  public TaskFileController(FileService fileService, FileMapper fileMapper) {
     this.fileService = fileService;
+    this.fileMapper = fileMapper;
   }
 
   @Operation(
@@ -47,6 +50,8 @@ public class TaskFileController {
     // TODO: временно доступно только ADMIN (см. MagicLinkSecurityConfig).
     // Когда появится логика назначения заданий кандидатам, открыть доступ кандидатам
     // с проверкой, что задание им назначено, и taskService.ensureTaskIsPublished(taskId)
-    return ResponseEntity.ok(fileService.getFiles(FileEntityType.TASK, taskId));
+    return ResponseEntity.ok(fileService.getFiles(FileEntityType.TASK, taskId).stream()
+        .map(fileMapper::toResponse)
+        .toList());
   }
 }

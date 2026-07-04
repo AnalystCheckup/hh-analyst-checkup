@@ -19,7 +19,9 @@ import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.storage.dto.FileResponse;
+import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
+import ru.hh.school.analyst.storage.mapper.FileMapper;
 import ru.hh.school.analyst.storage.service.FileService;
 import ru.hh.school.analyst.task.service.OpenTaskService;
 
@@ -29,10 +31,12 @@ import ru.hh.school.analyst.task.service.OpenTaskService;
 public class AdminTaskFileController {
 
   private final FileService fileService;
+  private final FileMapper fileMapper;
   private final OpenTaskService openTaskService;
 
-  public AdminTaskFileController(FileService fileService, OpenTaskService openTaskService) {
+  public AdminTaskFileController(FileService fileService, FileMapper fileMapper, OpenTaskService openTaskService) {
     this.fileService = fileService;
+    this.fileMapper = fileMapper;
     this.openTaskService = openTaskService;
   }
 
@@ -55,7 +59,8 @@ public class AdminTaskFileController {
       @RequestParam("file") MultipartFile file,
       @AuthenticationPrincipal User user) {
     openTaskService.ensureOpenTaskIsDraft(taskId);
-    return ResponseEntity.status(HttpStatus.CREATED).body(fileService.uploadFile(FileEntityType.TASK, taskId, file, user));
+    File uploadedFile = fileService.uploadFile(FileEntityType.TASK, taskId, file, user);
+    return ResponseEntity.status(HttpStatus.CREATED).body(fileMapper.toResponse(uploadedFile));
   }
 
   @Operation(
