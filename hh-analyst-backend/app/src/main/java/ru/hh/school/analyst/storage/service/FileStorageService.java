@@ -30,7 +30,6 @@ public class FileStorageService {
     }
 
     @PostConstruct
-
     public void ensureBucketExists() {
         try {
             boolean exists = minioClient.bucketExists(BucketExistsArgs.builder()

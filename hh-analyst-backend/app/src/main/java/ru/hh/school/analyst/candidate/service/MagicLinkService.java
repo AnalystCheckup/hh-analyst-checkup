@@ -17,7 +17,7 @@ import ru.hh.school.analyst.mail.dto.MailMessage;
 import ru.hh.school.analyst.setting.exception.DeadlineExpiredException;
 import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
-import ru.hh.school.analyst.storage.service.FileService;
+import ru.hh.school.analyst.storage.service.FileTypeValidator;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -32,17 +32,17 @@ public class MagicLinkService {
     private static final Logger logger = LoggerFactory.getLogger(MagicLinkService.class);
     private final OneTimeTokenService tokenService;
     private final UserService userService;
-    private final FileService fileService;
+    private final FileTypeValidator fileTypeValidator;
     private final ApplicationEventPublisher eventPublisher;
     private final SettingService settingService;
     private final CandidateTaskAssignmentService assignmentService;
 
     private final String frontUrl;
 
-    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileService fileService, ApplicationEventPublisher eventPublisher, SettingService settingService, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
+    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileTypeValidator fileTypeValidator, ApplicationEventPublisher eventPublisher, SettingService settingService, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
         this.tokenService = tokenService;
         this.userService = userService;
-        this.fileService = fileService;
+        this.fileTypeValidator = fileTypeValidator;
         this.eventPublisher = eventPublisher;
         this.settingService = settingService;
         this.assignmentService = assignmentService;
@@ -74,7 +74,7 @@ public class MagicLinkService {
 
     @Transactional
     public void processLinksFile(MultipartFile file) {
-        fileService.validateEmailsFile(file);
+        fileTypeValidator.validateEmailsFile(file);
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
             List<String> emails = reader.lines()
