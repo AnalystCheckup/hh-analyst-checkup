@@ -14,7 +14,11 @@ import org.springframework.web.util.UriComponentsBuilder;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.mail.dto.MailMessage;
-import ru.hh.school.analyst.setting.exception.DeadlineExpiredException;
+import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
+import ru.hh.school.analyst.setting.entity.SelectionStatus;
+import ru.hh.school.analyst.setting.entity.SettingKey;
+import ru.hh.school.analyst.setting.exception.SelectionNotStartedException;
+import ru.hh.school.analyst.setting.exception.SettingNotFoundException;
 import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.service.FileService;
@@ -51,10 +55,14 @@ public class MagicLinkService {
 
     @Transactional
     public void processLinks(List<String> emails) {
-        Duration duration = Duration.between(Instant.now(), settingService.getDeadline().deadline());
-        if (duration.isNegative()) {
-            throw new DeadlineExpiredException();
+        SettingsSnapshot settingsSnapshot = settingService.getSettings();
+        if (settingsSnapshot.status() != SelectionStatus.ACTIVE) {
+            throw new SelectionNotStartedException("Selection has not started");
         }
+        Instant now = Instant.now();
+        settingService.validateSettings(settingsSnapshot, now);
+
+        Duration duration = Duration.between(now, settingsSnapshot.deadline());
 
         for (String email : emails) {
             User user = userService.createIfNotExists(email);
