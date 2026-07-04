@@ -6,6 +6,12 @@ import ru.hh.school.analyst.candidate.entity.SelectionResult;
 @Schema(description = "Абитуриент в дашборде отбора")
 public record CandidateDashboardResponse(
 
+    @Schema(description = "Имя абитуриента", example = "Константин")
+    String firstName,
+
+    @Schema(description = "Фамилия абитуриента", example = "Циолковский")
+    String lastName,
+
     @Schema(description = "Email абитуриента", example = "candidate@example.com")
     String email,
 
@@ -15,7 +21,7 @@ public record CandidateDashboardResponse(
     @Schema(description = "Суммарный балл за все проверенные задания", example = "185")
     int totalScore
 ) {
-    public CandidateDashboardResponse(String email, SelectionResult selectionResult, Long totalScore) {
-        this(email, selectionResult, totalScore.intValue());
+    public CandidateDashboardResponse(String firstName, String lastName, String email, SelectionResult selectionResult, Long totalScore) {
+        this(firstName, lastName, email, selectionResult, totalScore.intValue());
     }
 }
