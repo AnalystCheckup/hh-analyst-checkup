@@ -2,7 +2,6 @@ package ru.hh.school.analyst.candidate.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -10,8 +9,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.candidate.entity.Role;
+import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
@@ -37,13 +38,13 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public void createIfNotExists(String email) {
-        Optional<User> user = userRepository.findByEmail(email);
-        if (user.isEmpty()) {
+    public User createIfNotExists(String email) {
+        return userRepository.findByEmail(email).orElseGet(() -> {
             User newUser = new User(email, null, null, Role.CANDIDATE, Status.INVITED, null, null);
             userRepository.save(newUser);
             logger.atInfo().addKeyValue("email", email).log("Created new user");
-        }
+            return newUser;
+        });
     }
 
     @Transactional
@@ -99,6 +100,22 @@ public class UserService implements UserDetailsService {
 
     public List<User> getAllByRole(Role role) {
         return userRepository.findAllByRole(role);
+    }
+
+    @Transactional
+    public void updateSelectionResult(Long userId, SelectionResult selectionResult) {
+        User user = getByIdOrThrow(userId);
+
+        if (user.getRole() != Role.CANDIDATE) {
+            throw new CandidateSelectionResultException("Selection result can be assigned only to a candidate");
+        }
+
+        user.setSelectionResult(selectionResult);
+
+        logger.atInfo()
+            .addKeyValue("userId", userId)
+            .addKeyValue("selectionResult", selectionResult)
+            .log("Updated candidate selection result");
     }
 
 }

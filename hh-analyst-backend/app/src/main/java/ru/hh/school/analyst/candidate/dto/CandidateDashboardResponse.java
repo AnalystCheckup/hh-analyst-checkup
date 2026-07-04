@@ -1,4 +1,4 @@
-package ru.hh.school.analyst.dashboard.dto;
+package ru.hh.school.analyst.candidate.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
@@ -15,4 +15,7 @@ public record CandidateDashboardResponse(
     @Schema(description = "Суммарный балл за все проверенные задания", example = "185")
     int totalScore
 ) {
+    public CandidateDashboardResponse(String email, SelectionResult selectionResult, Long totalScore) {
+        this(email, selectionResult, totalScore.intValue());
+    }
 }

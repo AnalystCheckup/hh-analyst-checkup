@@ -123,7 +123,19 @@ public class OpenTaskAnswerController {
       @AuthenticationPrincipal User user,
       @PathVariable Long openTaskId
   ) {
-    List<OpenTaskAnswerShortResponse> answers = openTaskAnswerService.getAnswers(openTaskId, user.getId(), null);
+    List<OpenTaskAnswerShortResponse> answers = openTaskAnswerService.getAnswers(user.getId(), openTaskId, null);
     return ResponseEntity.ok(answers);
+  }
+
+  @Operation(summary = "Получить решение по назначению")
+  @GetMapping("/assignment/{assignmentId}")
+  public ResponseEntity<OpenTaskAnswerShortResponse>
+  getAnswerByAssignment(
+      @AuthenticationPrincipal User user,
+      @PathVariable Long assignmentId
+  ) {
+    return ResponseEntity.ok(
+        openTaskAnswerService.getByAssignment(assignmentId, user.getId())
+    );
   }
 }

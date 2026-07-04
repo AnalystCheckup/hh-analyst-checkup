@@ -11,7 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
+import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
+import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.mail.dto.MailMessage;
+import ru.hh.school.analyst.setting.exception.DeadlineExpiredException;
+import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.service.FileService;
 
@@ -19,6 +23,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,24 +34,32 @@ public class MagicLinkService {
     private final UserService userService;
     private final FileService fileService;
     private final ApplicationEventPublisher eventPublisher;
+    private final SettingService settingService;
+    private final CandidateTaskAssignmentService assignmentService;
 
-    private final int days;
     private final String frontUrl;
 
-    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileService fileService, ApplicationEventPublisher eventPublisher, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
+    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileService fileService, ApplicationEventPublisher eventPublisher, SettingService settingService, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
         this.tokenService = tokenService;
         this.userService = userService;
         this.fileService = fileService;
         this.eventPublisher = eventPublisher;
-        this.days = days;
+        this.settingService = settingService;
+        this.assignmentService = assignmentService;
         this.frontUrl = normalizeBaseUrl(baseUrl);
     }
 
     @Transactional
     public void processLinks(List<String> emails) {
+        Duration duration = Duration.between(Instant.now(), settingService.getDeadline().deadline());
+        if (duration.isNegative()) {
+            throw new DeadlineExpiredException();
+        }
+
         for (String email : emails) {
-            userService.createIfNotExists(email);
-            var generateTokenRequest =  new GenerateOneTimeTokenRequest(email, Duration.ofDays(days));
+            User user = userService.createIfNotExists(email);
+            assignmentService.assignTasksIfNeeded(user);
+            var generateTokenRequest = new GenerateOneTimeTokenRequest(email, duration);
 
             OneTimeToken token = tokenService.generate(generateTokenRequest);
             String url = UriComponentsBuilder.fromUriString(frontUrl)

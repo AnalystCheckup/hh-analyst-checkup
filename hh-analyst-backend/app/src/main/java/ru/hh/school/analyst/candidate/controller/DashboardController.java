@@ -1,4 +1,4 @@
-package ru.hh.school.analyst.dashboard.controller;
+package ru.hh.school.analyst.candidate.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -9,8 +9,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.hh.school.analyst.dashboard.dto.CandidateDashboardResponse;
-import ru.hh.school.analyst.dashboard.service.DashboardService;
+import ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse;
+import ru.hh.school.analyst.candidate.service.DashboardService;
 
 import java.util.List;
 

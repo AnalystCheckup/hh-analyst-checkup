@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.mail.MailSendException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,8 +15,12 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
+import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
 import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
 import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
@@ -24,6 +29,8 @@ import ru.hh.school.analyst.mail.exception.MailFormattingException;
 import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
 import ru.hh.school.analyst.review.exception.ReviewNotFoundException;
 import ru.hh.school.analyst.review.exception.ReviewValidationException;
+import ru.hh.school.analyst.setting.exception.DeadlineExpiredException;
+import ru.hh.school.analyst.setting.exception.SettingNotFoundException;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
@@ -392,6 +399,40 @@ public class GlobalExceptionHandler {
         .body(response);
   }
 
+  @ExceptionHandler(CandidateSelectionResultException.class)
+  public ResponseEntity<ErrorResponse> handleCandidateSelectionResult(
+      CandidateSelectionResultException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(
+      HttpMessageNotReadableException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        "Invalid request body",
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
   @ExceptionHandler(MultipartException.class)
   public ResponseEntity<ErrorResponse> handleMultipart (
       MultipartException exception,
@@ -440,6 +481,23 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(CandidateTaskAssignmentNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleCandidateTaskAssignmentNotFound(
+      CandidateTaskAssignmentNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
         .body(response);
   }
 

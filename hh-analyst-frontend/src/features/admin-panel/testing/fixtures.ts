@@ -33,3 +33,24 @@ export const detailedTaskFixture: DetailedTask = {
   markingScheme: '100 баллов за полностью корректное решение',
   updatedAt: '2026-06-15T15:20:00Z',
 }
+
+export const draftDetailedTask: DetailedTask = {
+  ...detailedTaskFixture,
+  status: 'DRAFT',
+  id: 1,
+}
+
+export const publishedTask: DetailedTask = {
+  ...detailedTaskFixture,
+  status: 'PUBLISHED',
+  publishedAt: '2026-06-15T15:35:00Z',
+  id: 1,
+}
+
+export const uploadedTaskFileFixture = {
+  id: 1,
+  name: 'test.csv',
+  size: 1024,
+  mimeType: 'text/csv',
+  uploadedAt: '2026-06-15T15:30:00Z',
+}

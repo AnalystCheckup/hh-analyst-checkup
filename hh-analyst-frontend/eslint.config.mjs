@@ -208,6 +208,7 @@ export default tseslint.config(
     },
     rules: {
       ...playwright.configs['flat/recommended'].rules,
+      'no-restricted-syntax': 'off',
       'playwright/no-focused-test': 'error',
       'playwright/no-skipped-test': 'error',
       'react-hooks/rules-of-hooks': 'off',
