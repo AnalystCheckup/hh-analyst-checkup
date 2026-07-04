@@ -3,7 +3,6 @@ package ru.hh.school.analyst.candidate.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse;
-import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
 import java.util.List;
@@ -19,6 +18,6 @@ public class DashboardService {
 
   @Transactional(readOnly = true)
   public List<CandidateDashboardResponse> getCandidates() {
-    return userRepository.findDashboardCandidates(Role.CANDIDATE);
+    return userRepository.findDashboardCandidates();
   }
 }

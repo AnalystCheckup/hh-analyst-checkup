@@ -28,8 +28,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
         SELECT new ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse(u.firstName, u.lastName, u.email, u.selectionResult, COALESCE(SUM(r.score), 0L))
         FROM User u
         LEFT JOIN OpenTaskReview r ON r.answer.candidateTaskAssignment.accountUser = u
-        WHERE u.role = :role
+        WHERE u.role = 'CANDIDATE'
         GROUP BY u.id, u.firstName, u.lastName, u.email, u.selectionResult
         """)
-    List<CandidateDashboardResponse> findDashboardCandidates(@Param("role") Role role);
+    List<CandidateDashboardResponse> findDashboardCandidates();
 }

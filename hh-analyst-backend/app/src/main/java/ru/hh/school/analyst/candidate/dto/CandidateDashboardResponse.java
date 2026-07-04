@@ -19,9 +19,6 @@ public record CandidateDashboardResponse(
     SelectionResult selectionResult,
 
     @Schema(description = "Суммарный балл за все проверенные задания", example = "185")
-    int totalScore
+    long totalScore
 ) {
-    public CandidateDashboardResponse(String firstName, String lastName, String email, SelectionResult selectionResult, Long totalScore) {
-        this(firstName, lastName, email, selectionResult, totalScore.intValue());
-    }
 }
