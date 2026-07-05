@@ -1,4 +1,5 @@
 import { renderWithProviders, screen } from '@tests/render'
+import { vi } from 'vitest'
 
 import type { Task } from '../../types'
 import { mockTask } from '../TaskElement/TaskElement.test'
@@ -8,7 +9,7 @@ import { TasksList } from './TasksList'
 const mockTasks: Task[] = [mockTask]
 
 function renderTasksList(tasks: Task[] = []) {
-  return renderWithProviders(<TasksList tasks={tasks} />)
+  return renderWithProviders(<TasksList tasks={tasks} chooseTask={vi.fn()} isLoading={false} />)
 }
 
 describe('TasksList', () => {

@@ -1,0 +1,15 @@
+.task-text-step {
+  &__field {
+    width: 100%;
+  }
+
+  &__control {
+    max-width: 520px;
+    font-size: 14px;
+  }
+
+  &__number-control {
+    max-width: 240px;
+    font-size: 14px;
+  }
+}

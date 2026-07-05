@@ -5,7 +5,7 @@ import { server } from './tests/msw/server'
 
 import '@testing-library/jest-dom/vitest'
 
-Object.defineProperty(window, 'matchMedia', {
+Object.defineProperty(globalThis, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation((query: string) => ({
     matches: false,
@@ -19,7 +19,7 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 })
 
-Object.defineProperty(window, 'visualViewport', {
+Object.defineProperty(globalThis, 'visualViewport', {
   writable: true,
   value: {
     width: 1024,
@@ -33,9 +33,16 @@ Object.defineProperty(window, 'visualViewport', {
   },
 })
 
-Object.defineProperty(window, 'scrollTo', {
+Object.defineProperty(globalThis, 'scrollTo', {
   writable: true,
   value: vi.fn(),
+})
+
+Object.defineProperty(document, 'fonts', {
+  writable: true,
+  value: {
+    load: vi.fn(() => Promise.resolve([])),
+  },
 })
 
 class ResizeObserverMock {
@@ -44,7 +51,32 @@ class ResizeObserverMock {
   disconnect = vi.fn()
 }
 
-globalThis.ResizeObserver = ResizeObserverMock
+Object.defineProperty(globalThis, 'ResizeObserver', {
+  writable: true,
+  value: ResizeObserverMock,
+})
+
+class IntersectionObserverMock {
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+}
+
+Object.defineProperty(globalThis, 'IntersectionObserver', {
+  writable: true,
+  value: IntersectionObserverMock,
+})
+
+Object.defineProperty(Element.prototype, 'animate', {
+  writable: true,
+  value: vi.fn(() => ({
+    cancel: vi.fn(),
+    pause: vi.fn(),
+    play: vi.fn(),
+    reverse: vi.fn(),
+    finished: Promise.resolve(),
+  })),
+})
 
 beforeAll(() => {
   server.listen({ onUnhandledRequest: 'error' })

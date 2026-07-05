@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
+import ru.hh.school.analyst.candidate.dto.UserShortResponse;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.mail.dto.MailMessage;
 import ru.hh.school.analyst.setting.exception.DeadlineExpiredException;
@@ -24,6 +25,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -50,11 +52,12 @@ public class MagicLinkService {
     }
 
     @Transactional
-    public void processLinks(List<String> emails) {
+    public List<UserShortResponse> processLinks(List<String> emails) {
         Duration duration = Duration.between(Instant.now(), settingService.getDeadline().deadline());
         if (duration.isNegative()) {
             throw new DeadlineExpiredException();
         }
+        List<UserShortResponse> users = new ArrayList<>();
 
         for (String email : emails) {
             User user = userService.createIfNotExists(email);
@@ -69,11 +72,13 @@ public class MagicLinkService {
 
             var mailMessage = new MailMessage(email, "Invite link", url);
             eventPublisher.publishEvent(mailMessage);
+            users.add(new UserShortResponse(user.getId(), email));
         }
+        return users;
     }
 
     @Transactional
-    public void processLinksFile(MultipartFile file) {
+    public List<UserShortResponse> processLinksFile(MultipartFile file) {
         fileTypeValidator.validateEmailsFile(file);
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
@@ -84,7 +89,7 @@ public class MagicLinkService {
                 .collect(Collectors.toList());
 
             logger.info("Read {} addresses from file {}", emails.size(), file.getOriginalFilename());
-            processLinks(emails);
+            return processLinks(emails);
         }
         catch (IOException e) {
             logger.error("File reading error {}: {}", file.getOriginalFilename(), e.getMessage(), e);
