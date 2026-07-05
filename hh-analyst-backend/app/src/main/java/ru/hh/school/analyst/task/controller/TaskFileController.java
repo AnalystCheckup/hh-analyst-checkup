@@ -8,14 +8,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.storage.dto.FileResponse;
-import ru.hh.school.analyst.storage.entity.FileEntityType;
-import ru.hh.school.analyst.storage.service.FileService;
+import ru.hh.school.analyst.task.service.OpenTaskFileService;
 
 import java.util.List;
 
@@ -24,10 +25,10 @@ import java.util.List;
 @Tag(name = "Файлы задания", description = "Файлы условия задания")
 public class TaskFileController {
 
-  private final FileService fileService;
+  private final OpenTaskFileService openTaskFileService;
 
-  public TaskFileController(FileService fileService) {
-    this.fileService = fileService;
+  public TaskFileController(OpenTaskFileService openTaskFileService) {
+    this.openTaskFileService = openTaskFileService;
   }
 
   @Operation(
@@ -43,10 +44,7 @@ public class TaskFileController {
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @GetMapping
-  public ResponseEntity<List<FileResponse>> getFiles(@PathVariable Long taskId) {
-    // TODO: временно доступно только ADMIN (см. MagicLinkSecurityConfig).
-    // Когда появится логика назначения заданий кандидатам, открыть доступ кандидатам
-    // с проверкой, что задание им назначено, и taskService.ensureTaskIsPublished(taskId)
-    return ResponseEntity.ok(fileService.getFiles(FileEntityType.TASK, taskId));
+  public ResponseEntity<List<FileResponse>> getFiles(@PathVariable Long taskId, @AuthenticationPrincipal User user) {
+    return ResponseEntity.ok(openTaskFileService.getFiles(taskId, user));
   }
 }
