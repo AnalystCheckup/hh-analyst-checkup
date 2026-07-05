@@ -15,8 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import ru.hh.school.analyst.candidate.dto.EmailsFileRequest;
 import ru.hh.school.analyst.candidate.dto.EmailsRequest;
+import ru.hh.school.analyst.candidate.dto.UserShortResponse;
 import ru.hh.school.analyst.candidate.service.MagicLinkService;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/magicLinks")
@@ -42,9 +45,9 @@ public class LinkController {
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping("/send")
-    public ResponseEntity<Void> sendMagicLinks(@RequestBody @Valid EmailsRequest request) {
-        magicLinkService.processLinks(request.emails());
-        return ResponseEntity.ok().build();
+    public ResponseEntity<List<UserShortResponse>> sendMagicLinks(@RequestBody @Valid EmailsRequest request) {
+        List<UserShortResponse> response = magicLinkService.processLinks(request.emails());
+        return ResponseEntity.ok(response);
     }
 
     @Operation(
@@ -61,8 +64,8 @@ public class LinkController {
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping("/sendFile")
-    public ResponseEntity<Void> sendMagicLinksFromFile(@Valid @ModelAttribute EmailsFileRequest request) {
-        magicLinkService.processLinksFile(request.file());
-        return ResponseEntity.ok().build();
+    public ResponseEntity<List<UserShortResponse>> sendMagicLinksFromFile(@Valid @ModelAttribute EmailsFileRequest request) {
+        List<UserShortResponse> response = magicLinkService.processLinksFile(request.file());
+        return ResponseEntity.ok(response);
     }
 }
