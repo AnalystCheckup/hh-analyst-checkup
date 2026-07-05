@@ -1,16 +1,21 @@
 package ru.hh.school.analyst.candidate.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse;
+import ru.hh.school.analyst.candidate.dto.CandidateSortField;
+import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.service.DashboardService;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 
@@ -29,7 +34,11 @@ public class DashboardController {
 
   @Operation(
       summary = "Получить список абитуриентов",
-      description = "Возвращает всех кандидатов с email, результатом отбора и суммарным баллом за проверенные задания. Требует роль ADMIN."
+      description = """
+          Возвращает кандидатов с email, результатом отбора и суммарным баллом за проверенные задания.
+          Поддерживает фильтрацию по результату отбора и сортировку по ФИО или суммарному баллу.
+          Без параметров возвращает всех кандидатов без сортировки. Требует роль ADMIN.
+          """
   )
   @ApiResponses({
       @ApiResponse(
@@ -37,13 +46,27 @@ public class DashboardController {
           description = "Список абитуриентов получен",
           content = @Content(array = @ArraySchema(schema = @Schema(implementation = CandidateDashboardResponse.class)))
       ),
+      @ApiResponse(responseCode = "400", description = "Некорректные значения параметров фильтрации или сортировки",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "403", description = "Недостаточно прав",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @GetMapping("/candidates")
-  public List<CandidateDashboardResponse> getCandidates() {
-    return dashboardService.getCandidates();
+  public List<CandidateDashboardResponse> getCandidates(
+      @RequestParam(required = false)
+      @Parameter(description = "Фильтр по результату отбора: PASS или REJECT. Если не указан — возвращаются все кандидаты")
+      SelectionResult status,
+
+      @RequestParam(required = false)
+      @Parameter(description = "Поле сортировки: FULL_NAME (по фамилии и имени) или TOTAL_SCORE (по суммарному баллу). Если не указано — сортировка не применяется")
+      CandidateSortField sortBy,
+
+      @RequestParam(required = false, defaultValue = "ASC")
+      @Parameter(description = "Направление сортировки: ASC или DESC. Учитывается только если задан sortBy")
+      Sort.Direction sortDirection
+  ) {
+    return dashboardService.getCandidates(status, sortBy, sortDirection);
   }
 }
