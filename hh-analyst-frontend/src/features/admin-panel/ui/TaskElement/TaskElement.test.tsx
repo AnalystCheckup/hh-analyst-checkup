@@ -1,5 +1,6 @@
 // TODO: импорты понадобятся при написании тестов
 import { renderWithProviders, screen } from '@tests/render'
+import { vi } from 'vitest'
 
 import type { Task } from '../../types'
 
@@ -8,17 +9,16 @@ import { TaskElement } from './TaskElement'
 export const mockTask: Task = {
   id: 1,
   title: 'SQL-анализ',
-  shortDescription: 'Описание задачи',
-  type: 'OPEN',
+  withCoding: true,
   maxScore: 100,
   status: 'DRAFT',
   createdAt: '2026-06-08T15:20:00Z',
-  publishedAt: '2026-06-08T15:20:00Z',
-  archivedAt: '2026-06-08T15:20:00Z',
+  publishedAt: '2026-06-09T15:20:00Z',
+  archivedAt: null,
 }
 
 function renderTaskElement(task = mockTask) {
-  return renderWithProviders(<TaskElement task={task} />)
+  return renderWithProviders(<TaskElement task={task} chooseTask={vi.fn()} />)
 }
 
 describe('TaskElement', () => {
@@ -28,10 +28,11 @@ describe('TaskElement', () => {
     expect(screen.getByText('SQL-анализ')).toBeInTheDocument()
     expect(screen.getByText('100')).toBeInTheDocument()
     expect(screen.getByText('Открытая')).toBeInTheDocument()
+    expect(screen.getByText('С кодингом')).toBeInTheDocument()
     expect(screen.getByText('Черновик')).toBeInTheDocument()
 
-    const dates = screen.getAllByText('08.06.2026')
-    expect(dates).toHaveLength(2)
+    expect(screen.getByText('08.06.2026')).toBeInTheDocument()
+    expect(screen.getByText('09.06.2026')).toBeInTheDocument()
   })
 
   it('корректно отображаются все заголовки', () => {
@@ -42,13 +43,13 @@ describe('TaskElement', () => {
     expect(screen.getByText('Публикация')).toBeInTheDocument()
   })
 
-  it('отображает текст типа задачи', () => {
+  it('отображает признак задачи без кодинга', () => {
     renderTaskElement({
       ...mockTask,
-      type: 'MCQ',
+      withCoding: false,
     })
 
-    expect(screen.getByText('Тестовое')).toBeInTheDocument()
+    expect(screen.getByText('Без кодинга')).toBeInTheDocument()
   })
 
   it('отображает текст статуса задачи', () => {

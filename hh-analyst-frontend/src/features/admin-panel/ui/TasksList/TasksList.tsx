@@ -3,23 +3,31 @@ import { Flex, Text } from '@hh.ru/magritte-ui'
 import type { Task } from '../../types'
 import { TaskElement } from '../TaskElement/TaskElement'
 
+import { TasksListSkeleton } from './TasksListSkeleton'
+
 import './TasksList.scss'
 
 type TasksListProps = {
   tasks: Task[]
+  chooseTask: (task: Task) => void
+  isLoading: boolean
 }
 
-export function TasksList({ tasks }: TasksListProps) {
+export function TasksList({ tasks, chooseTask, isLoading }: TasksListProps) {
+  if (isLoading) {
+    return <TasksListSkeleton />
+  }
+
   return (
     <Flex
       direction="column"
       gap={12}
-      align={'center'}
+      align="center"
       minHeight={250}
       justify={tasks.length === 0 ? 'center' : 'flex-start'}
     >
       {tasks.length > 0 ? (
-        tasks.map((task) => <TaskElement task={task} key={task.id} />)
+        tasks.map((task) => <TaskElement key={task.id} task={task} chooseTask={chooseTask} />)
       ) : (
         <Text typography="subtitle-1-semibold">Задач пока нет</Text>
       )}

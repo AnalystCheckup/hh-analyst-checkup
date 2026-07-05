@@ -1,3 +1,4 @@
+import type * as MagritteUI from '@hh.ru/magritte-ui'
 import userEvent from '@testing-library/user-event'
 import { fireEvent, renderWithProviders, screen } from '@tests/render'
 import { vi } from 'vitest'
@@ -8,10 +9,11 @@ const defaultProps: SearchPanelProps = {
   query: '',
   onQueryChange: vi.fn(),
   onOpenFilters: vi.fn(),
+  openCreateTaskModal: vi.fn(),
 }
 
 vi.mock('@hh.ru/magritte-ui', async () => {
-  const actual = await vi.importActual('@hh.ru/magritte-ui')
+  const actual = await vi.importActual<typeof MagritteUI>('@hh.ru/magritte-ui')
 
   return {
     ...actual,
@@ -33,11 +35,7 @@ describe('SearchPanel', () => {
   it('отображает основные элементы', () => {
     renderSearchPanel()
 
-    expect(
-      screen.getByRole('button', {
-        name: 'Создать задачу',
-      }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Создать задачу' })).toBeInTheDocument()
 
     expect(
       screen.getByRole('button', {
@@ -78,11 +76,7 @@ describe('SearchPanel', () => {
 
     fireEvent.focus(input)
 
-    expect(
-      screen.queryByRole('button', {
-        name: 'Создать задачу',
-      }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Создать задачу' })).not.toBeInTheDocument()
 
     expect(
       screen.queryByRole('button', {
@@ -99,11 +93,7 @@ describe('SearchPanel', () => {
     fireEvent.focus(input)
     fireEvent.blur(input)
 
-    expect(
-      screen.getByRole('button', {
-        name: 'Создать задачу',
-      }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Создать задачу' })).toBeInTheDocument()
 
     expect(
       screen.getByRole('button', {
@@ -145,6 +135,23 @@ describe('SearchPanel', () => {
     )
 
     expect(onOpenFilters).toHaveBeenCalledTimes(1)
+  })
+
+  it('открывает выбор типа задачи и передает выбранный тип', async () => {
+    const user = userEvent.setup()
+    const openCreateTaskModal = vi.fn()
+
+    renderSearchPanel({ openCreateTaskModal })
+
+    await user.click(screen.getByRole('button', { name: 'Создать задачу' }))
+
+    expect(await screen.findByRole('button', { name: 'Открытая задача' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Тестовая задача' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Открытая задача' }))
+
+    expect(openCreateTaskModal).toHaveBeenCalledWith('OPEN')
+    expect(screen.queryByRole('button', { name: 'Открытая задача' })).not.toBeInTheDocument()
   })
 
   it('вызывает onOpenFilters на каждый клик', async () => {

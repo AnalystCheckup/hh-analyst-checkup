@@ -1,7 +1,41 @@
 import { http, HttpResponse } from 'msw'
 
 import { getProfileUnauthorizedHandler } from '@app/providers/router/testing/handlers'
-import { getDetailedTaskHandler, getTasksHandler } from '@features/admin-panel/testing/handlers'
+import {
+  archiveOpenTaskHandler,
+  createOpenTaskHandler,
+  deleteTaskFileHandler,
+  editOpenTaskHandler,
+  getDetailedTaskHandler,
+  getTaskFilesHandler,
+  getTasksHandler,
+  publishOpenTaskHandler,
+  uploadTaskFileHandler,
+} from '@features/admin-panel/testing/handlers'
+
+const adminPanelHandlers = [
+  getTasksHandler,
+  getDetailedTaskHandler,
+  createOpenTaskHandler,
+  editOpenTaskHandler,
+  publishOpenTaskHandler,
+  archiveOpenTaskHandler,
+  getTaskFilesHandler,
+  uploadTaskFileHandler,
+  deleteTaskFileHandler,
+]
+
+export {
+  archiveOpenTaskHandler,
+  createOpenTaskHandler,
+  deleteTaskFileHandler,
+  editOpenTaskHandler,
+  getDetailedTaskHandler,
+  getTaskFilesHandler,
+  getTasksHandler,
+  publishOpenTaskHandler,
+  uploadTaskFileHandler,
+}
 
 export const commonHandlers = [
   http.get('/health', () =>
@@ -9,7 +43,7 @@ export const commonHandlers = [
       status: 'ok',
     }),
   ),
+
   getProfileUnauthorizedHandler,
-  getDetailedTaskHandler,
-  getTasksHandler,
+  ...adminPanelHandlers,
 ]
