@@ -5,6 +5,8 @@ import ru.hh.school.analyst.candidate.entity.SelectionResult;
 
 @Schema(description = "Абитуриент в дашборде отбора")
 public record CandidateDashboardResponse(
+    @Schema(description = "Id абитуриента", example = "12345")
+    Long userId,
 
     @Schema(description = "Имя абитуриента", example = "Константин")
     String firstName,
