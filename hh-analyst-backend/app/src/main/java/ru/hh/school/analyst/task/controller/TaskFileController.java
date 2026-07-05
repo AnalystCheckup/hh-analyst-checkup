@@ -13,15 +13,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
-import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.storage.dto.FileResponse;
-import ru.hh.school.analyst.storage.entity.FileEntityType;
-import ru.hh.school.analyst.storage.mapper.FileMapper;
-import ru.hh.school.analyst.storage.service.FileService;
-import ru.hh.school.analyst.task.service.OpenTaskService;
+import ru.hh.school.analyst.task.service.OpenTaskFileService;
 
 import java.util.List;
 
@@ -30,21 +25,10 @@ import java.util.List;
 @Tag(name = "Файлы задания", description = "Файлы условия задания")
 public class TaskFileController {
 
-  private final FileService fileService;
-  private final FileMapper fileMapper;
-  private final OpenTaskService openTaskService;
-  private final CandidateTaskAssignmentService assignmentService;
+  private final OpenTaskFileService openTaskFileService;
 
-  public TaskFileController(
-      FileService fileService,
-      FileMapper fileMapper,
-      OpenTaskService openTaskService,
-      CandidateTaskAssignmentService assignmentService
-  ) {
-    this.fileService = fileService;
-    this.fileMapper = fileMapper;
-    this.openTaskService = openTaskService;
-    this.assignmentService = assignmentService;
+  public TaskFileController(OpenTaskFileService openTaskFileService) {
+    this.openTaskFileService = openTaskFileService;
   }
 
   @Operation(
@@ -61,15 +45,6 @@ public class TaskFileController {
   })
   @GetMapping
   public ResponseEntity<List<FileResponse>> getFiles(@PathVariable Long taskId, @AuthenticationPrincipal User user) {
-    if (user.getRole() == Role.ADMIN) {
-      openTaskService.getByIdOrThrow(taskId);
-    } else {
-      openTaskService.ensureOpenTaskIsPublished(taskId);
-      assignmentService.ensureAssignedToUser(taskId, user.getId());
-    }
-
-    return ResponseEntity.ok(fileService.getFiles(FileEntityType.TASK, taskId).stream()
-        .map(fileMapper::toResponse)
-        .toList());
+    return ResponseEntity.ok(openTaskFileService.getFiles(taskId, user));
   }
 }
