@@ -30,4 +30,19 @@ public interface OpenTaskAnswerRepository extends JpaRepository<OpenTaskAnswer, 
       @Param("openTaskId") Long openTaskId,
       @Param("status") AnswerStatus status
   );
+
+  @Query("""
+      SELECT answer
+      FROM OpenTaskAnswer answer
+      JOIN FETCH answer.candidateTaskAssignment assignment
+      JOIN FETCH assignment.accountUser candidate
+      JOIN FETCH assignment.openTask task
+      WHERE candidate.id = :candidateId
+        AND answer.status = :status
+      ORDER BY answer.submittedAt ASC, answer.id ASC
+      """)
+  List<OpenTaskAnswer> findAllForReview(
+      @Param("candidateId") Long candidateId,
+      @Param("status") AnswerStatus status
+  );
 }
