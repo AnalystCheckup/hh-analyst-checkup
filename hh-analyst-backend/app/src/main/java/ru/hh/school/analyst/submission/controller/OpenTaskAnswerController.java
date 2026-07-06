@@ -1,29 +1,28 @@
 package ru.hh.school.analyst.submission.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.submission.dto.OpenTaskAnswerCreateRequest;
+import ru.hh.school.analyst.submission.dto.OpenTaskAnswerRequest;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerShortResponse;
 import ru.hh.school.analyst.submission.service.OpenTaskAnswerService;
-
-import java.util.List;
 
 @Tag(name="Ответы к открытым заданиям", description = "Создание, удаление и получение ответов")
 @RestController
@@ -51,24 +50,44 @@ public class OpenTaskAnswerController {
       description = "Задание не найдено",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
-  @PostMapping
+  @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<OpenTaskAnswerShortResponse> createAnswer(
       @AuthenticationPrincipal User user,
-      @RequestBody @Valid OpenTaskAnswerCreateRequest request
+      @ModelAttribute @Valid OpenTaskAnswerRequest request
       ) {
-    OpenTaskAnswerShortResponse response = openTaskAnswerService.create(request, user.getId());
+    OpenTaskAnswerShortResponse response = openTaskAnswerService.createOrRestore(request, user.getId());
     return ResponseEntity.status(201).body(response);
+  }
+
+  @Operation(summary = "Обновить ответ на задание")
+  @ApiResponse(
+      responseCode = "200",
+      description = "Ответ обновлен",
+      content = @Content(schema = @Schema(implementation = OpenTaskAnswerShortResponse.class))
+  )
+  @ApiResponse(
+      responseCode = "400",
+      description = "Некорректный запрос",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+  )
+  @ApiResponse(
+      responseCode = "404",
+      description = "Задание не найдено",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+  )
+  @PutMapping
+  public ResponseEntity<OpenTaskAnswerShortResponse> updateAnswer(
+      @AuthenticationPrincipal User user,
+      @ModelAttribute @Valid OpenTaskAnswerRequest request
+  ) {
+    OpenTaskAnswerShortResponse response = openTaskAnswerService.update(request, user.getId());
+    return ResponseEntity.status(200).body(response);
   }
 
   @Operation(summary = "Удалить ответ")
   @ApiResponse(
       responseCode = "204",
       description = "Ответ удалён"
-  )
-  @ApiResponse(
-      responseCode = "403",
-      description = "Нет доступа",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @ApiResponse(
       responseCode = "404",
@@ -105,26 +124,6 @@ public class OpenTaskAnswerController {
   ) {
     openTaskAnswerService.submitAllAnswers(user.getId());
     return ResponseEntity.status(204).build();
-  }
-
-  @Operation(summary = "Получить свои ответы по заданию")
-  @ApiResponse(
-      responseCode = "200",
-      description = "Список ответов",
-      content = @Content(array = @ArraySchema(schema = @Schema(implementation = OpenTaskAnswerShortResponse.class)))
-  )
-  @ApiResponse(
-      responseCode = "404",
-      description = "Задание не найдено",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
-  )
-  @GetMapping("/{openTaskId}")
-  public ResponseEntity<List<OpenTaskAnswerShortResponse>> getAnswers(
-      @AuthenticationPrincipal User user,
-      @PathVariable Long openTaskId
-  ) {
-    List<OpenTaskAnswerShortResponse> answers = openTaskAnswerService.getAnswers(user.getId(), openTaskId, null);
-    return ResponseEntity.ok(answers);
   }
 
   @Operation(summary = "Получить решение по назначению")

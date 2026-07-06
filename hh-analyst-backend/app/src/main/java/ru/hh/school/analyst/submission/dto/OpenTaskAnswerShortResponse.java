@@ -3,9 +3,9 @@ package ru.hh.school.analyst.submission.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import ru.hh.school.analyst.storage.dto.FileShortResponse;
 import ru.hh.school.analyst.submission.entity.AnswerStatus;
-import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
 
 import java.time.Instant;
+import java.util.List;
 
 @Schema(description = "Информация об ответе на задание")
 public record OpenTaskAnswerShortResponse(
@@ -15,26 +15,16 @@ public record OpenTaskAnswerShortResponse(
     @Schema(description = "Идентификатор назначения")
     Long assignmentId,
 
-    @Schema(description = "Идентификатор открытого задания")
-    Long openTaskId,
-
-//    @Schema(description = "Файл ответа")
-//    FileShortResponse file,
+    @Schema(description = "Файлы ответа")
+    List<FileShortResponse> files,
 
     @Schema(description = "Статус ответа на задание")
     AnswerStatus status,
 
     @Schema(description = "Время добавления ответа", example = "2026-06-08T15:25:00Z")
-    Instant createdAt
+    Instant createdAt,
+
+    @Schema(description = "Время изменения ответа", example = "2026-06-08T15:25:00Z")
+    Instant updatedAt
 ) {
-    public static OpenTaskAnswerShortResponse from(OpenTaskAnswer answer) {
-        return new OpenTaskAnswerShortResponse(
-            answer.getId(),
-            answer.getCandidateTaskAssignment().getId(),
-            answer.getCandidateTaskAssignment().getOpenTask().getId(),
-//            FileShortResponse.from(answer.getFile()),
-            answer.getStatus(),
-            answer.getCreatedAt()
-        );
-    }
 }

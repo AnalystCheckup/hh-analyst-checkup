@@ -46,7 +46,10 @@ app:
     max-size-mb: ${CV_MAX_SIZE_MB:5}
   selection-result:
     pass-percentage: ${SELECTION_RESULT_PASS_PERCENTAGE:80}
-  max-count-answers: 2
+  answer:
+    max-count-files:
+      with-coding: 2
+      without-coding: 1
 
 springdoc:
   api-docs:

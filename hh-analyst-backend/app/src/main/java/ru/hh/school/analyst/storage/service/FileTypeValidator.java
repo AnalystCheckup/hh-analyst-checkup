@@ -105,7 +105,7 @@ public class FileTypeValidator {
         try (InputStream inputStream = file.getInputStream()) {
             if (!"xlsx".equals(getExtension(file))) return null;
 
-            String mimeType = TIKA.detect(inputStream);
+            String mimeType = TIKA.detect(inputStream, file.getOriginalFilename());
             return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(mimeType) ? mimeType : null;
         } catch (IOException e) {
             logger.atWarn().addKeyValue("file", file.getOriginalFilename()).log("Failed to parse .xlsx file");
