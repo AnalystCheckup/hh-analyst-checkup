@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import ru.hh.school.analyst.submission.entity.AnswerStatus;
 import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +18,8 @@ public interface OpenTaskAnswerRepository extends JpaRepository<OpenTaskAnswer, 
   boolean existsByCandidateTaskAssignmentId(Long assignmentId);
 
   Optional<OpenTaskAnswer> findByCandidateTaskAssignmentId(Long assignmentId);
+
+  List<OpenTaskAnswer> findAllByCandidateTaskAssignmentIdIn(Collection<Long> assignmentIds);
 
   @Query("""
       SELECT answer

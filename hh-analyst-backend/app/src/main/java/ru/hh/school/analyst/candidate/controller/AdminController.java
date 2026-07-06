@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.hh.school.analyst.candidate.dto.CandidateSelectionResultResponse;
 import ru.hh.school.analyst.candidate.dto.EmailsRequest;
 import ru.hh.school.analyst.candidate.dto.UpdateSelectionResultRequest;
+import ru.hh.school.analyst.candidate.service.CandidateSelectionResultService;
 import ru.hh.school.analyst.candidate.service.UserService;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 
@@ -24,9 +26,11 @@ import ru.hh.school.analyst.exception.dto.ErrorResponse;
 @Tag(name = "Администрирование", description = "Управление пользователями и ролями")
 public class AdminController {
     private final UserService userService;
+    private final CandidateSelectionResultService selectionResultService;
 
-    public AdminController(UserService userService) {
+    public AdminController(UserService userService, CandidateSelectionResultService selectionResultService) {
         this.userService = userService;
+        this.selectionResultService = selectionResultService;
     }
 
     @Operation(
@@ -67,5 +71,24 @@ public class AdminController {
     ) {
         userService.updateSelectionResult(userId, request.selectionResult());
         return ResponseEntity.ok().build();
+    }
+
+    @Operation(summary = "Завершить проверку кандидата")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Проверка кандидата завершена",
+            content = @Content(schema = @Schema(implementation = CandidateSelectionResultResponse.class))),
+        @ApiResponse(responseCode = "400", description = "Пользователь не является кандидатом или расчёт невозможен",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "403", description = "Недостаточно прав",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "404", description = "Пользователь не найден",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    @PostMapping("/{candidateId}/completeReview")
+    public ResponseEntity<CandidateSelectionResultResponse> completeReview(@PathVariable Long candidateId) {
+        CandidateSelectionResultResponse response = selectionResultService.completeReview(candidateId);
+        return ResponseEntity.ok(response);
     }
 }
