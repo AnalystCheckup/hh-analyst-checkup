@@ -41,6 +41,8 @@ app:
   cv:
     max-files: ${CV_MAX_FILES:5}
     max-size-mb: ${CV_MAX_SIZE_MB:5}
+  selection-result:
+    pass-percentage: ${SELECTION_RESULT_PASS_PERCENTAGE:80}
   max-count-answers: 2
 
 springdoc:

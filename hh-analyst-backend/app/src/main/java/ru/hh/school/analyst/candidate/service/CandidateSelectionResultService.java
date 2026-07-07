@@ -1,0 +1,162 @@
+package ru.hh.school.analyst.candidate.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
+import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
+import ru.hh.school.analyst.candidate.dto.CandidateSelectionResultResponse;
+import ru.hh.school.analyst.candidate.entity.Role;
+import ru.hh.school.analyst.candidate.entity.SelectionResult;
+import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
+import ru.hh.school.analyst.config.properties.SelectionResultProperties;
+import ru.hh.school.analyst.review.entity.OpenTaskReview;
+import ru.hh.school.analyst.review.repository.OpenTaskReviewRepository;
+import ru.hh.school.analyst.submission.entity.AnswerStatus;
+import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
+import ru.hh.school.analyst.submission.repository.OpenTaskAnswerRepository;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+public class CandidateSelectionResultService {
+
+  private static final Logger log = LoggerFactory.getLogger(CandidateSelectionResultService.class);
+
+  private final UserService userService;
+  private final CandidateTaskAssignmentRepository assignmentRepository;
+  private final OpenTaskAnswerRepository answerRepository;
+  private final OpenTaskReviewRepository reviewRepository;
+  private final SelectionResultProperties properties;
+
+  public CandidateSelectionResultService(
+      UserService userService,
+      CandidateTaskAssignmentRepository assignmentRepository,
+      OpenTaskAnswerRepository answerRepository,
+      OpenTaskReviewRepository reviewRepository,
+      SelectionResultProperties properties
+  ) {
+    this.userService = userService;
+    this.assignmentRepository = assignmentRepository;
+    this.answerRepository = answerRepository;
+    this.reviewRepository = reviewRepository;
+    this.properties = properties;
+  }
+
+  @Transactional
+  public CandidateSelectionResultResponse completeReview(Long candidateId) {
+    User candidate = userService.getByIdOrThrow(candidateId);
+
+    validateCandidate(candidate);
+
+    List<CandidateTaskAssignment> assignments = assignmentRepository.findAllForSelectionCalculation(candidateId);
+
+    if (assignments.isEmpty()) {
+      throw new CandidateSelectionResultException("Candidate has no assigned open tasks");
+    }
+
+    List<Long> assignmentIds = assignments.stream()
+        .map(CandidateTaskAssignment::getId)
+        .toList();
+
+    Map<Long, OpenTaskAnswer> answersByAssignmentId =
+        answerRepository.findAllByCandidateTaskAssignmentIdInAndStatus(assignmentIds, AnswerStatus.SUBMITTED)
+            .stream()
+            .collect(Collectors.toMap(
+                answer -> answer
+                    .getCandidateTaskAssignment()
+                    .getId(),
+                Function.identity()
+            ));
+
+    List<Long> answerIds = answersByAssignmentId.values()
+        .stream()
+        .map(OpenTaskAnswer::getId)
+        .toList();
+
+    Map<Long, OpenTaskReview> reviewsByAnswerId = getReviewsByAnswerId(answerIds);
+
+    long totalScore = 0;
+    long totalMaxScore = 0;
+
+    for (CandidateTaskAssignment assignment : assignments) {
+      Integer maxScore = assignment.getOpenTask().getMaxScore();
+
+      if (maxScore == null || maxScore < 0) {
+        throw new CandidateSelectionResultException("Open task max score must not be negative");
+      }
+
+      totalMaxScore += maxScore;
+
+      OpenTaskAnswer answer = answersByAssignmentId.get(assignment.getId());
+
+      if (answer == null) {
+        continue;
+      }
+
+      OpenTaskReview review = reviewsByAnswerId.get(answer.getId());
+
+      if (review == null) {
+        continue;
+      }
+
+      totalScore += review.getScore();
+    }
+
+    if (totalMaxScore <= 0) {
+      throw new CandidateSelectionResultException("Total maximum score must be greater than zero");
+    }
+
+    SelectionResult selectionResult = totalScore * 100 >= totalMaxScore * properties.passPercentage()
+        ? SelectionResult.PASS
+        : SelectionResult.REJECT;
+
+    BigDecimal percentage = BigDecimal.valueOf(totalScore)
+        .multiply(BigDecimal.valueOf(100))
+        .divide(BigDecimal.valueOf(totalMaxScore), 2, RoundingMode.HALF_UP);
+
+    candidate.setSelectionResult(selectionResult);
+
+    log.info("Candidate review completed: candidateId={}, totalScore={}, totalMaxScore={}, percentage={}, selectionResult={}",
+        candidateId,
+        totalScore,
+        totalMaxScore,
+        percentage,
+        selectionResult
+    );
+
+    return new CandidateSelectionResultResponse(
+        candidateId,
+        totalScore,
+        totalMaxScore,
+        percentage,
+        selectionResult
+    );
+  }
+
+  private Map<Long, OpenTaskReview> getReviewsByAnswerId(List<Long> answerIds) {
+    if (answerIds.isEmpty()) {
+      return Map.of();
+    }
+
+    return reviewRepository.findAllByAnswerIdIn(answerIds)
+        .stream()
+        .collect(Collectors.toMap(
+            review -> review.getAnswer().getId(),
+            Function.identity()
+        ));
+  }
+
+  private void validateCandidate(User candidate) {
+    if (candidate.getRole() != Role.CANDIDATE) {
+      throw new CandidateSelectionResultException("Selection result can be calculated only for a candidate");
+    }
+  }
+}
