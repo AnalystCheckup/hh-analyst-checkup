@@ -1,0 +1,85 @@
+import { useState } from 'react'
+
+import { getCurrentUser, updateProfile } from '../api/profile.api'
+import { getProfileValidationError, normalizeProfileValues } from '../lib/profileForm'
+
+import { useAppDispatch, useAppSelector } from '@/app/store'
+import { selectSessionUser, setSessionUser } from '@/entities/session'
+import { profileApi } from '@/features/auth/magic-link/api/profile-api'
+
+export function useProfileCard() {
+  const dispatch = useAppDispatch()
+  const user = useAppSelector(selectSessionUser)
+
+  const [isEditing, setIsEditing] = useState(false)
+
+  const [draftFirstName, setDraftFirstName] = useState('')
+  const [draftLastName, setDraftLastName] = useState('')
+
+  const [error, setError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const handleEditClick = () => {
+    setDraftFirstName(user?.firstName ?? '')
+    setDraftLastName(user?.lastName ?? '')
+    setError(null)
+    setSaveError(null)
+    setIsEditing(true)
+  }
+
+  const handleSave = async (): Promise<void> => {
+    const values = normalizeProfileValues({ firstName: draftFirstName, lastName: draftLastName })
+    const validationError = getProfileValidationError(values)
+
+    if (validationError) {
+      setError(validationError)
+      return
+    }
+
+    if (!user) {
+      return
+    }
+
+    setError(null)
+    setSaveError(null)
+    setIsSaving(true)
+
+    try {
+      await updateProfile(values)
+
+      const freshUser = await getCurrentUser()
+      void dispatch(profileApi.util.upsertQueryData('getProfile', undefined, freshUser))
+      dispatch(setSessionUser(freshUser))
+
+      setIsEditing(false)
+    } catch {
+      setSaveError('Не удалось сохранить изменения. Попробуйте ещё раз.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleCancel = () => {
+    setError(null)
+    setSaveError(null)
+    setIsEditing(false)
+  }
+
+  return {
+    user,
+    isEditing,
+    draftFirstName,
+    setDraftFirstName,
+    draftLastName,
+    setDraftLastName,
+    error,
+    saveError,
+    isSaving,
+    handleEditClick,
+    handleSave: () => {
+      void handleSave()
+    },
+    handleCancel,
+  }
+}
