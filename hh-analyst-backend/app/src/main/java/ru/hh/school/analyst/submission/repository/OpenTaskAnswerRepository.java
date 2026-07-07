@@ -1,5 +1,6 @@
 package ru.hh.school.analyst.submission.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,7 +20,8 @@ public interface OpenTaskAnswerRepository extends JpaRepository<OpenTaskAnswer, 
 
   Optional<OpenTaskAnswer> findByCandidateTaskAssignmentId(Long assignmentId);
 
-  List<OpenTaskAnswer> findAllByCandidateTaskAssignmentIdIn(Collection<Long> assignmentIds);
+  @EntityGraph(attributePaths = "candidateTaskAssignment")
+  List<OpenTaskAnswer> findAllByCandidateTaskAssignmentIdInAndStatus(Collection<Long> assignmentIds, AnswerStatus status);
 
   @Query("""
       SELECT answer

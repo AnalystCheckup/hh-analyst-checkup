@@ -11,6 +11,7 @@ import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
+import ru.hh.school.analyst.config.properties.SelectionResultProperties;
 import ru.hh.school.analyst.review.entity.OpenTaskReview;
 import ru.hh.school.analyst.review.repository.OpenTaskReviewRepository;
 import ru.hh.school.analyst.submission.entity.AnswerStatus;
@@ -29,37 +30,33 @@ public class CandidateSelectionResultService {
 
   private static final Logger log = LoggerFactory.getLogger(CandidateSelectionResultService.class);
 
-  private static final long PASS_PERCENTAGE = 80;
-
   private final UserService userService;
   private final CandidateTaskAssignmentRepository assignmentRepository;
   private final OpenTaskAnswerRepository answerRepository;
   private final OpenTaskReviewRepository reviewRepository;
+  private final SelectionResultProperties properties;
 
   public CandidateSelectionResultService(
       UserService userService,
       CandidateTaskAssignmentRepository assignmentRepository,
       OpenTaskAnswerRepository answerRepository,
-      OpenTaskReviewRepository reviewRepository
+      OpenTaskReviewRepository reviewRepository,
+      SelectionResultProperties properties
   ) {
     this.userService = userService;
     this.assignmentRepository = assignmentRepository;
     this.answerRepository = answerRepository;
     this.reviewRepository = reviewRepository;
+    this.properties = properties;
   }
 
   @Transactional
-  public CandidateSelectionResultResponse completeReview(
-      Long candidateId
-  ) {
+  public CandidateSelectionResultResponse completeReview(Long candidateId) {
     User candidate = userService.getByIdOrThrow(candidateId);
 
     validateCandidate(candidate);
 
-    List<CandidateTaskAssignment> assignments =
-        assignmentRepository.findAllForSelectionCalculation(
-            candidateId
-        );
+    List<CandidateTaskAssignment> assignments = assignmentRepository.findAllForSelectionCalculation(candidateId);
 
     if (assignments.isEmpty()) {
       throw new CandidateSelectionResultException("Candidate has no assigned open tasks");
@@ -70,12 +67,12 @@ public class CandidateSelectionResultService {
         .toList();
 
     Map<Long, OpenTaskAnswer> answersByAssignmentId =
-        answerRepository
-            .findAllByCandidateTaskAssignmentIdIn(assignmentIds)
+        answerRepository.findAllByCandidateTaskAssignmentIdInAndStatus(assignmentIds, AnswerStatus.SUBMITTED)
             .stream()
             .collect(Collectors.toMap(
-                answer ->
-                    answer.getCandidateTaskAssignment().getId(),
+                answer -> answer
+                    .getCandidateTaskAssignment()
+                    .getId(),
                 Function.identity()
             ));
 
@@ -100,7 +97,7 @@ public class CandidateSelectionResultService {
 
       OpenTaskAnswer answer = answersByAssignmentId.get(assignment.getId());
 
-      if (answer == null || answer.getStatus() != AnswerStatus.SUBMITTED) {
+      if (answer == null) {
         continue;
       }
 
@@ -117,18 +114,13 @@ public class CandidateSelectionResultService {
       throw new CandidateSelectionResultException("Total maximum score must be greater than zero");
     }
 
-    SelectionResult selectionResult =
-        totalScore * 100 >= totalMaxScore * PASS_PERCENTAGE
-            ? SelectionResult.PASS
-            : SelectionResult.REJECT;
+    SelectionResult selectionResult = totalScore * 100 >= totalMaxScore * properties.passPercentage()
+        ? SelectionResult.PASS
+        : SelectionResult.REJECT;
 
     BigDecimal percentage = BigDecimal.valueOf(totalScore)
         .multiply(BigDecimal.valueOf(100))
-        .divide(
-            BigDecimal.valueOf(totalMaxScore),
-            2,
-            RoundingMode.HALF_UP
-        );
+        .divide(BigDecimal.valueOf(totalMaxScore), 2, RoundingMode.HALF_UP);
 
     candidate.setSelectionResult(selectionResult);
 
