@@ -37,7 +37,7 @@ public class DashboardController {
       description = """
           Возвращает кандидатов с email, результатом отбора и суммарным баллом за проверенные задания.
           Поддерживает фильтрацию по результату отбора и сортировку по ФИО или суммарному баллу.
-          Без параметров возвращает всех кандидатов без сортировки. Требует роль ADMIN.
+          Без параметров возвращает всех кандидатов, отсортированных по ФИО. Требует роль ADMIN.
           """
   )
   @ApiResponses({
@@ -56,11 +56,11 @@ public class DashboardController {
   @GetMapping("/candidates")
   public List<CandidateDashboardResponse> getCandidates(
       @RequestParam(required = false)
-      @Parameter(description = "Фильтр по результату отбора: PASS или REJECT. Если не указан — возвращаются все кандидаты")
+      @Parameter(description = "Фильтр по результату отбора: PASS, REJECT или PENDING. Если не указан — возвращаются все кандидаты")
       SelectionResult status,
 
-      @RequestParam(required = false)
-      @Parameter(description = "Поле сортировки: FULL_NAME (по фамилии и имени) или TOTAL_SCORE (по суммарному баллу). Если не указано — сортировка не применяется")
+      @RequestParam(required = false, defaultValue = "FULL_NAME")
+      @Parameter(description = "Поле сортировки: FULL_NAME (по фамилии и имени) или TOTAL_SCORE (по суммарному баллу). По умолчанию FULL_NAME")
       CandidateSortField sortBy,
 
       @RequestParam(required = false, defaultValue = "ASC")

@@ -41,6 +41,7 @@ public class UserService implements UserDetailsService {
     public User createIfNotExists(String email) {
         return userRepository.findByEmail(email).orElseGet(() -> {
             User newUser = new User(email, null, null, Role.CANDIDATE, Status.INVITED, null, null);
+            newUser.setSelectionResult(SelectionResult.PENDING);
             userRepository.save(newUser);
             logger.atInfo().addKeyValue("email", email).log("Created new user");
             return newUser;
