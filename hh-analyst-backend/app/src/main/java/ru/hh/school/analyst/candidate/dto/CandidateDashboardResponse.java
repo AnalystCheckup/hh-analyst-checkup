@@ -17,7 +17,7 @@ public record CandidateDashboardResponse(
     @Schema(description = "Email абитуриента", example = "candidate@example.com")
     String email,
 
-    @Schema(description = "Результат отбора. null — решение ещё не принято", example = "PASS")
+    @Schema(description = "Результат отбора: PASS, REJECT или PENDING (на рассмотрении)", example = "PASS")
     SelectionResult selectionResult,
 
     @Schema(description = "Суммарный балл за все проверенные задания", example = "185")

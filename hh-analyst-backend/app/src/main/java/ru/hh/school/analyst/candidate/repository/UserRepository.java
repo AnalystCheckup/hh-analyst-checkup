@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse;
+import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.User;
 
 import java.util.List;
@@ -26,7 +27,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
         FROM User u
         LEFT JOIN OpenTaskReview r ON r.answer.candidateTaskAssignment.accountUser = u
         WHERE u.role = 'CANDIDATE'
+          AND (:status IS NULL OR u.selectionResult = :status)
         GROUP BY u.id, u.firstName, u.lastName, u.email, u.selectionResult
         """)
-    List<CandidateDashboardResponse> findDashboardCandidates();
+    List<CandidateDashboardResponse> findDashboardCandidates(@Param("status") SelectionResult status);
 }
