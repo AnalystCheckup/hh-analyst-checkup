@@ -35,7 +35,6 @@ public class OpenTaskService {
   public OpenTaskDetailsResponse createOpenTask(CreateOpenTaskRequest request) {
     OpenTask openTask = new OpenTask(
         request.title(),
-        request.shortDescription(),
         request.conditionText(),
         request.withCoding(),
         request.maxScore(),
@@ -105,7 +104,6 @@ public class OpenTaskService {
 
     openTask.updateDraft(
         request.title(),
-        request.shortDescription(),
         request.conditionText(),
         request.withCoding(),
         request.maxScore(),
@@ -174,10 +172,6 @@ public class OpenTaskService {
   private void validateOpenTaskBeforePublish(OpenTask openTask) {
     if (!StringUtils.hasText(openTask.getTitle())) {
       throw new TaskValidationException("Open task title is required before publishing");
-    }
-
-    if (!StringUtils.hasText(openTask.getShortDescription())) {
-      throw new TaskValidationException("Open task short description is required before publishing");
     }
 
     if (!StringUtils.hasText(openTask.getConditionText())) {
