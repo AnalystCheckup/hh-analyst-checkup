@@ -7,32 +7,32 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
+import ru.hh.school.analyst.storage.dto.FileResponse;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerCreateRequest;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerShortResponse;
+import ru.hh.school.analyst.submission.service.OpenTaskAnswerFileService;
 import ru.hh.school.analyst.submission.service.OpenTaskAnswerService;
 
 import java.util.List;
 
-@Tag(name="Ответы к открытым заданиям", description = "Создание, удаление и получение ответов")
+@Tag(name = "Ответы к открытым заданиям", description = "Создание, удаление и получение ответов")
 @RestController
 @RequestMapping("/api/openTasksAnswers")
 public class OpenTaskAnswerController {
   private final OpenTaskAnswerService openTaskAnswerService;
+  private final OpenTaskAnswerFileService openTaskAnswerFileService;
 
-  public OpenTaskAnswerController(OpenTaskAnswerService openTaskAnswerService) {
+  public OpenTaskAnswerController(OpenTaskAnswerService openTaskAnswerService, OpenTaskAnswerFileService openTaskAnswerFileService) {
     this.openTaskAnswerService = openTaskAnswerService;
+    this.openTaskAnswerFileService = openTaskAnswerFileService;
   }
 
   @Operation(summary = "Создать ответ на задание")
@@ -55,7 +55,7 @@ public class OpenTaskAnswerController {
   public ResponseEntity<OpenTaskAnswerShortResponse> createAnswer(
       @AuthenticationPrincipal User user,
       @RequestBody @Valid OpenTaskAnswerCreateRequest request
-      ) {
+  ) {
     OpenTaskAnswerShortResponse response = openTaskAnswerService.create(request, user.getId());
     return ResponseEntity.status(201).body(response);
   }
@@ -137,5 +137,59 @@ public class OpenTaskAnswerController {
     return ResponseEntity.ok(
         openTaskAnswerService.getByAssignment(assignmentId, user.getId())
     );
+  }
+
+  @Operation(summary = "Получить файлы ответа")
+  @ApiResponse(responseCode = "200", description = "Список файлов ответа",
+      content = @Content(array = @ArraySchema(schema = @Schema(implementation = FileResponse.class))))
+  @ApiResponse(responseCode = "403", description = "Нет доступа",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "404", description = "Ответ не найден",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @GetMapping("/{answerId}/files")
+  public ResponseEntity<List<FileResponse>> getAnswerFiles(
+      @AuthenticationPrincipal User user,
+      @PathVariable Long answerId
+  ) {
+    return ResponseEntity.ok(
+        openTaskAnswerFileService.getFiles(answerId, user)
+    );
+  }
+
+  @Operation(summary = "Загрузить файл к ответу")
+  @ApiResponse(responseCode = "201", description = "Файл загружен",
+      content = @Content(schema = @Schema(implementation = FileResponse.class)))
+  @ApiResponse(responseCode = "400", description = "Некорректный файл или ответ нельзя редактировать",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "403", description = "Нет доступа",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "404", description = "Ответ не найден",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @PostMapping(value = "/{answerId}/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<FileResponse> uploadAnswerFile(
+      @AuthenticationPrincipal User user,
+      @PathVariable Long answerId,
+      @RequestParam("file") MultipartFile file
+  ) {
+    FileResponse response = openTaskAnswerFileService.upload(answerId, file, user);
+    return ResponseEntity.status(HttpStatus.CREATED).body(response);
+  }
+
+  @Operation(summary = "Удалить файл ответа")
+  @ApiResponse(responseCode = "204", description = "Файл удалён")
+  @ApiResponse(responseCode = "400", description = "Файл нельзя удалить после сдачи ответа",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "403", description = "Нет доступа",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "404", description = "Ответ или файл не найден",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @DeleteMapping("/{answerId}/files/{fileId}")
+  public ResponseEntity<Void> deleteAnswerFile(
+      @AuthenticationPrincipal User user,
+      @PathVariable Long answerId,
+      @PathVariable Long fileId
+  ) {
+    openTaskAnswerFileService.delete(answerId, fileId, user);
+    return ResponseEntity.noContent().build();
   }
 }
