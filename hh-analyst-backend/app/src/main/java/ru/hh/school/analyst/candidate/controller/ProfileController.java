@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.hh.school.analyst.candidate.dto.CurrentUserResponse;
+import ru.hh.school.analyst.candidate.dto.UserResponse;
 import ru.hh.school.analyst.candidate.dto.UpdateProfileRequest;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.service.UserService;
@@ -93,15 +93,8 @@ public class ProfileController {
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @GetMapping
-  public ResponseEntity<CurrentUserResponse> getCurrentUser(@AuthenticationPrincipal User user) {
-    CurrentUserResponse response = new CurrentUserResponse(
-        user.getFirstName(),
-        user.getLastName(),
-        user.getStatus(),
-        user.getRole(),
-        user.getTokenExpiresAt()
-    );
-
+  public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal User user) {
+    UserResponse response = UserResponse.from(userService.getByIdOrThrow(user.getId()));
     return ResponseEntity.ok(response);
   }
 }

@@ -12,9 +12,6 @@ public record CandidateOpenTaskResponse(
     @Schema(description = "Название открытого задания", example = "Dataset analysis task")
     String title,
 
-    @Schema(description = "Краткое описание открытого задания", example = "Analyze the dataset and prepare conclusions")
-    String shortDescription,
-
     @Schema(description = "Признак открытого задания с кодом", example = "true")
     Boolean withCoding,
 
@@ -26,7 +23,6 @@ public record CandidateOpenTaskResponse(
     return new CandidateOpenTaskResponse(
         openTask.getId(),
         openTask.getTitle(),
-        openTask.getShortDescription(),
         openTask.getWithCoding(),
         openTask.getMaxScore()
     );

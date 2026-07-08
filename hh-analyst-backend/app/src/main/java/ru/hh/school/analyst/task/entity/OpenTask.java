@@ -25,9 +25,6 @@ public class OpenTask {
   @Column(name = "title", nullable = false, length = 255)
   private String title;
 
-  @Column(name = "short_description", nullable = false, length = 1000)
-  private String shortDescription;
-
   @Column(name = "condition_text", nullable = false, columnDefinition = "text")
   private String conditionText;
 
@@ -63,14 +60,12 @@ public class OpenTask {
 
   public OpenTask(
       String title,
-      String shortDescription,
       String conditionText,
       Boolean withCoding,
       Integer maxScore,
       String markingScheme
   ) {
     this.title = title;
-    this.shortDescription = shortDescription;
     this.conditionText = conditionText;
     this.withCoding = withCoding;
     this.maxScore = maxScore;
@@ -87,14 +82,12 @@ public class OpenTask {
 
   public void updateDraft(
       String title,
-      String shortDescription,
       String conditionText,
       Boolean withCoding,
       Integer maxScore,
       String markingScheme
   ) {
     this.title = title;
-    this.shortDescription = shortDescription;
     this.conditionText = conditionText;
     this.withCoding = withCoding;
     this.maxScore = maxScore;
@@ -129,10 +122,6 @@ public class OpenTask {
 
   public String getTitle() {
     return title;
-  }
-
-  public String getShortDescription() {
-    return shortDescription;
   }
 
   public String getConditionText() {
