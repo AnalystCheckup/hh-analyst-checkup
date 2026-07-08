@@ -108,4 +108,11 @@ public class CandidateTaskAssignmentService {
     return assignmentRepository.findByIdAndAccountUserId(assignmentId, userId)
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
   }
+
+  @Transactional(readOnly = true)
+  public void ensureAssignedToUser(Long taskId, Long userId) {
+    if (!assignmentRepository.existsByAccountUserIdAndOpenTaskId(userId, taskId)) {
+      throw new CandidateTaskAssignmentNotFoundException(taskId, userId);
+    }
+  }
 }

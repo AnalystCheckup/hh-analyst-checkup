@@ -157,6 +157,15 @@ public class OpenTaskService {
     }
   }
 
+  @Transactional(readOnly = true)
+  public void ensureOpenTaskIsPublished(Long openTaskId) {
+    OpenTask openTask = findOpenTaskOrThrow(openTaskId);
+
+    if (!openTask.isPublished()) {
+      throw new TaskValidationException("Open task is not published");
+    }
+  }
+
   private OpenTask findOpenTaskOrThrow(Long openTaskId) {
     return openTaskRepository.findById(openTaskId)
         .orElseThrow(() -> new TaskNotFoundException(openTaskId));

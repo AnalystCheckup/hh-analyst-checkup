@@ -19,21 +19,17 @@ import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.storage.dto.FileResponse;
-import ru.hh.school.analyst.storage.entity.FileEntityType;
-import ru.hh.school.analyst.storage.service.FileService;
-import ru.hh.school.analyst.task.service.OpenTaskService;
+import ru.hh.school.analyst.task.service.OpenTaskFileService;
 
 @RestController
 @RequestMapping("/api/admin/tasks/{taskId}/files")
 @Tag(name = "Файлы задания (админ)", description = "Управление файлами условия задания")
 public class AdminTaskFileController {
 
-  private final FileService fileService;
-  private final OpenTaskService openTaskService;
+  private final OpenTaskFileService openTaskFileService;
 
-  public AdminTaskFileController(FileService fileService, OpenTaskService openTaskService) {
-    this.fileService = fileService;
-    this.openTaskService = openTaskService;
+  public AdminTaskFileController(OpenTaskFileService openTaskFileService) {
+    this.openTaskFileService = openTaskFileService;
   }
 
   @Operation(
@@ -54,8 +50,7 @@ public class AdminTaskFileController {
       @PathVariable Long taskId,
       @RequestParam("file") MultipartFile file,
       @AuthenticationPrincipal User user) {
-    openTaskService.ensureOpenTaskIsDraft(taskId);
-    return ResponseEntity.status(HttpStatus.CREATED).body(fileService.uploadFile(FileEntityType.TASK, taskId, file, user));
+    return ResponseEntity.status(HttpStatus.CREATED).body(openTaskFileService.upload(taskId, file, user));
   }
 
   @Operation(
@@ -73,8 +68,7 @@ public class AdminTaskFileController {
   })
   @DeleteMapping("/{fileId}")
   public ResponseEntity<Void> deleteFile(@PathVariable Long taskId, @PathVariable Long fileId) {
-    openTaskService.ensureOpenTaskIsDraft(taskId);
-    fileService.deleteFile(FileEntityType.TASK, taskId, fileId);
+    openTaskFileService.delete(taskId, fileId);
     return ResponseEntity.noContent().build();
   }
 }

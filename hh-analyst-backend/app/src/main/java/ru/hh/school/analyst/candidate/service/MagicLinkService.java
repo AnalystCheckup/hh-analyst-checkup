@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
+import ru.hh.school.analyst.candidate.dto.UserShortResponse;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.mail.dto.MailMessage;
 import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
@@ -21,13 +22,14 @@ import ru.hh.school.analyst.setting.exception.SelectionNotStartedException;
 import ru.hh.school.analyst.setting.exception.SettingNotFoundException;
 import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
-import ru.hh.school.analyst.storage.service.FileService;
+import ru.hh.school.analyst.storage.service.FileTypeValidator;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -36,17 +38,17 @@ public class MagicLinkService {
     private static final Logger logger = LoggerFactory.getLogger(MagicLinkService.class);
     private final OneTimeTokenService tokenService;
     private final UserService userService;
-    private final FileService fileService;
+    private final FileTypeValidator fileTypeValidator;
     private final ApplicationEventPublisher eventPublisher;
     private final SettingService settingService;
     private final CandidateTaskAssignmentService assignmentService;
 
     private final String frontUrl;
 
-    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileService fileService, ApplicationEventPublisher eventPublisher, SettingService settingService, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
+    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileTypeValidator fileTypeValidator, ApplicationEventPublisher eventPublisher, SettingService settingService, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
         this.tokenService = tokenService;
         this.userService = userService;
-        this.fileService = fileService;
+        this.fileTypeValidator = fileTypeValidator;
         this.eventPublisher = eventPublisher;
         this.settingService = settingService;
         this.assignmentService = assignmentService;
@@ -54,7 +56,7 @@ public class MagicLinkService {
     }
 
     @Transactional
-    public void processLinks(List<String> emails) {
+    public List<UserShortResponse> processLinks(List<String> emails) {
         SettingsSnapshot settingsSnapshot = settingService.getSettings();
         if (settingsSnapshot.status() != SelectionStatus.ACTIVE) {
             throw new SelectionNotStartedException("Selection has not started");
@@ -63,6 +65,7 @@ public class MagicLinkService {
         settingService.validateSettings(settingsSnapshot, now);
 
         Duration duration = Duration.between(now, settingsSnapshot.deadline());
+        List<UserShortResponse> users = new ArrayList<>();
 
         for (String email : emails) {
             User user = userService.createIfNotExists(email);
@@ -77,12 +80,14 @@ public class MagicLinkService {
 
             var mailMessage = new MailMessage(email, "Invite link", url);
             eventPublisher.publishEvent(mailMessage);
+            users.add(new UserShortResponse(user.getId(), email));
         }
+        return users;
     }
 
     @Transactional
-    public void processLinksFile(MultipartFile file) {
-        fileService.validateEmailsFile(file);
+    public List<UserShortResponse> processLinksFile(MultipartFile file) {
+        fileTypeValidator.validateEmailsFile(file);
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
             List<String> emails = reader.lines()
@@ -92,7 +97,7 @@ public class MagicLinkService {
                 .collect(Collectors.toList());
 
             logger.info("Read {} addresses from file {}", emails.size(), file.getOriginalFilename());
-            processLinks(emails);
+            return processLinks(emails);
         }
         catch (IOException e) {
             logger.error("File reading error {}: {}", file.getOriginalFilename(), e.getMessage(), e);

@@ -31,7 +31,7 @@ public class OpenTaskAnswerService {
   private static final Logger log = LoggerFactory.getLogger(OpenTaskAnswerService.class);
   private final OpenTaskAnswerRepository answerRepository;
   private final CandidateTaskAssignmentService assignmentService;
-//  private final FileService fileService;
+  //  private final FileService fileService;
   private final UserService userService;
   private final OpenTaskService openTaskService;
 //  private final Integer maxCountAnswers;
@@ -128,5 +128,13 @@ public class OpenTaskAnswerService {
     if (!answerOwnerId.equals(userId)) {
       throw new AccessDeniedException("Access denied: answer does not belong to user");
     }
+  }
+
+  @Transactional(readOnly = true)
+  public List<OpenTaskAnswer> getSubmittedAnswersForReview(Long candidateId) {
+    return answerRepository.findAllForReview(
+        candidateId,
+        AnswerStatus.SUBMITTED
+    );
   }
 }

@@ -16,6 +16,11 @@
   justify-content: flex-start;
 }
 
+.search-panel__create-action {
+  display: flex;
+  position: relative;
+}
+
 @media (width <= 1024px) {
   .search-panel__top {
     flex-wrap: nowrap;
@@ -35,8 +40,13 @@
     flex-wrap: wrap;
   }
 
-  .search-panel__actions button {
+  .search-panel__actions > button,
+  .search-panel__create-action {
     flex: 1;
     min-width: 140px;
+  }
+
+  .search-panel__create-action > button {
+    width: 100%;
   }
 }

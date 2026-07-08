@@ -22,7 +22,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     void acquireLock(@Param("userId") Long userId);
 
     @Query("""
-        SELECT new ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse(u.firstName, u.lastName, u.email, u.selectionResult, COALESCE(SUM(r.score), 0L))
+        SELECT new ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse(u.id, u.firstName, u.lastName, u.email, u.selectionResult, COALESCE(SUM(r.score), 0L))
         FROM User u
         LEFT JOIN OpenTaskReview r ON r.answer.candidateTaskAssignment.accountUser = u
         WHERE u.role = 'CANDIDATE'
