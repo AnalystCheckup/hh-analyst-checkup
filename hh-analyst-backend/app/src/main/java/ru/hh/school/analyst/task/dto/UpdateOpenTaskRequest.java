@@ -13,10 +13,6 @@ public record UpdateOpenTaskRequest(
     @NotBlank(message = "Open task title is required")
     String title,
 
-    @Schema(description = "Краткое описание открытого задания", example = "Updated short description")
-    @NotBlank(message = "Open task short description is required")
-    String shortDescription,
-
     @Schema(description = "Полное условие открытого задания", example = "Updated task condition")
     @NotBlank(message = "Open task condition is required")
     String conditionText,

@@ -15,9 +15,6 @@ public record OpenTaskShortResponse(
     @Schema(description = "Название открытого задания", example = "Dataset analysis task")
     String title,
 
-    @Schema(description = "Краткое описание открытого задания", example = "Analyze the dataset and prepare conclusions")
-    String shortDescription,
-
     @Schema(description = "Признак открытого задания с кодом", example = "true")
     Boolean withCoding,
 
@@ -41,7 +38,6 @@ public record OpenTaskShortResponse(
     return new OpenTaskShortResponse(
         openTask.getId(),
         openTask.getTitle(),
-        openTask.getShortDescription(),
         openTask.getWithCoding(),
         openTask.getStatus(),
         openTask.getMaxScore(),

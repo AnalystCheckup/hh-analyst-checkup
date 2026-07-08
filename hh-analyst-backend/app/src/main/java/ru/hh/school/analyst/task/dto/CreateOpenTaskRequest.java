@@ -13,10 +13,6 @@ public record CreateOpenTaskRequest(
     @NotBlank(message = "Open task title is required")
     String title,
 
-    @Schema(description = "Краткое описание открытого задания для отображения в списке", example = "Analyze the dataset and prepare conclusions")
-    @NotBlank(message = "Open task short description is required")
-    String shortDescription,
-
     @Schema(description = "Полное условие открытого задания", example = "Download the dataset, analyze the data, and upload the result file")
     @NotBlank(message = "Open task condition is required")
     String conditionText,
