@@ -32,20 +32,6 @@ public class ProfileController {
   }
 
   @Operation(
-      summary = "Редирект после аутентификации",
-      description = "Заглушка. Будет заменён на редирект на страницу фронтенда с формой заполнения профиля."
-  )
-  @ApiResponses({
-      @ApiResponse(responseCode = "200", description = "Успешный редирект"),
-      @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
-          content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-  })
-  @GetMapping("/complete")
-  public ResponseEntity<String> completeProfilePage() {
-    return ResponseEntity.ok("auth success - fill your name here");
-  }
-
-  @Operation(
       summary = "Заполнить профиль",
       description = "Сохраняет имя, фамилию и (для администратора) пароль после первого входа по Magic Link."
   )

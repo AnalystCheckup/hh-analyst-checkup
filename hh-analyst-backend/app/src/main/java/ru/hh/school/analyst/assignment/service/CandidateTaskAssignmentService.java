@@ -5,11 +5,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
+import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentConflictException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
 import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
-import ru.hh.school.analyst.config.properties.TaskAssignmentProperties;
+import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
+import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.task.dto.CandidateOpenTaskResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.entity.TaskStatus;
@@ -26,23 +28,25 @@ public class CandidateTaskAssignmentService {
 
     private final CandidateTaskAssignmentRepository assignmentRepository;
     private final OpenTaskRepository openTaskRepository;
-    private final TaskAssignmentProperties properties;
+    private final SettingService settingService;
     private final UserRepository userRepository;
 
     public CandidateTaskAssignmentService(
-            CandidateTaskAssignmentRepository assignmentRepository,
-            OpenTaskRepository openTaskRepository,
-            TaskAssignmentProperties properties,
-            UserRepository userRepository
+        CandidateTaskAssignmentRepository assignmentRepository,
+        OpenTaskRepository openTaskRepository,
+        SettingService settingService,
+        UserRepository userRepository
     ) {
         this.assignmentRepository = assignmentRepository;
         this.openTaskRepository = openTaskRepository;
-        this.properties = properties;
+        this.settingService = settingService;
         this.userRepository = userRepository;
     }
 
     @Transactional
     public void assignTasksIfNeeded(User candidate) {
+        SettingsSnapshot settings = settingService.getSettings();
+
         userRepository.acquireLock(candidate.getId());
         if (assignmentRepository.existsByAccountUserId(candidate.getId())) {
             logger.atDebug().addKeyValue("userId", candidate.getId()).log("Tasks already assigned, skipping");
@@ -61,21 +65,21 @@ public class CandidateTaskAssignmentService {
             }
         }
 
-        if (codingPool.size() < properties.withCodingCount()) {
-            throw new IllegalStateException("Not enough published coding tasks: required "
-                    + properties.withCodingCount() + ", available " + codingPool.size());
+        if (codingPool.size() < settings.countTasksWithCoding()) {
+            throw new CandidateTaskAssignmentConflictException("Not enough published coding tasks: required "
+                    + settings.countTasksWithCoding() + ", available " + codingPool.size());
         }
-        if (nonCodingPool.size() < properties.withoutCodingCount()) {
-            throw new IllegalStateException("Not enough published non-coding tasks: required "
-                    + properties.withoutCodingCount() + ", available " + nonCodingPool.size());
+        if (nonCodingPool.size() < settings.countTasksWithoutCoding()) {
+            throw new CandidateTaskAssignmentConflictException("Not enough published non-coding tasks: required "
+                    + settings.countTasksWithoutCoding() + ", available " + nonCodingPool.size());
         }
 
         Collections.shuffle(codingPool);
         Collections.shuffle(nonCodingPool);
 
         List<OpenTask> selected = new ArrayList<>();
-        selected.addAll(codingPool.subList(0, properties.withCodingCount()));
-        selected.addAll(nonCodingPool.subList(0, properties.withoutCodingCount()));
+        selected.addAll(codingPool.subList(0, settings.countTasksWithCoding()));
+        selected.addAll(nonCodingPool.subList(0, settings.countTasksWithoutCoding()));
 
         List<CandidateTaskAssignment> assignments = selected.stream()
                 .map(task -> new CandidateTaskAssignment(candidate, task))

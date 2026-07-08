@@ -1,0 +1,50 @@
+package ru.hh.school.analyst.setting.service;
+
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import ru.hh.school.analyst.config.properties.TaskAssignmentProperties;
+import ru.hh.school.analyst.setting.entity.SelectionStatus;
+import ru.hh.school.analyst.setting.entity.Setting;
+import ru.hh.school.analyst.setting.entity.SettingKey;
+import ru.hh.school.analyst.setting.repository.SettingRepository;
+
+@Component
+public class SettingsInitializer implements ApplicationRunner {
+
+  private final SettingRepository settingRepository;
+  private final TaskAssignmentProperties properties;
+
+  public SettingsInitializer(
+      SettingRepository settingRepository,
+      TaskAssignmentProperties properties
+  ) {
+    this.settingRepository = settingRepository;
+    this.properties = properties;
+  }
+
+  @Override
+  @Transactional
+  public void run(ApplicationArguments args) {
+    createIfAbsent(
+        SettingKey.COUNT_TASKS_WITH_CODING,
+        String.valueOf(properties.withCodingCount())
+    );
+
+    createIfAbsent(
+        SettingKey.COUNT_TASKS_WITHOUT_CODING,
+        String.valueOf(properties.withoutCodingCount())
+    );
+
+    createIfAbsent(
+        SettingKey.SELECTION_STATUS,
+        SelectionStatus.SETUP.name()
+    );
+  }
+
+  private void createIfAbsent(SettingKey key, String value) {
+    settingRepository.findById(key)
+        .orElseGet(() -> settingRepository.save(new Setting(key, value)));
+  }
+}
