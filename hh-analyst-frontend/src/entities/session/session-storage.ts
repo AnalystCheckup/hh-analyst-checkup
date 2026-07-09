@@ -10,9 +10,9 @@ function isSessionUser(value: unknown): value is SessionUser {
   }
   return (
     'firstName' in value &&
-    typeof value.firstName === 'string' &&
+    (typeof value.firstName === 'string' || value.firstName === null) &&
     'lastName' in value &&
-    typeof value.lastName === 'string' &&
+    (typeof value.lastName === 'string' || value.lastName === null) &&
     'role' in value &&
     (value.role === 'ADMIN' || value.role === 'CANDIDATE') &&
     'status' in value &&

@@ -4,8 +4,8 @@ export type UserRole = 'ADMIN' | 'CANDIDATE'
 export type UserStatus = 'PENDING' | 'COMPLETED' | 'INVITED'
 
 export type SessionUser = {
-  firstName: string
-  lastName: string
+  firstName: string | null
+  lastName: string | null
   role: UserRole
   status: UserStatus
   tokenExpiresAt: string
