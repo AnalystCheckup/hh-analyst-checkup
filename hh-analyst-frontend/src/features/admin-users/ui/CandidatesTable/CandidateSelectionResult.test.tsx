@@ -1,0 +1,97 @@
+import userEvent from '@testing-library/user-event'
+import { server } from '@tests/msw/server'
+import { renderWithProviders, screen, waitFor } from '@tests/render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createSetSelectionResultHandler, setSelectionResultHandler } from '../../testing/handlers'
+
+import { CandidateSelectionResult } from './CandidateSelectionResult'
+
+describe('CandidateSelectionResult', () => {
+  beforeEach(() => {
+    server.use(setSelectionResultHandler)
+  })
+
+  it('отображает текущий статус', () => {
+    renderWithProviders(
+      <CandidateSelectionResult userId={1} selectionResult="PASS" onChange={vi.fn()} />,
+    )
+
+    expect(screen.getByText('Прошел')).toBeInTheDocument()
+  })
+
+  it('отображает статус PENDING', () => {
+    renderWithProviders(
+      <CandidateSelectionResult userId={1} selectionResult="PENDING" onChange={vi.fn()} />,
+    )
+
+    expect(screen.getByText('На рассмотрении')).toBeInTheDocument()
+  })
+
+  it('вызывает onChange после успешного изменения статуса', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+
+    renderWithProviders(
+      <CandidateSelectionResult userId={10} selectionResult="PENDING" onChange={onChange} />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'На рассмотрении' }))
+    await user.click(await screen.findByRole('button', { name: 'Прошел' }))
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith('PASS')
+    })
+  })
+
+  it('не вызывает onChange, если запрос упал', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+
+    server.use(createSetSelectionResultHandler({ status: 500 }))
+
+    renderWithProviders(
+      <CandidateSelectionResult userId={10} selectionResult="PENDING" onChange={onChange} />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'На рассмотрении' }))
+    await user.click(await screen.findByRole('button', { name: 'Прошел' }))
+
+    await waitFor(() => {
+      expect(onChange).not.toHaveBeenCalled()
+    })
+  })
+
+  it('не отправляет запрос, если выбран текущий статус', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const handler = vi.fn()
+
+    server.use(
+      createSetSelectionResultHandler({
+        onRequest: handler,
+      }),
+    )
+
+    renderWithProviders(
+      <CandidateSelectionResult userId={10} selectionResult="PASS" onChange={onChange} />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Прошел' }))
+
+    const passButtons = await screen.findAllByRole('button', {
+      name: 'Прошел',
+    })
+
+    const actionButton = passButtons[1]
+
+    if (!actionButton) {
+      throw new Error('ActionList button not found')
+    }
+
+    await user.click(actionButton)
+
+    expect(handler).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalledWith('PASS')
+  })
+})

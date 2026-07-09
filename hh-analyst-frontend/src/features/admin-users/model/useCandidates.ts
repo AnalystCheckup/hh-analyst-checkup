@@ -1,0 +1,85 @@
+import { useEffect, useState } from 'react'
+
+import { getCandidates } from '../api/candidates'
+import type { Candidate, SelectionResult, ShortCandidate } from '../types'
+
+import { useCandidatesSearchParams } from './useCandidatesFilters'
+
+const createCandidateFromShort = (candidate: ShortCandidate): Candidate => ({
+  email: candidate.email,
+  userId: candidate.userId,
+  firstName: null,
+  lastName: null,
+  selectionResult: 'PENDING',
+  totalScore: 0,
+})
+
+const normalizeEmail = (email: string): string => email.trim().toLowerCase()
+
+export function useCandidates() {
+  const [candidates, setCandidates] = useState<Candidate[]>([])
+
+  const { params } = useCandidatesSearchParams()
+
+  const handleSelectionResultChange = (userId: number, selectionResult: SelectionResult) => {
+    setCandidates((currentCandidates) =>
+      currentCandidates.map((candidate) =>
+        candidate.userId === userId ? { ...candidate, selectionResult } : candidate,
+      ),
+    )
+  }
+
+  const handleCandidatesCreated = (createdCandidates: ShortCandidate[]) => {
+    setCandidates((currentCandidates) => {
+      const nextCandidates = [...currentCandidates]
+
+      createdCandidates.forEach((createdCandidate) => {
+        const existingCandidateIndex = nextCandidates.findIndex(
+          (candidate) =>
+            candidate.userId === createdCandidate.userId ||
+            normalizeEmail(candidate.email) === normalizeEmail(createdCandidate.email),
+        )
+
+        if (existingCandidateIndex === -1) {
+          nextCandidates.push(createCandidateFromShort(createdCandidate))
+          return
+        }
+
+        nextCandidates[existingCandidateIndex] = {
+          ...createCandidateFromShort(createdCandidate),
+          ...nextCandidates[existingCandidateIndex],
+          email: createdCandidate.email,
+          userId: createdCandidate.userId,
+        }
+      })
+
+      return nextCandidates
+    })
+  }
+
+  const handleAdminsCreated = (adminEmails: string[]) => {
+    const normalizedAdminEmails = new Set(adminEmails.map(normalizeEmail))
+
+    setCandidates((currentCandidates) =>
+      currentCandidates.filter(
+        (candidate) => !normalizedAdminEmails.has(normalizeEmail(candidate.email)),
+      ),
+    )
+  }
+
+  const loadCandidates = (): void => {
+    void getCandidates(params).then(setCandidates)
+  }
+
+  useEffect(() => {
+    void getCandidates(params).then(setCandidates)
+  }, [params.sortBy, params.sortDirection, params.status, params])
+
+  return {
+    candidates,
+    loadCandidates,
+    handleAdminsCreated,
+    handleCandidatesCreated,
+    handleSelectionResultChange,
+  }
+}

@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
 import { MagicLinkPage } from '@pages/magic-link'
 import { ProfilePage } from '@pages/profile'
@@ -6,7 +6,9 @@ import { RegisterPage } from '@pages/register'
 
 import { PrivateRoute } from './PrivateRoute'
 
-import { AdminPage } from '@/pages/admin-panel'
+import { AdminLayout } from '@/pages/admin-panel'
+import { AdminTasksPage } from '@/pages/admin-panel-tasks'
+import { AdminUsersPage } from '@/pages/admin-panel-users'
 import { ForbiddenPage } from '@/pages/fordidden'
 import { NotFoundPage } from '@/pages/not-found'
 import { UnauthorizedPage } from '@/pages/unauthorized/UnauthorizedPage'
@@ -20,10 +22,14 @@ function AppRoutes() {
         path="/admin-panel"
         element={
           <PrivateRoute requiredRole="ADMIN">
-            <AdminPage />
+            <AdminLayout />
           </PrivateRoute>
         }
-      />
+      >
+        <Route index element={<Navigate to="tasks" replace />} />
+        <Route path="tasks" element={<AdminTasksPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
+      </Route>
       <Route
         path="/profile"
         element={
