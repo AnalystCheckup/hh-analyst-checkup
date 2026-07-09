@@ -15,9 +15,6 @@ public record OpenTaskDetailsResponse(
     @Schema(description = "Название открытого задания", example = "Dataset analysis task")
     String title,
 
-    @Schema(description = "Краткое описание открытого задания", example = "Analyze the dataset and prepare conclusions")
-    String shortDescription,
-
     @Schema(description = "Полное условие открытого задания", example = "Download the dataset, analyze the data, and upload the result file")
     String conditionText,
 
@@ -50,7 +47,6 @@ public record OpenTaskDetailsResponse(
     return new OpenTaskDetailsResponse(
         openTask.getId(),
         openTask.getTitle(),
-        openTask.getShortDescription(),
         openTask.getConditionText(),
         openTask.getWithCoding(),
         openTask.getStatus(),

@@ -26,9 +26,6 @@ public record OpenTaskAnswerForReviewResponse(
     @Schema(description = "Название задания")
     String taskTitle,
 
-    @Schema(description = "Краткое описание задания")
-    String taskShortDescription,
-
     @Schema(description = "Условие задания")
     String conditionText,
 
@@ -62,7 +59,6 @@ public record OpenTaskAnswerForReviewResponse(
         answer.getCandidateTaskAssignment().getId(),
         task.getId(),
         task.getTitle(),
-        task.getShortDescription(),
         task.getConditionText(),
         task.getWithCoding(),
         task.getMaxScore(),

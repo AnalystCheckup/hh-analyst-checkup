@@ -1,0 +1,15 @@
+package ru.hh.school.analyst.setting.dto;
+
+import jakarta.validation.constraints.Min;
+
+import java.time.Instant;
+
+public record SettingUpdateRequest(
+    Instant deadline,
+
+    @Min(0)
+    Integer countTasksWithCoding,
+
+    @Min(0)
+    Integer countTasksWithoutCoding
+) {}
