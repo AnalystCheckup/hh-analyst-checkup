@@ -2,8 +2,8 @@ import { type ReactElement, useEffect } from 'react'
 import { Navigate } from 'react-router'
 
 import { useAppDispatch, useAppSelector } from '@/app/store'
-import type { UserRole } from '@/entities'
-import { selectIsAuthenticated, selectSessionUser, setSessionUser } from '@/entities'
+import type { UserRole } from '@/entities/session'
+import { selectIsAuthenticated, selectSessionUser, setSessionUser } from '@/entities/session'
 import { useGetProfileQuery } from '@/features/auth/magic-link/api/profile-api'
 
 type PrivateRouteProps = {

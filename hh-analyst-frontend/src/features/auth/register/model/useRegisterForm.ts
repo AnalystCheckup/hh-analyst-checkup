@@ -6,7 +6,7 @@ import { getRegisterValidationError, normalizeRegisterValues } from '../lib/regi
 import type { RegisterFormValues } from '../types'
 
 import { useAppDispatch } from '@/app/store'
-import { fetchSessionUser,setSessionUser } from '@/entities'
+import { fetchSessionUser, setSessionUser } from '@/entities/session'
 import { profileApi } from '@/features/auth/magic-link/api/profile-api'
 
 export function useRegisterForm() {

@@ -3,7 +3,7 @@ import { Navigate } from 'react-router'
 import { RegisterForm } from '@features/auth/register'
 
 import { useAppSelector } from '@/app/store'
-import { selectSessionUser } from '@/entities'
+import { selectSessionUser } from '@/entities/session'
 import { useGetProfileQuery } from '@/features/auth/magic-link/api/profile-api'
 
 export function RegisterPage() {

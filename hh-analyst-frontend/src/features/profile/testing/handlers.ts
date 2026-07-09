@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 
 import { cvFileFixture, cvFilesFixture, cvUploadErrorFixture } from './fixtures'
 
-import type { SessionUser } from '@/entities'
+import type { SessionUser } from '@/entities/session'
 
 const PROFILE_URL = '*/api/profile'
 const UPDATE_PROFILE_URL = '*/api/profile/update'

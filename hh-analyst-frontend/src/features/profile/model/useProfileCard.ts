@@ -4,7 +4,7 @@ import { updateProfile } from '../api/profile.api'
 import { getProfileValidationError, normalizeProfileValues } from '../lib/profileForm'
 
 import { useAppDispatch, useAppSelector } from '@/app/store'
-import { fetchSessionUser, selectSessionUser, setSessionUser } from '@/entities'
+import { fetchSessionUser, selectSessionUser, setSessionUser } from '@/entities/session'
 import { profileApi } from '@/features/auth/magic-link/api/profile-api'
 
 export function useProfileCard() {

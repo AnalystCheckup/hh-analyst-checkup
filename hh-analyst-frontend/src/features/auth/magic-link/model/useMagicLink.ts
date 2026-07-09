@@ -4,8 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { completeMagicLink } from '../api/magic-link.api'
 
 import { useAppDispatch } from '@/app/store'
-import type { SessionUser } from '@/entities'
-import { setSessionUser, type UserRole, type UserStatus } from '@/entities'
+import type { SessionUser } from '@/entities/session'
+import { setSessionUser, type UserRole, type UserStatus } from '@/entities/session'
 import { apiRequest } from '@/shared/api'
 
 function getRedirectByRole(role: UserRole, status: UserStatus): string {

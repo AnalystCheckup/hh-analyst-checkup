@@ -1,4 +1,4 @@
-import type { SessionUser } from '../session/session-slice'
+import type { SessionUser } from '../session-slice'
 
 import { apiRequest } from '@/shared/api'
 
