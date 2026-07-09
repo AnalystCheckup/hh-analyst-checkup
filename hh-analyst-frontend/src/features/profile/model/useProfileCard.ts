@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
-import { getCurrentUser, updateProfile } from '../api/profile.api'
+import { updateProfile } from '../api/profile.api'
 import { getProfileValidationError, normalizeProfileValues } from '../lib/profileForm'
 
 import { useAppDispatch, useAppSelector } from '@/app/store'
-import { selectSessionUser, setSessionUser } from '@/entities/session'
+import { fetchSessionUser, selectSessionUser, setSessionUser } from '@/entities'
 import { profileApi } from '@/features/auth/magic-link/api/profile-api'
 
 export function useProfileCard() {
@@ -48,7 +48,7 @@ export function useProfileCard() {
     try {
       await updateProfile(values)
 
-      const freshUser = await getCurrentUser()
+      const freshUser = await fetchSessionUser()
       void dispatch(profileApi.util.upsertQueryData('getProfile', undefined, freshUser))
       dispatch(setSessionUser(freshUser))
 

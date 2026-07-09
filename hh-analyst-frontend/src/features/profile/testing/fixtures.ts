@@ -1,7 +1,7 @@
 import type { UpdateProfileRequest } from '../types'
 import type { CvFile } from '../types'
 
-import type { SessionUser } from '@/entities/session'
+import type { SessionUser } from '@/entities'
 import type { ApiErrorResponse } from '@/shared/api'
 
 export const updateProfileRequestFixture: UpdateProfileRequest = {

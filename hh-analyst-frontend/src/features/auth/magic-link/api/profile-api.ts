@@ -1,4 +1,4 @@
-import type { SessionUser } from '@/entities/session'
+import type { SessionUser } from '@/entities'
 import { baseApi } from '@/shared/api/base-api-rtk'
 
 export const profileApi = baseApi.injectEndpoints({

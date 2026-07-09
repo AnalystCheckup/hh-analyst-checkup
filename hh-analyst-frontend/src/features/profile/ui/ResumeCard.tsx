@@ -1,16 +1,12 @@
 import { useRef } from 'react'
 import { Box, Flex, Loader, Text } from '@hh.ru/magritte-ui'
 import { ArrowDownLineOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
-import { TrashOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import { useResumeCard } from '../model/useResumeCard'
 
-import './ResumeCard.scss'
+import { ResumeFileItem } from './ResumeFileItem'
 
-function formatFileSize(bytes: number): string {
-  const mb = bytes / (1024 * 1024)
-  return `${mb.toFixed(1)} МБ`
-}
+import './ResumeCard.scss'
 
 export function ResumeCard() {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -74,38 +70,12 @@ export function ResumeCard() {
       ) : (
         <Flex direction="column" className="resume-card__list">
           {files.map((file) => (
-            <Flex
+            <ResumeFileItem
               key={file.id}
-              justify="space-between"
-              align="center"
-              className="resume-card__file"
-            >
-              <a
-                href={file.url}
-                download={file.originalName}
-                target="_blank"
-                rel="noreferrer"
-                className="resume-card__download"
-                aria-label={`Скачать файл ${file.originalName}`}
-              >
-                <Text typography="label-1-regular">{file.originalName}</Text>
-              </a>
-              <Flex align="center" gap={12}>
-                <Text typography="label-2-regular" style="secondary">
-                  {formatFileSize(file.sizeBytes)}
-                </Text>
-                <button
-                  className="resume-card__delete"
-                  onClick={() => {
-                    handleDelete(file.id)
-                  }}
-                  disabled={deletingId === file.id}
-                  aria-label={`Удалить файл ${file.originalName}`}
-                >
-                  <TrashOutlinedSize24 initialColor="secondary" />
-                </button>
-              </Flex>
-            </Flex>
+              file={file}
+              isDeleting={deletingId === file.id}
+              onDelete={handleDelete}
+            />
           ))}
         </Flex>
       )}

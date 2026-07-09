@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect } from 'react'
 
 import { useAppDispatch } from '@/app/store'
-import { setSessionUser } from '@/entities/session'
+import { setSessionUser } from '@/entities'
 import { useGetProfileQuery } from '@/features/auth/magic-link/api/profile-api'
 
 type SessionProviderProps = {

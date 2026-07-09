@@ -6,9 +6,8 @@ import { getRegisterValidationError, normalizeRegisterValues } from '../lib/regi
 import type { RegisterFormValues } from '../types'
 
 import { useAppDispatch } from '@/app/store'
-import { setSessionUser } from '@/entities/session'
+import { fetchSessionUser,setSessionUser } from '@/entities'
 import { profileApi } from '@/features/auth/magic-link/api/profile-api'
-import { apiRequest } from '@/shared/api'
 
 export function useRegisterForm() {
   const dispatch = useAppDispatch()
@@ -34,10 +33,7 @@ export function useRegisterForm() {
 
     try {
       await completeRegister(values)
-      const freshUser = await apiRequest<Parameters<typeof setSessionUser>[0]>({
-        method: 'GET',
-        url: '/profile',
-      })
+      const freshUser = await fetchSessionUser()
 
       void dispatch(profileApi.util.upsertQueryData('getProfile', undefined, freshUser))
       dispatch(setSessionUser(freshUser))
