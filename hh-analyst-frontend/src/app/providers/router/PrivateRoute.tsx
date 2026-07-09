@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { type ReactElement, useEffect } from 'react'
 import { Navigate } from 'react-router'
 
 import { useAppDispatch, useAppSelector } from '@/app/store'
@@ -16,13 +16,17 @@ export function PrivateRoute({ children, requiredRole }: PrivateRouteProps) {
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
   const user = useAppSelector(selectSessionUser)
 
-  const { data, isSuccess, isError, isLoading } = useGetProfileQuery(undefined, {
+  const { data, isError, isLoading } = useGetProfileQuery(undefined, {
     skip: isAuthenticated,
   })
 
-  if (isSuccess) {
-    dispatch(setSessionUser(data))
-  }
+  useEffect(() => {
+    if (data) {
+      dispatch(setSessionUser(data))
+    }
+  }, [data, dispatch])
+
+  const effectiveUser = user ?? data ?? null
 
   if (isLoading) {
     return null
@@ -32,7 +36,7 @@ export function PrivateRoute({ children, requiredRole }: PrivateRouteProps) {
     return <Navigate to="/401" replace />
   }
 
-  if (requiredRole && user?.role !== requiredRole) {
+  if (requiredRole && effectiveUser?.role !== requiredRole) {
     return <Navigate to="/403" replace />
   }
 
