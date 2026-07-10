@@ -2,6 +2,8 @@ package ru.hh.school.analyst.storage.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
@@ -10,6 +12,7 @@ import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 import ru.hh.school.analyst.storage.repository.FileRepository;
 import ru.hh.school.analyst.storage.util.FilenameSanitizer;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -54,6 +57,38 @@ public class FileService {
                 .orElseThrow(() -> new FileRecordNotFoundException(fileId));
         fileStorageService.delete(file.getStorageKey());
         fileRepository.delete(file);
+    }
+
+    @Transactional
+    public void deleteFiles(FileEntityType entityType, Long entityId) {
+        getFiles(entityType, entityId).forEach(file -> {
+            fileStorageService.delete(file.getStorageKey());
+            fileRepository.delete(file);
+        });
+    }
+
+    @Transactional
+    public List<File> deleteFileRecords(FileEntityType entityType, Long entityId) {
+        List<File> files = getFiles(entityType, entityId);
+
+        fileRepository.deleteAll(files);
+
+        return files;
+    }
+
+    public void deleteObjects(Collection<File> files) {
+        files.forEach(file -> fileStorageService.delete(file.getStorageKey()));
+    }
+
+    public void deleteObjectsAfterCommit(List<File> files) {
+        TransactionSynchronizationManager.registerSynchronization(
+            new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    deleteObjects(files);
+                }
+            }
+        );
     }
 
     @Transactional(readOnly = true)

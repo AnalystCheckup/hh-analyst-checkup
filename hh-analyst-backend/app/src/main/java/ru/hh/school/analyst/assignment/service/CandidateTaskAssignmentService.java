@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskResponse;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentConflictException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
@@ -95,11 +96,13 @@ public class CandidateTaskAssignmentService {
 
   // TODO: добавить аналогичный метод для MCQ заданий
   @Transactional(readOnly = true)
-  public List<CandidateOpenTaskResponse> getAssignedOpenTasks(Long userId) {
+  public List<AssignmentOpenTaskResponse> getAssignedOpenTasks(Long userId) {
     return assignmentRepository.findAllByAccountUserId(userId).stream()
-        .map(CandidateTaskAssignment::getOpenTask)
-        .filter(OpenTask::isPublished)
-        .map(CandidateOpenTaskResponse::from)
+        .filter(assignment -> assignment.getOpenTask().isPublished())
+        .map(assignment -> new AssignmentOpenTaskResponse(
+            assignment.getId(),
+            CandidateOpenTaskResponse.from(assignment.getOpenTask())
+        ))
         .toList();
   }
 

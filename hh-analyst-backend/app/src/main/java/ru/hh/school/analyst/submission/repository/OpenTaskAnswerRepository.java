@@ -14,27 +14,15 @@ import java.util.Optional;
 
 @Repository
 public interface OpenTaskAnswerRepository extends JpaRepository<OpenTaskAnswer, Long> {
-//  Integer countByOpenTaskIdAndAccountUserId(Long openTaskId, Long userId);
 
   boolean existsByCandidateTaskAssignmentId(Long assignmentId);
+
+  Optional<OpenTaskAnswer> findByCandidateTaskAssignmentIdAndStatusIn(Long candidateTaskAssignmentId, List<AnswerStatus> statuses);
 
   Optional<OpenTaskAnswer> findByCandidateTaskAssignmentId(Long assignmentId);
 
   @EntityGraph(attributePaths = "candidateTaskAssignment")
   List<OpenTaskAnswer> findAllByCandidateTaskAssignmentIdInAndStatus(Collection<Long> assignmentIds, AnswerStatus status);
-
-  @Query("""
-      SELECT answer
-      FROM OpenTaskAnswer answer
-      WHERE (:userId IS NULL OR answer.candidateTaskAssignment.accountUser.id = :userId)
-        AND (:openTaskId IS NULL OR answer.candidateTaskAssignment.openTask.id = :openTaskId)
-        AND (:status IS NULL OR answer.status = :status)
-      """)
-  List<OpenTaskAnswer> findByFilters(
-      @Param("userId") Long userId,
-      @Param("openTaskId") Long openTaskId,
-      @Param("status") AnswerStatus status
-  );
 
   @Query("""
       SELECT answer
@@ -46,7 +34,7 @@ public interface OpenTaskAnswerRepository extends JpaRepository<OpenTaskAnswer, 
         AND answer.status = :status
       ORDER BY answer.submittedAt ASC, answer.id ASC
       """)
-  List<OpenTaskAnswer> findAllForReview(
+  List<OpenTaskAnswer> findAllByUserIdAndStatus(
       @Param("candidateId") Long candidateId,
       @Param("status") AnswerStatus status
   );

@@ -11,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskResponse;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
@@ -45,10 +46,10 @@ public class CandidateTaskController {
       content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @GetMapping("/assigned")
-  public ResponseEntity<List<CandidateOpenTaskResponse>> getAssignedTasks(
+  public ResponseEntity<List<AssignmentOpenTaskResponse>> getAssignedTasks(
       @AuthenticationPrincipal User user
   ) {
-    List<CandidateOpenTaskResponse> tasks = assignmentService.getAssignedOpenTasks(user.getId());
+    List<AssignmentOpenTaskResponse> tasks = assignmentService.getAssignedOpenTasks(user.getId());
     return ResponseEntity.ok(tasks);
   }
 }

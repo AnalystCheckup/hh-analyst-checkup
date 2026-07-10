@@ -28,10 +28,6 @@ public class OpenTaskAnswer {
   @JoinColumn(name = "candidate_task_assignment_id", nullable = false, unique = true)
   private CandidateTaskAssignment candidateTaskAssignment;
 
-//  @OneToOne(fetch = FetchType.LAZY)
-//  @JoinColumn(name = "file_id", nullable = false)
-//  private File file;
-
   @Enumerated(EnumType.STRING)
   @Column(name = "status", nullable = false, length = 20)
   private AnswerStatus status = AnswerStatus.DRAFT;
@@ -74,6 +70,10 @@ public class OpenTaskAnswer {
 
   public AnswerStatus getStatus() {
     return status;
+  }
+
+  public void setStatus(AnswerStatus status) {
+    this.status = status;
   }
 
   public Instant getCreatedAt() {
