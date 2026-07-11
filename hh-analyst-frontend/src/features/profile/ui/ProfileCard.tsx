@@ -1,55 +1,32 @@
-import { useState } from 'react'
 import { Avatar, Box, Button, Flex, Input, Text } from '@hh.ru/magritte-ui'
 import { PenSquareOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
+import { useProfileCard } from '../model/useProfileCard'
+
 import './ProfileCard.scss'
 
-const MOCK_USER = {
-  firstName: 'Иван',
-  lastName: 'Иванов',
-}
-
 export function ProfileCard() {
-  const [isEditing, setIsEditing] = useState(false)
-  const [firstName, setFirstName] = useState(MOCK_USER.firstName)
-  const [lastName, setLastName] = useState(MOCK_USER.lastName)
+  const {
+    user,
+    isEditing,
+    draftFirstName,
+    setDraftFirstName,
+    draftLastName,
+    setDraftLastName,
+    error,
+    saveError,
+    isSaving,
+    handleEditClick,
+    handleSave,
+    handleCancel,
+  } = useProfileCard()
 
-  const [draftFirstName, setDraftFirstName] = useState(firstName)
-  const [draftLastName, setDraftLastName] = useState(lastName)
-
-  const [firstNameError, setFirstNameError] = useState(false)
-  const [lastNameError, setLastNameError] = useState(false)
-
-  const initials = `${lastName.charAt(0)}${firstName.charAt(0)}`
-  const fullName = [lastName, firstName].join(' ')
-
-  const handleEditClick = () => {
-    setDraftFirstName(firstName)
-    setDraftLastName(lastName)
-    setFirstNameError(false)
-    setLastNameError(false)
-    setIsEditing(true)
+  if (!user) {
+    return null
   }
 
-  const handleSave = () => {
-    const isFirstNameEmpty = draftFirstName.trim() === ''
-    const isLastNameEmpty = draftLastName.trim() === ''
-
-    setFirstNameError(isFirstNameEmpty)
-    setLastNameError(isLastNameEmpty)
-
-    if (isFirstNameEmpty || isLastNameEmpty) {
-      return
-    }
-
-    setFirstName(draftFirstName.trim())
-    setLastName(draftLastName.trim())
-    setIsEditing(false)
-  }
-
-  const handleCancel = () => {
-    setIsEditing(false)
-  }
+  const initials = `${(user.lastName ?? '').charAt(0)}${(user.firstName ?? '').charAt(0)}`
+  const fullName = [user.lastName, user.firstName].filter(Boolean).join(' ')
 
   return (
     <Flex direction="column" gap={20} className="profile-card">
@@ -64,31 +41,28 @@ export function ProfileCard() {
             <Box style={{ width: '230px' }}>
               <Input
                 value={draftLastName}
-                onChange={(value) => {
-                  setDraftLastName(value)
-                  setLastNameError(false)
-                }}
+                onChange={setDraftLastName}
                 placeholder="Фамилия"
                 size="large"
-                invalid={lastNameError}
-                errorMessage="Введите фамилию"
                 elevatePlaceholder
+                disabled={isSaving}
               />
             </Box>
             <Box style={{ width: '230px' }}>
               <Input
                 value={draftFirstName}
-                onChange={(value) => {
-                  setDraftFirstName(value)
-                  setFirstNameError(false)
-                }}
+                onChange={setDraftFirstName}
                 placeholder="Имя"
                 size="large"
-                invalid={firstNameError}
-                errorMessage="Введите имя"
                 elevatePlaceholder
+                disabled={isSaving}
               />
             </Box>
+            {(error ?? saveError) ? (
+              <Box aria-live="polite">
+                <Text style="negative">{error ?? saveError}</Text>
+              </Box>
+            ) : null}
           </Flex>
         ) : (
           <Text typography="title-3-semibold">{fullName}</Text>
@@ -96,10 +70,16 @@ export function ProfileCard() {
 
         {isEditing ? (
           <Flex gap={12}>
-            <Button mode="primary" size="medium" onClick={handleSave}>
+            <Button
+              mode="primary"
+              size="medium"
+              loading={isSaving}
+              disabled={isSaving}
+              onClick={handleSave}
+            >
               Сохранить
             </Button>
-            <Button mode="secondary" size="medium" onClick={handleCancel}>
+            <Button mode="secondary" size="medium" disabled={isSaving} onClick={handleCancel}>
               Отмена
             </Button>
           </Flex>

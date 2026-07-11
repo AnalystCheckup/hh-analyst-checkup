@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type * as ReactRouter from 'react-router'
 import type * as MagritteUI from '@hh.ru/magritte-ui'
 import userEvent from '@testing-library/user-event'
@@ -6,6 +7,7 @@ import { renderWithProviders, screen } from '@tests/render'
 import { Header } from './Header'
 
 const mockNavigate = vi.fn()
+let isMobile = false
 
 vi.mock('react-router', async () => {
   const actual = await vi.importActual<typeof ReactRouter>('react-router')
@@ -21,7 +23,9 @@ vi.mock('@hh.ru/magritte-ui', async () => {
 
   return {
     ...actual,
-    useBreakpoint: () => ({ isMobile: false }),
+    ActionList: ({ visible, children }: { visible: boolean; children: ReactNode }) =>
+      visible ? <div role="menu">{children}</div> : null,
+    useBreakpoint: () => ({ isMobile }),
   }
 })
 
@@ -32,6 +36,7 @@ function renderHeader() {
 describe('Header', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    isMobile = false
   })
 
   it('отображает логотип', () => {
@@ -40,20 +45,62 @@ describe('Header', () => {
     expect(screen.getByAltText('logo')).toBeInTheDocument()
   })
 
-  it('отображает кнопку профиля', () => {
+  it('отображает навигацию на десктопе', () => {
     renderHeader()
 
+    expect(screen.getByRole('button', { name: 'Задачи' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Абитуриенты' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Создать админа' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Профиль' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Меню администратора' })).not.toBeInTheDocument()
   })
 
-  it('переходит на страницу профиля по нажатию кнопки', async () => {
+  it('переходит на страницу абитуриентов из десктопной навигации', async () => {
     const user = userEvent.setup()
 
     renderHeader()
 
-    await user.click(screen.getByRole('button', { name: 'Профиль' }))
+    await user.click(screen.getByRole('button', { name: 'Абитуриенты' }))
 
     expect(mockNavigate).toHaveBeenCalledTimes(1)
-    expect(mockNavigate).toHaveBeenCalledWith('/profile')
+    expect(mockNavigate).toHaveBeenCalledWith('/admin-panel/users')
+  })
+
+  it('переходит к созданию админа из десктопной навигации', async () => {
+    const user = userEvent.setup()
+
+    renderHeader()
+
+    await user.click(screen.getByRole('button', { name: 'Создать админа' }))
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).toHaveBeenCalledWith('/admin-panel/users?modal=create-admin')
+  })
+
+  it('открывает меню администратора на мобилке', async () => {
+    const user = userEvent.setup()
+    isMobile = true
+
+    renderHeader()
+
+    await user.click(screen.getByRole('button', { name: 'Меню администратора' }))
+
+    expect(screen.getByRole('button', { name: 'Задачи' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Абитуриенты' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Создать админа' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Профиль' })).toBeInTheDocument()
+  })
+
+  it('переходит на страницу абитуриентов из мобильного меню', async () => {
+    const user = userEvent.setup()
+    isMobile = true
+
+    renderHeader()
+
+    await user.click(screen.getByRole('button', { name: 'Меню администратора' }))
+    await user.click(screen.getByRole('button', { name: 'Абитуриенты' }))
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).toHaveBeenCalledWith('/admin-panel/users')
   })
 })

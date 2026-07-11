@@ -1,12 +1,13 @@
-import { useNavigate } from 'react-router'
-import { Button, Flex, useBreakpoint } from '@hh.ru/magritte-ui'
+import { Flex, useBreakpoint } from '@hh.ru/magritte-ui'
 
 import Logo from '../../assets/hhXAnalysts.svg'
+
+import { AdminMenu } from './AdminMenu'
+import { AdminNav } from './AdminNav'
 
 import './Header.scss'
 
 export function Header() {
-  const navigate = useNavigate()
   const isMobile = useBreakpoint().isMobile
 
   return (
@@ -19,20 +20,8 @@ export function Header() {
       className="header"
     >
       <img src={Logo} alt="logo" className="header__logo" />
-      <Flex className="header-right" align="center" direction="row" gap={25}>
-        <Flex align="center" direction="row" gap={25}>
-          <Button
-            mode="primary"
-            style="constant"
-            size={isMobile ? 'small' : 'medium'}
-            title="Профиль"
-            onClick={() => {
-              void navigate('/profile')
-            }}
-          >
-            Профиль
-          </Button>
-        </Flex>
+      <Flex align="center" direction="row" gap={25}>
+        {isMobile ? <AdminMenu /> : <AdminNav />}
       </Flex>
     </Flex>
   )

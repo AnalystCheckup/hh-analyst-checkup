@@ -13,10 +13,10 @@ export function ProfilePage() {
 
   return (
     <Flex justify="center" className="screen-profile">
-      <Flex direction="column" gap={50} className="screen-profile__container">
+      <Flex direction="column" gap={30} className="screen-profile__container">
         <Flex align="center" gap={16} className="screen-profile__header">
           <img src={Logo} alt="logo-hh" className="screen-profile__logo" />
-          <Text typography="title-2-semibold">Личный кабинет</Text>
+          <Text typography="title-3-semibold">Личный кабинет</Text>
         </Flex>
 
         <Flex

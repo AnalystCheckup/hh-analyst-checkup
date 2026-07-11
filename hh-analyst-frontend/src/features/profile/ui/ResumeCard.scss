@@ -72,6 +72,11 @@
     }
   }
 
+  &__download {
+    color: inherit;
+    text-decoration: none;
+  }
+
   @media (width >= 1280px) {
     width: 600px !important;
     height: 500px !important;

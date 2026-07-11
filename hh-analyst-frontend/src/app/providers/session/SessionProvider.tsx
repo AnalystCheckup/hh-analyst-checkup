@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect } from 'react'
 
 import { useAppDispatch } from '@/app/store'
 import { setSessionUser } from '@/entities/session'
@@ -10,11 +10,13 @@ type SessionProviderProps = {
 
 export function SessionProvider({ children }: SessionProviderProps) {
   const dispatch = useAppDispatch()
-  const { data, isSuccess } = useGetProfileQuery(undefined)
+  const { data } = useGetProfileQuery(undefined)
 
-  if (isSuccess) {
-    dispatch(setSessionUser(data))
-  }
+  useEffect(() => {
+    if (data) {
+      dispatch(setSessionUser(data))
+    }
+  }, [data, dispatch])
 
   return <>{children}</>
 }

@@ -26,6 +26,10 @@ public class Setting {
   public Setting() {
   }
 
+  public SettingKey getKey() {
+    return key;
+  }
+
   public String getValue() {
     return value;
   }

@@ -1,6 +1,6 @@
 .screen-profile {
   min-height: 100dvh;
-  padding: 40px;
+  padding: 30px;
 
   &__container {
     width: 100%;
@@ -9,12 +9,12 @@
 
   &__header {
     img {
-      width: 100px;
-      height: 100px;
+      width: 60px;
+      height: 60px;
 
       @media (width <= 767px) {
-        width: 60px;
-        height: 60px;
+        width: 40px;
+        height: 40px;
       }
     }
   }

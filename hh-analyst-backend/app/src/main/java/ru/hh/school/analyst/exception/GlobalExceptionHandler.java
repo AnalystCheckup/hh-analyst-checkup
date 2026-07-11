@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.mail.MailSendException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -16,6 +18,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentConflictException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
 import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
@@ -27,10 +30,14 @@ import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
 import ru.hh.school.analyst.review.exception.ReviewNotFoundException;
 import ru.hh.school.analyst.review.exception.ReviewValidationException;
 import ru.hh.school.analyst.setting.exception.DeadlineExpiredException;
+import ru.hh.school.analyst.setting.exception.SelectionNotStartedException;
+import ru.hh.school.analyst.setting.exception.SettingsLockedException;
+import ru.hh.school.analyst.setting.exception.SelectionAlreadyStartedException;
 import ru.hh.school.analyst.setting.exception.SettingNotFoundException;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
+import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
@@ -188,6 +195,23 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(DraftAnswerNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleDraftAnswerNotFound(
+      DraftAnswerNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
         .body(response);
   }
 
@@ -414,6 +438,125 @@ public class GlobalExceptionHandler {
         .body(response);
   }
 
+  @ExceptionHandler(SettingNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleSettingNotFound(
+      SettingNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(SettingsLockedException.class)
+  public ResponseEntity<ErrorResponse> handleSettingsLocked(
+      SettingsLockedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(SelectionAlreadyStartedException.class)
+  public ResponseEntity<ErrorResponse> handleSelectionAlreadyStarted(
+      SelectionAlreadyStartedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(SelectionNotStartedException.class)
+  public ResponseEntity<ErrorResponse> handleSelectionNotStarted(
+      SelectionNotStartedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(CandidateTaskAssignmentConflictException.class)
+  public ResponseEntity<ErrorResponse> handleCandidateTaskAssignmentConflict(
+      CandidateTaskAssignmentConflictException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(IllegalStateException.class)
+  public ResponseEntity<ErrorResponse> handleIllegalState(
+      IllegalStateException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(DeadlineExpiredException.class)
+  public ResponseEntity<ErrorResponse> handleDeadlineExpired(
+      DeadlineExpiredException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(
       HttpMessageNotReadableException exception,
@@ -499,54 +642,37 @@ public class GlobalExceptionHandler {
         .body(response);
   }
 
-  @ExceptionHandler(DeadlineExpiredException.class)
-  public ResponseEntity<ErrorResponse> handleDeadlineExpired(
-      DeadlineExpiredException exception,
+  @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+  public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupported(
+      HttpRequestMethodNotSupportedException exception,
       HttpServletRequest request
   ) {
     ErrorResponse response = ErrorResponse.of(
-        HttpStatus.CONFLICT.value(),
-        HttpStatus.CONFLICT.getReasonPhrase(),
+        HttpStatus.METHOD_NOT_ALLOWED.value(),
+        HttpStatus.METHOD_NOT_ALLOWED.getReasonPhrase(),
         exception.getMessage(),
         request.getRequestURI()
     );
 
     return ResponseEntity
-        .status(HttpStatus.CONFLICT)
+        .status(HttpStatus.METHOD_NOT_ALLOWED)
         .body(response);
   }
 
-  @ExceptionHandler(SettingNotFoundException.class)
-  public ResponseEntity<ErrorResponse> handleSettingNotFound(
-      SettingNotFoundException exception,
+  @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+  public ResponseEntity<ErrorResponse> handleHttpMediaTypeNotSupported(
+      HttpMediaTypeNotSupportedException exception,
       HttpServletRequest request
   ) {
     ErrorResponse response = ErrorResponse.of(
-        HttpStatus.NOT_FOUND.value(),
-        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(),
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE.getReasonPhrase(),
         exception.getMessage(),
         request.getRequestURI()
     );
 
     return ResponseEntity
-        .status(HttpStatus.NOT_FOUND)
-        .body(response);
-  }
-
-  @ExceptionHandler(IllegalStateException.class)
-  public ResponseEntity<ErrorResponse> handleIllegalState(
-      IllegalStateException exception,
-      HttpServletRequest request
-  ) {
-    ErrorResponse response = ErrorResponse.of(
-        HttpStatus.CONFLICT.value(),
-        HttpStatus.CONFLICT.getReasonPhrase(),
-        exception.getMessage(),
-        request.getRequestURI()
-    );
-
-    return ResponseEntity
-        .status(HttpStatus.CONFLICT)
+        .status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
         .body(response);
   }
 

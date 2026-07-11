@@ -1,0 +1,12 @@
+.candidates-filters__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.candidates-filters__item {
+  width: 100%;
+}
