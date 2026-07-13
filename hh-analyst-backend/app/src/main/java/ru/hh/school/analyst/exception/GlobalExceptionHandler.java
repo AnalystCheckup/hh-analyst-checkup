@@ -41,6 +41,7 @@ import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.Arrays;
 import java.util.List;
@@ -672,6 +673,23 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+        .body(response);
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResponseEntity<ErrorResponse> handleAccessDenied(
+      AccessDeniedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.FORBIDDEN.value(),
+        HttpStatus.FORBIDDEN.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.FORBIDDEN)
         .body(response);
   }
 

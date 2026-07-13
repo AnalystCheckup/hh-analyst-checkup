@@ -6,10 +6,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-// TODO: Заглушка файлов
+
 public interface OpenTaskAnswerFileProvider {
 
-  Map<Long, List<FileShortResponse>> getFilesByAnswerIds(
-      Collection<Long> answerIds
-  );
+  Map<Long, List<FileShortResponse>> getFilesByAnswerIds(Collection<Long> answerIds);
 }

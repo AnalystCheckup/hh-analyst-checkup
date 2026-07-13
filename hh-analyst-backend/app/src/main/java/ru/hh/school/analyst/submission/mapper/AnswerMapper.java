@@ -5,7 +5,6 @@ import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.mapper.FileMapper;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerShortResponse;
 import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
-import ru.hh.school.analyst.submission.service.OpenTaskAnswerService;
 
 import java.util.List;
 

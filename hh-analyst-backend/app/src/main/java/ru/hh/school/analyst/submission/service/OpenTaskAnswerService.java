@@ -70,7 +70,7 @@ public class OpenTaskAnswerService {
         .orElseThrow(() -> new SubmissionNotFoundException("Open task answer not found"));
 
     if (answer.getStatus() != AnswerStatus.DRAFT) {
-      throw new BusinessRuleSubmissionViolationException("Only tasks with DRAFT status can be updated.");
+      throw new BusinessRuleSubmissionViolationException("Only answers with DRAFT status can be updated");
     }
 
     return update(request, user, answer, assignment);
@@ -82,7 +82,7 @@ public class OpenTaskAnswerService {
     assignmentService.getByIdAndUserIdOrThrow(answer.getCandidateTaskAssignment().getId(), userId);
 
     if (answer.getStatus() != AnswerStatus.DRAFT) {
-      throw new BusinessRuleSubmissionViolationException("Only tasks with DRAFT status can be deleted.");
+      throw new BusinessRuleSubmissionViolationException("Only answers with DRAFT status can be deleted");
     }
 
     List<File> oldFiles = fileService.deleteFileRecords(FileEntityType.SUBMISSION, answer.getId());
