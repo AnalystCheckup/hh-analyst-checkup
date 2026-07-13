@@ -15,7 +15,7 @@ import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskResponse;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.task.dto.CandidateOpenTaskResponse;
+import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskResponse;
 
 import java.util.List;
 

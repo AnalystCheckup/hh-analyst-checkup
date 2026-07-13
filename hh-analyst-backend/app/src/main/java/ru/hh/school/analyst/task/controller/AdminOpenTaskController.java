@@ -23,10 +23,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.validation.annotation.Validated;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.task.dto.CreateOpenTaskRequest;
-import ru.hh.school.analyst.task.dto.OpenTaskDetailsResponse;
-import ru.hh.school.analyst.task.dto.OpenTaskShortResponse;
-import ru.hh.school.analyst.task.dto.UpdateOpenTaskRequest;
+import ru.hh.school.analyst.task.dto.openTask.CreateOpenTaskRequest;
+import ru.hh.school.analyst.task.dto.openTask.OpenTaskDetailsResponse;
+import ru.hh.school.analyst.task.dto.openTask.OpenTaskShortResponse;
+import ru.hh.school.analyst.task.dto.openTask.UpdateOpenTaskRequest;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.service.OpenTaskService;
 

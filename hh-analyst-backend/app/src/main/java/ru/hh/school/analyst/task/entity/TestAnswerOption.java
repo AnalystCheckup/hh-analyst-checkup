@@ -51,6 +51,11 @@ public class TestAnswerOption {
     this.correct = correct;
   }
 
+  public void update(String text, boolean correct) {
+    this.text = text;
+    this.correct = correct;
+  }
+
   public void delete() {
     this.deletedAt = Instant.now();
   }

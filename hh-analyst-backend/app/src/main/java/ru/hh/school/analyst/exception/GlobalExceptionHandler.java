@@ -42,6 +42,7 @@ import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
+import ru.hh.school.analyst.task.exception.TestAnswerOptionNotFoundException;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.Arrays;
@@ -629,6 +630,23 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(CandidateTaskAssignmentNotFoundException.class)
   public ResponseEntity<ErrorResponse> handleCandidateTaskAssignmentNotFound(
       CandidateTaskAssignmentNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(TestAnswerOptionNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleTestAnswerOptionNotFound(
+      TestAnswerOptionNotFoundException exception,
       HttpServletRequest request
   ) {
     ErrorResponse response = ErrorResponse.of(
