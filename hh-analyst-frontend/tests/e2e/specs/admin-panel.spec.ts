@@ -108,7 +108,7 @@ test.describe('Admin Panel', () => {
     await dialog.getByRole('textbox', { name: 'Схема оценки' }).fill(createdTask.markingScheme)
     await dialog.getByRole('button', { name: 'Сохранить как черновик' }).click()
 
-    await expect(page.getByText(createdTask.title)).toBeVisible()
+    await expect(page.locator('.table-row').filter({ hasText: createdTask.title })).toBeVisible()
     expect(createPayload).toEqual({
       title: createdTask.title,
       conditionText: createdTask.conditionText,

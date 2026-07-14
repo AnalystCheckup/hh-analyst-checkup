@@ -30,7 +30,7 @@ export const adminMenuItems: AdminMenuItem[] = [
   },
   {
     label: 'Профиль',
-    path: '/profile',
+    path: '/admin-panel/profile',
     icon: <UserCircleOutlinedSize16 initialColor="primary" />,
   },
 ]

@@ -10,4 +10,5 @@ export type CvFile = {
 export type UpdateProfileRequest = {
   firstName: string
   lastName: string
+  password?: string
 }
