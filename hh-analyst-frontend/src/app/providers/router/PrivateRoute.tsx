@@ -32,7 +32,7 @@ export function PrivateRoute({ children, requiredRole }: PrivateRouteProps) {
     return null
   }
 
-  if (isError && !isAuthenticated) {
+  if (!effectiveUser && (isError || !isAuthenticated)) {
     return <Navigate to="/401" replace />
   }
 

@@ -2,6 +2,11 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
+ARG VITE_API_BASE_URL=/api
+ARG VITE_APP_ENV=production
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_APP_ENV=$VITE_APP_ENV
+
 RUN corepack enable
 
 COPY package.json pnpm-lock.yaml ./

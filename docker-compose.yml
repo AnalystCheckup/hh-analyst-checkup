@@ -5,8 +5,8 @@ services:
       target: production
     env_file:
       - ./hh-analyst-backend/.env.prod
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -18,8 +18,11 @@ services:
   frontend:
     build:
       context: ./hh-analyst-frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_APP_ENV: ${VITE_APP_ENV:-production}
     ports:
-      - "44301:5173"
+      - "44301:80"
       - "443:80"
     depends_on:
       - app

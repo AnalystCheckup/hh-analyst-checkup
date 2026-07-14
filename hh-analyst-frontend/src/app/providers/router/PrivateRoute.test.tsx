@@ -91,6 +91,28 @@ describe('PrivateRoute', () => {
     })
   })
 
+  it('редиректит на /401 если неавторизованный пользователь открывает роут с requiredRole', async () => {
+    vi.mocked(useGetProfileQuery).mockReturnValueOnce({
+      data: undefined,
+      isSuccess: false,
+      isError: true,
+      isLoading: false,
+    } as unknown as ReturnType<typeof useGetProfileQuery>)
+
+    mockUseAppSelector.mockReturnValueOnce(false).mockReturnValueOnce(null)
+
+    renderRoute(
+      <PrivateRoute requiredRole="ADMIN">
+        <div>Только для админа</div>
+      </PrivateRoute>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('401 страница')).toBeInTheDocument()
+      expect(screen.queryByText('Только для админа')).not.toBeInTheDocument()
+    })
+  })
+
   it('редиректит на /403 если у пользователя не та роль', () => {
     mockUseAppSelector
       .mockReturnValueOnce(true)
