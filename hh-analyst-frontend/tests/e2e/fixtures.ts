@@ -1,6 +1,6 @@
 import { expect, type Page, type Route, test as base } from '@playwright/test'
 
-import type { SessionUser } from '@/entities/session'
+import { adminProfileUserFixture } from '@/features/admin-profile/testing/fixtures'
 
 type MockBody = boolean | number | string | null | Record<string, unknown> | unknown[]
 
@@ -22,13 +22,7 @@ export type ApiMock = {
   clearRoutes: () => Promise<void>
 }
 
-export const e2eAdminUser: SessionUser = {
-  firstName: 'E2E',
-  lastName: 'Admin',
-  role: 'ADMIN',
-  status: 'COMPLETED',
-  tokenExpiresAt: '2030-01-01T00:00:00.000Z',
-}
+export const e2eAdminUser = adminProfileUserFixture
 
 const createApiMock = (page: Page): ApiMock => {
   const routes: Array<{ path: RoutePath }> = []
@@ -74,12 +68,15 @@ const createApiMock = (page: Page): ApiMock => {
 }
 
 export const testWithMocks = base.extend<{ mockApi: ApiMock }>({
-  mockApi: async ({ page }, use) => {
-    const mock = createApiMock(page)
-    await mock.get('/profile', { body: e2eAdminUser })
-    await use(mock)
-    await mock.clearRoutes()
-  },
+  mockApi: [
+    async ({ page }, use) => {
+      const mock = createApiMock(page)
+      await mock.get('/api/profile', { body: e2eAdminUser })
+      await use(mock)
+      await mock.clearRoutes()
+    },
+    { auto: true },
+  ],
 })
 
 export { expect, testWithMocks as test }

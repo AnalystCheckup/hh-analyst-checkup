@@ -9,6 +9,7 @@ import { PrivateRoute } from './PrivateRoute'
 import { AdminLayout } from '@/pages/admin-panel'
 import { AdminTasksPage } from '@/pages/admin-panel-tasks'
 import { AdminUsersPage } from '@/pages/admin-panel-users'
+import { AdminProfilePage } from '@/pages/admin-profile'
 import { ForbiddenPage } from '@/pages/fordidden'
 import { NotFoundPage } from '@/pages/not-found'
 import { UnauthorizedPage } from '@/pages/unauthorized/UnauthorizedPage'
@@ -29,11 +30,12 @@ function AppRoutes() {
         <Route index element={<Navigate to="tasks" replace />} />
         <Route path="tasks" element={<AdminTasksPage />} />
         <Route path="users" element={<AdminUsersPage />} />
+        <Route path="profile" element={<AdminProfilePage />} />
       </Route>
       <Route
         path="/profile"
         element={
-          <PrivateRoute>
+          <PrivateRoute requiredRole="CANDIDATE">
             <ProfilePage />
           </PrivateRoute>
         }
