@@ -45,14 +45,14 @@ public class MagicLinkService {
 
     private final String frontUrl;
 
-    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileTypeValidator fileTypeValidator, ApplicationEventPublisher eventPublisher, SettingService settingService, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.base-url}") String baseUrl) {
+    public MagicLinkService(OneTimeTokenService tokenService, UserService userService, FileTypeValidator fileTypeValidator, ApplicationEventPublisher eventPublisher, SettingService settingService, CandidateTaskAssignmentService assignmentService, @Value("${app.token.durability}") int days, @Value("${app.front-url}") String frontUrl) {
         this.tokenService = tokenService;
         this.userService = userService;
         this.fileTypeValidator = fileTypeValidator;
         this.eventPublisher = eventPublisher;
         this.settingService = settingService;
         this.assignmentService = assignmentService;
-        this.frontUrl = normalizeBaseUrl(baseUrl);
+        this.frontUrl = normalizeBaseUrl(frontUrl);
     }
 
     @Transactional
@@ -74,7 +74,7 @@ public class MagicLinkService {
 
             OneTimeToken token = tokenService.generate(generateTokenRequest);
             String url = UriComponentsBuilder.fromUriString(frontUrl)
-                    .path("/api/auth/magicLink")
+                    .path("/magic-link")
                     .queryParam("token", token.getTokenValue())
                     .toUriString();
 
