@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import type { ApiMock } from '../fixtures'
 
@@ -53,6 +53,27 @@ export async function mockSetSelectionResult(_page: Page, mockApi: ApiMock, user
 export async function waitForAdminUsersPageLoaded(page: Page) {
   await page.waitForLoadState('domcontentloaded')
   await page.getByRole('button', { name: 'Отправить приглашения' }).waitFor()
+}
+
+export function getCandidateCard(page: Page, email: string): Locator {
+  return page.getByRole('button').filter({ has: page.getByText(email, { exact: true }) })
+}
+
+export async function runAndWaitForCandidatesRequest(
+  page: Page,
+  action: () => Promise<void>,
+): Promise<URLSearchParams> {
+  const requestPromise = page.waitForRequest((request) => {
+    const url = new URL(request.url())
+
+    return request.method() === 'GET' && url.pathname.endsWith('/api/admin/dashboard/candidates')
+  })
+
+  await action()
+
+  const request = await requestPromise
+
+  return new URL(request.url()).searchParams
 }
 
 export async function openCreateCandidateModal(page: Page) {

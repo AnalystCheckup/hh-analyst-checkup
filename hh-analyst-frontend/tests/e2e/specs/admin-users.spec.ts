@@ -1,5 +1,10 @@
 import { expect, test } from '../fixtures'
-import { mockGetCandidates, waitForAdminUsersPageLoaded } from '../helpers/admin-users'
+import {
+  getCandidateCard,
+  mockGetCandidates,
+  runAndWaitForCandidatesRequest,
+  waitForAdminUsersPageLoaded,
+} from '../helpers/admin-users'
 
 import { candidateFixture, candidatesFixture } from '@/features/admin-users/testing/fixtures'
 import type { CreateAdminRequest, SendMagicLinksRequest } from '@/features/admin-users/types'
@@ -35,9 +40,12 @@ test.describe('Admin Users', () => {
     await waitForAdminUsersPageLoaded(page)
 
     await page.getByRole('button', { name: /Статус/i }).click()
-    await page.getByRole('button', { name: 'Прошли', exact: true }).click()
+    const requestParams = await runAndWaitForCandidatesRequest(page, () =>
+      page.getByRole('button', { name: 'Прошли', exact: true }).click(),
+    )
 
     await expect(page).toHaveURL(/status=PASS/)
+    expect(requestParams.getAll('status')).toEqual(['PASS'])
   })
 
   test('меняет query-параметры сортировки по имени', async ({ page, mockApi }) => {
@@ -47,10 +55,14 @@ test.describe('Admin Users', () => {
     await waitForAdminUsersPageLoaded(page)
 
     await page.getByRole('button', { name: /Сортировка/i }).click()
-    await page.getByRole('button', { name: 'по имени, Я → А' }).click()
+    const requestParams = await runAndWaitForCandidatesRequest(page, () =>
+      page.getByRole('button', { name: 'по имени, Я → А' }).click(),
+    )
 
     await expect(page).toHaveURL(/sortBy=FULL_NAME/)
     await expect(page).toHaveURL(/sortDirection=DESC/)
+    expect(requestParams.getAll('sortBy')).toEqual(['FULL_NAME'])
+    expect(requestParams.getAll('sortDirection')).toEqual(['DESC'])
   })
 
   test('меняет query-параметры сортировки по баллам', async ({ page, mockApi }) => {
@@ -60,10 +72,14 @@ test.describe('Admin Users', () => {
     await waitForAdminUsersPageLoaded(page)
 
     await page.getByRole('button', { name: /Сортировка/i }).click()
-    await page.getByRole('button', { name: 'по баллам, сначала больше' }).click()
+    const requestParams = await runAndWaitForCandidatesRequest(page, () =>
+      page.getByRole('button', { name: 'по баллам, сначала больше' }).click(),
+    )
 
     await expect(page).toHaveURL(/sortBy=TOTAL_SCORE/)
     await expect(page).toHaveURL(/sortDirection=DESC/)
+    expect(requestParams.getAll('sortBy')).toEqual(['TOTAL_SCORE'])
+    expect(requestParams.getAll('sortDirection')).toEqual(['DESC'])
   })
 
   test('выключает сортировку', async ({ page, mockApi }) => {
@@ -73,10 +89,14 @@ test.describe('Admin Users', () => {
     await waitForAdminUsersPageLoaded(page)
 
     await page.getByRole('button', { name: /Сортировка/i }).click()
-    await page.getByRole('button', { name: 'Отсутствует' }).click()
+    const requestParams = await runAndWaitForCandidatesRequest(page, () =>
+      page.getByRole('button', { name: 'Отсутствует' }).click(),
+    )
 
     await expect(page).not.toHaveURL(/sortBy=/)
     await expect(page).not.toHaveURL(/sortDirection=/)
+    expect(requestParams.has('sortBy')).toBe(false)
+    expect(requestParams.has('sortDirection')).toBe(false)
   })
 
   test('сохраняет фильтры при открытии и закрытии создания кандидата', async ({
@@ -197,14 +217,20 @@ test.describe('Admin Users', () => {
     await page.goto('/admin-panel/users')
     await waitForAdminUsersPageLoaded(page)
 
-    await page.getByRole('button', { name: 'На рассмотрении' }).click()
-    await page.getByRole('menuitem').filter({ hasText: 'Прошел' }).getByRole('button').click()
+    const pendingCandidate = candidatesFixture[1]
+
+    expect(pendingCandidate.selectionResult).toBe('PENDING')
+
+    const candidateCard = getCandidateCard(page, pendingCandidate.email)
+    await candidateCard.getByRole('button', { name: 'На рассмотрении', exact: true }).click()
+    await page.getByRole('menu').getByRole('button', { name: 'Прошел', exact: true }).click()
 
     await expect
       .poll(() => selectionResultPayload)
       .toEqual({
         selectionResult: 'PASS',
       })
+    await expect(candidateCard.getByRole('button', { name: 'Прошел', exact: true })).toBeVisible()
   })
 
   test('создает администратора', async ({ page, mockApi }) => {

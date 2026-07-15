@@ -1,0 +1,143 @@
+import type { ChangeEvent } from 'react'
+import { Button, Card, Flex, NumberInput, Tag, Text, TextArea } from '@hh.ru/magritte-ui'
+
+import type { Answer } from '../types'
+
+import { CodingAnswerView } from './CodingAnswerView'
+import { InlineEmpty } from './InlineEmpty'
+import { ReviewMarkdown } from './ReviewMarkdown'
+import { ReviewSection } from './ReviewSection'
+import { TextAnswerView } from './TextAnswerView'
+
+type Props = {
+  answer: Answer
+  score: string
+  comment: string
+  formError: string | null
+  saveError: string | null
+  isSaving: boolean
+  isSaved: boolean
+  readOnly: boolean
+  onScoreChange: (score: string) => void
+  onCommentChange: (comment: string) => void
+  onSave: () => void
+}
+
+export function ReviewEditor(props: Props) {
+  const { answer } = props
+  const files = Array.isArray(answer.files) ? answer.files : []
+  const taskTitle = answer.taskTitle.trim() || 'Задание без названия'
+
+  return (
+    <Flex className="review-editor">
+      <Card
+        Element="div"
+        padding={20}
+        borderRadius={16}
+        borderWidth="default"
+        borderStyle="phantom"
+        style="primary"
+        stretched
+      >
+        <Flex direction="column" gap={24}>
+          <Flex direction="column" gap={6}>
+            <Flex align="center" gap={8} wrap="wrap">
+              <Text typography="title-4-semibold">{taskTitle}</Text>
+              <Tag size="medium" style="neutral">
+                {answer.withCoding ? 'С кодом' : 'Без кода'}
+              </Tag>
+            </Flex>
+          </Flex>
+
+          <ReviewSection title="Условие">
+            {answer.conditionText.trim() ? (
+              <Text>{answer.conditionText}</Text>
+            ) : (
+              <InlineEmpty text="Условие задания не указано" />
+            )}
+          </ReviewSection>
+
+          <ReviewSection title="Файлы ответа">
+            {answer.withCoding ? (
+              <CodingAnswerView files={files} />
+            ) : (
+              <TextAnswerView files={files} />
+            )}
+          </ReviewSection>
+
+          <ReviewSection title="Схема оценивания">
+            {answer.markingScheme.trim() ? (
+              <ReviewMarkdown>{answer.markingScheme}</ReviewMarkdown>
+            ) : (
+              <InlineEmpty text="Схема оценивания не указана" />
+            )}
+          </ReviewSection>
+
+          <Card
+            Element="div"
+            padding={20}
+            borderRadius={16}
+            style="secondary"
+            aria-label="Ревью ответа"
+          >
+            <Flex direction="column" gap={14} className="review-editor__edit">
+              <Flex align="center" justify="space-between" gap={12} wrap="wrap">
+                <Text typography="subtitle-1-semibold">
+                  {answer.review ? 'Ревью' : 'Оставить ревью'}
+                </Text>
+                {props.isSaved ? (
+                  <Flex className="review-editor__is-saved">
+                    <Tag size="medium" style="positive">
+                      Сохранено
+                    </Tag>
+                  </Flex>
+                ) : null}
+              </Flex>
+              <Flex direction="column" gap={6} className="review-editor__score">
+                <Text typography="label-1-regular">Оценка из {answer.maxScore}</Text>
+                <NumberInput
+                  type="number"
+                  min={0}
+                  max={answer.maxScore}
+                  value={props.score}
+                  invalid={props.score !== '' && props.formError !== null}
+                  errorMessage={props.score !== '' ? (props.formError ?? undefined) : undefined}
+                  disabled={props.readOnly}
+                  onChange={props.onScoreChange}
+                />
+              </Flex>
+              <TextArea
+                elevatePlaceholder
+                placeholder="Комментарий к ответу"
+                rows={5}
+                disabled={props.readOnly}
+                value={props.comment}
+                onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+                  props.onCommentChange(event.target.value)
+                }}
+              />
+              {props.saveError ? <Text color="negative">{props.saveError}</Text> : null}
+              <Flex justify="flex-end">
+                {props.readOnly ? (
+                  <Tag size="medium" style="neutral">
+                    Редактирование закрыто
+                  </Tag>
+                ) : (
+                  <Button
+                    mode="primary"
+                    style="accent"
+                    disabled={props.formError !== null || props.isSaving}
+                    loading={props.isSaving}
+                    onClick={props.onSave}
+                  >
+                    {answer.review ? 'Сохранить изменения' : 'Сохранить ревью'}
+                  </Button>
+                )}
+              </Flex>
+            </Flex>
+          </Card>
+        </Flex>
+      </Card>
+    </Flex>
+  )
+}
