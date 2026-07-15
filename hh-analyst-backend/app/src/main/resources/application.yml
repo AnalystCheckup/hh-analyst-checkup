@@ -29,9 +29,12 @@ spring:
 
 minio:
   url: ${MINIO_URL}
+  public-url: ${MINIO_PUBLIC_URL:${MINIO_URL}}
+  region: ${MINIO_REGION:us-east-1}
   access-key: ${MINIO_ACCESS_KEY}
   secret-key: ${MINIO_SECRET_KEY}
   bucket: ${MINIO_BUCKET}
+  presigned-url-expiry-days: ${MINIO_PRESIGNED_URL_EXPIRY_DAYS:7}
 
 app:
   base-url: ${APP_BASE_URL}

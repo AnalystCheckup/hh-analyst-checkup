@@ -16,7 +16,7 @@ public class FileMapper {
     }
 
     public FileResponse toResponse(File file) {
-        String url = fileStorageService.getPresignedUrl(file.getStorageKey());
+        String url = fileStorageService.getPresignedUrl(file.getStorageKey(), file.getOriginalName());
         return new FileResponse(
                 file.getId(),
                 file.getOriginalName(),
@@ -28,7 +28,7 @@ public class FileMapper {
     }
 
     public FileShortResponse toShortResponse(File file) {
-        String url = fileStorageService.getPresignedUrl(file.getStorageKey());
+        String url = fileStorageService.getPresignedUrl(file.getStorageKey(), file.getOriginalName());
         return new FileShortResponse(
                 file.getId(),
                 file.getOriginalName(),
