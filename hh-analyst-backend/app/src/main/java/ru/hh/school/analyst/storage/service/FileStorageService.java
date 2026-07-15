@@ -12,7 +12,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.config.properties.MinioProperties;
 import ru.hh.school.analyst.storage.exception.FileStorageException;
+import ru.hh.school.analyst.storage.util.FilenameSanitizer;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -22,10 +26,12 @@ public class FileStorageService {
     private static final int PRESIGNED_URL_EXPIRY_DAYS = 7;
 
     private final MinioClient minioClient;
+    private final MinioClient minioPresignClient;
     private final MinioProperties properties;
 
-    public FileStorageService(MinioClient minioClient, MinioProperties properties) {
+    public FileStorageService(MinioClient minioClient, MinioClient minioPresignClient, MinioProperties properties) {
         this.minioClient = minioClient;
+        this.minioPresignClient = minioPresignClient;
         this.properties = properties;
     }
 
@@ -59,17 +65,24 @@ public class FileStorageService {
         }
     }
 
-    public String getPresignedUrl(String fileName) {
+    public String getPresignedUrl(String fileName, String originalName) {
         try {
-            return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+            return minioPresignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)
                     .bucket(properties.bucket())
                     .object(fileName)
                     .expiry(PRESIGNED_URL_EXPIRY_DAYS, TimeUnit.DAYS)
+                    .extraQueryParams(Map.of("response-content-disposition", contentDisposition(originalName)))
                     .build());
         } catch (Exception e) {
             throw new FileStorageException("Failed to get presigned URL from MinIO", e);
         }
+    }
+
+    private static String contentDisposition(String originalName) {
+        String asciiFallback = FilenameSanitizer.sanitize(originalName);
+        String encoded = URLEncoder.encode(originalName, StandardCharsets.UTF_8).replace("+", "%20");
+        return "attachment; filename=\"%s\"; filename*=UTF-8''%s".formatted(asciiFallback, encoded);
     }
 
     public void delete(String fileName) {
