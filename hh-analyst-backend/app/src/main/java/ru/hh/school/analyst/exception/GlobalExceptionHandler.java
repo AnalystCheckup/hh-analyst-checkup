@@ -19,11 +19,8 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentConflictException;
-import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
+import ru.hh.school.analyst.candidate.exception.*;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
-import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
-import ru.hh.school.analyst.candidate.exception.CvValidationException;
-import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.mail.exception.MailFormattingException;
 import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
@@ -690,6 +687,23 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.FORBIDDEN)
+        .body(response);
+  }
+
+  @ExceptionHandler(UserAlreadyExistsException.class)
+  public ResponseEntity<ErrorResponse> handleUserAlreadyExists(
+      UserAlreadyExistsException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
         .body(response);
   }
 

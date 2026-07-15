@@ -49,22 +49,6 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public void makeUserAdmin(List<String> emails) {
-        for (String email : emails) {
-            Optional<User> user = userRepository.findByEmail(email);
-            if (!user.isPresent()) {
-                User newUser = new User(email, null, null, Role.ADMIN, Status.INVITED, null, null);
-                userRepository.save(newUser);
-                logger.atInfo().addKeyValue("email", email).log("Created new user with role ADMIN");
-            }
-            else {
-                user.get().setRole(Role.ADMIN);
-                logger.atInfo().addKeyValue("email", email).log("Updated user with role ADMIN");
-            }
-        }
-    }
-
-    @Transactional
     public boolean checkAndExpireIfNeeded(Long userId) {
         return userRepository.findById(userId)
             .map(user -> {

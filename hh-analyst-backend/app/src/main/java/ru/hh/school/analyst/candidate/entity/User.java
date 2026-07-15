@@ -128,10 +128,6 @@ public class User implements UserDetails {
         return role;
     }
 
-    public void setRole(Role role) {
-        this.role = role;
-    }
-
     public Status getStatus() {
         return status;
     }
