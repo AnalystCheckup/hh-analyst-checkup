@@ -23,7 +23,6 @@ import java.util.concurrent.TimeUnit;
 public class FileStorageService {
 
     public static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
-    private static final int PRESIGNED_URL_EXPIRY_DAYS = 7;
 
     private final MinioClient minioClient;
     private final MinioClient minioPresignClient;
@@ -71,7 +70,7 @@ public class FileStorageService {
                     .method(Method.GET)
                     .bucket(properties.bucket())
                     .object(fileName)
-                    .expiry(PRESIGNED_URL_EXPIRY_DAYS, TimeUnit.DAYS)
+                    .expiry(properties.presignedUrlExpiryDays(), TimeUnit.DAYS)
                     .extraQueryParams(Map.of("response-content-disposition", contentDisposition(originalName)))
                     .build());
         } catch (Exception e) {
