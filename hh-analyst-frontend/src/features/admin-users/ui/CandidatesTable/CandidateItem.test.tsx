@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router'
 import type * as MagritteUI from '@hh.ru/magritte-ui'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders, screen } from '@tests/render'
@@ -44,6 +45,7 @@ describe('CandidateItem', () => {
 
     expect(screen.getByText('Иван Иванов')).toBeInTheDocument()
     expect(screen.getByText('candidate@example.com')).toBeInTheDocument()
+    expect(screen.getByText('Балл')).toBeInTheDocument()
     expect(screen.getByText('45')).toBeInTheDocument()
   })
 
@@ -52,14 +54,35 @@ describe('CandidateItem', () => {
     const onSelectionResultChange = vi.fn()
 
     renderWithProviders(
-      <CandidateItem
-        candidate={candidateFixture}
-        onSelectionResultChange={onSelectionResultChange}
-      />,
+      <>
+        <CandidateItem
+          candidate={candidateFixture}
+          onSelectionResultChange={onSelectionResultChange}
+        />
+        <LocationProbe />
+      </>,
     )
 
     await user.click(screen.getByRole('button', { name: 'change-status' }))
 
     expect(onSelectionResultChange).toHaveBeenCalledWith(1, 'REJECT')
+    expect(screen.getByTestId('location')).toHaveTextContent('/')
+  })
+
+  it('открывает страницу ответов кандидата по клику на плашку', async () => {
+    const { user } = renderWithProviders(
+      <>
+        <CandidateItem candidate={candidateFixture} onSelectionResultChange={vi.fn()} />
+        <LocationProbe />
+      </>,
+    )
+
+    await user.click(screen.getByText('Иван Иванов'))
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/admin-panel/users/reviews/1')
   })
 })
+
+function LocationProbe() {
+  return <span data-testid="location">{useLocation().pathname}</span>
+}

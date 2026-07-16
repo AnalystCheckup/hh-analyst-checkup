@@ -14,6 +14,7 @@ import { ForbiddenPage } from '@/pages/fordidden'
 import { NotFoundPage } from '@/pages/not-found'
 import { TaskDetailPage } from '@/pages/profile-open-task/TaskDetailPage'
 import { TasksPage } from '@/pages/profile-tasks'
+import { ReviewPage } from '@/pages/review-page'
 import { UnauthorizedPage } from '@/pages/unauthorized/UnauthorizedPage'
 
 function AppRoutes() {
@@ -33,6 +34,7 @@ function AppRoutes() {
         <Route path="tasks" element={<AdminTasksPage />} />
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="profile" element={<AdminProfilePage />} />
+        <Route path="users/reviews/:userId" element={<ReviewPage />} />
       </Route>
       <Route
         path="/profile"
