@@ -7,25 +7,9 @@ type CandidateResponse = Omit<Candidate, 'selectionResult'> & {
 }
 
 export async function getCandidates(params?: GetCandidatesParams): Promise<Candidate[]> {
-  const searchParams = new URLSearchParams()
-
-  if (params?.status) {
-    searchParams.set('status', params.status)
-  }
-
-  if (params?.sortBy) {
-    searchParams.set('sortBy', params.sortBy)
-  }
-
-  if (params?.sortDirection) {
-    searchParams.set('sortDirection', params.sortDirection)
-  }
-
-  const query = searchParams.toString()
-
   const candidates = await apiRequest<CandidateResponse[]>({
     method: 'GET',
-    url: `/admin/dashboard/candidates${query ? `?${query}` : ''}`,
+    url: '/admin/dashboard/candidates',
     params,
   })
 

@@ -12,6 +12,7 @@ import { AdminUsersPage } from '@/pages/admin-panel-users'
 import { AdminProfilePage } from '@/pages/admin-profile'
 import { ForbiddenPage } from '@/pages/fordidden'
 import { NotFoundPage } from '@/pages/not-found'
+import { ReviewPage } from '@/pages/review-page'
 import { UnauthorizedPage } from '@/pages/unauthorized/UnauthorizedPage'
 
 function AppRoutes() {
@@ -31,6 +32,7 @@ function AppRoutes() {
         <Route path="tasks" element={<AdminTasksPage />} />
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="profile" element={<AdminProfilePage />} />
+        <Route path="users/reviews/:userId" element={<ReviewPage />} />
       </Route>
       <Route
         path="/profile"

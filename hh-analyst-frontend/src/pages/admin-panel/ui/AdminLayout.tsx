@@ -11,7 +11,9 @@ export function AdminLayout() {
     <Flex direction="column" minHeight="100vh" className="admin-panel-layout">
       <Header />
 
-      <Outlet />
+      <Flex Element="main" direction="column" grow={1} width="100%">
+        <Outlet />
+      </Flex>
 
       <Footer />
     </Flex>

@@ -17,7 +17,7 @@ export function useCandidatesSearchParams() {
   const params: GetCandidatesParams = {
     status,
     sortBy,
-    sortDirection,
+    sortDirection: sortBy ? sortDirection : undefined,
   }
 
   const updateParams = (nextParams: Partial<GetCandidatesParams>) => {

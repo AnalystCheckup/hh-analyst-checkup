@@ -1,5 +1,7 @@
-export const selectionResultOptions = ['PENDING', 'PASS', 'REJECT'] as const
-export type SelectionResult = (typeof selectionResultOptions)[number]
+import { type SelectionResult, selectionResultOptions } from '@/shared/types/selectionResult'
+
+export type { SelectionResult }
+export { selectionResultOptions }
 
 export type Candidate = {
   userId: number
