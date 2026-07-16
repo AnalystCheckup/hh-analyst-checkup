@@ -26,8 +26,13 @@ export function TasksSummaryCard({
         <Text typography="title-3-semibold">Мои задания</Text>
       </Flex>
 
-      <Flex align="center" justify="space-between" gap={16}>
-        <Flex align="center" gap={16}>
+      <Flex
+        direction={{ xs: 'column', m: 'row' }}
+        align={{ xs: 'start', m: 'center' }}
+        justify="space-between"
+        gap={16}
+      >
+        <Flex direction={{ xs: 'column', m: 'row' }} align={{ xs: 'start', m: 'center' }} gap={8}>
           <Box width={160}>
             <ProgressBar
               progress={completedCount}
@@ -41,7 +46,7 @@ export function TasksSummaryCard({
           </Text>
         </Flex>
 
-        <Flex align="center" gap={8}>
+        <Flex direction={{ xs: 'column', m: 'row' }} align={{ xs: 'start', m: 'center' }} gap={8}>
           <Text typography="label-1-regular" style="secondary">
             Выполнить до
           </Text>

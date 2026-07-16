@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Box, Flex, Loader, Text } from '@hh.ru/magritte-ui'
 import { ArrowDownLineOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
-import { ANSWER_ACCEPTED_EXTENSIONS, MAX_ANSWER_FILE_SIZE_MB } from '../../lib/taskAnswerValidation'
+import { ANSWER_ACCEPTED_EXTENSIONS, ANSWER_UPLOAD_HINT } from '../../lib/taskAnswerValidation'
 import type { TaskDetailFile, TaskKind } from '../../types'
 
 import { TaskFileRow } from './TaskFileRow'
@@ -28,9 +28,6 @@ export function TaskAnswerUpload({
 }: TaskAnswerUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const acceptedExtensions = ANSWER_ACCEPTED_EXTENSIONS[kind]
-  const acceptedExtensionsHint = acceptedExtensions
-    .map((ext) => ext.slice(1).toUpperCase())
-    .join(' / ')
 
   const handleUploadClick = () => {
     inputRef.current?.click()
@@ -70,7 +67,7 @@ export function TaskAnswerUpload({
           )}
           <Text typography="label-1-regular">Прикрепить файл</Text>
           <Text typography="label-2-regular" style="secondary">
-            {acceptedExtensionsHint} &nbsp; до {MAX_ANSWER_FILE_SIZE_MB} мб
+            {ANSWER_UPLOAD_HINT[kind]}
           </Text>
         </Flex>
       </Box>

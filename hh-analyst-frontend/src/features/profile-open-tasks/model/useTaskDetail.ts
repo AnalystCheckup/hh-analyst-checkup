@@ -56,11 +56,7 @@ export function useTaskDetail(assignmentId: number) {
       return
     }
 
-    const validationError = getAnswerFileValidationError(
-      file,
-      detail.kind,
-      detail.answerFiles.length,
-    )
+    const validationError = getAnswerFileValidationError(file, detail.kind, detail.answerFiles)
 
     if (validationError) {
       setError(validationError)

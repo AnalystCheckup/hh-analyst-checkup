@@ -22,8 +22,14 @@ export function TaskListItem({ task, onAction }: TaskListItemProps) {
   }
 
   return (
-    <Flex align="center" justify="space-between" gap={20} className="task-list-item">
-      <Flex align="center" gap={16}>
+    <Flex
+      direction={{ xs: 'column', m: 'row' }}
+      align={{ xs: 'stretch', m: 'center' }}
+      justify="space-between"
+      gap={20}
+      className="task-list-item"
+    >
+      <Flex align={{ xs: 'start', m: 'center' }} gap={16}>
         <Avatar
           mode="icon"
           icon={TASK_KIND_ICON[task.kind]}
@@ -34,7 +40,7 @@ export function TaskListItem({ task, onAction }: TaskListItemProps) {
         />
 
         <Flex direction="column" gap={8}>
-          <Flex align="center" gap={8}>
+          <Flex align="center" gap={8} wrap="wrap">
             <span className="task-list-item__type-badge">
               <Text typography="label-3-regular" style="constant">
                 {kindMeta.label}

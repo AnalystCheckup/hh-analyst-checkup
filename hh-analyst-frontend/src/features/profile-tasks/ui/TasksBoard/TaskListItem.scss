@@ -12,4 +12,8 @@
     border-radius: 8px;
     background-color: #0070ff;
   }
+
+  @media (width <= 767px) {
+    padding: 16px;
+  }
 }

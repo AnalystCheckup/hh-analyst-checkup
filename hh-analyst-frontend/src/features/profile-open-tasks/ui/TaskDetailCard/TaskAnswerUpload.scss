@@ -13,6 +13,10 @@
     &:hover {
       border-color: var(--magritte-color-stroke-neutral-v24-7-0);
     }
+
+    @media (width <= 767px) {
+      padding: 24px 16px;
+    }
   }
 
   &__input {
