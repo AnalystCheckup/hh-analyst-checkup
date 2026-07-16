@@ -1,0 +1,11 @@
+.task-detail-header {
+  &__type-badge {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 20px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background-color: #0070ff;
+  }
+}

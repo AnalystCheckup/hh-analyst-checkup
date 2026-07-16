@@ -1,0 +1,12 @@
+.screen-task-detail {
+  min-height: 100dvh;
+  padding: 30px;
+
+  &__footer {
+    text-align: center;
+  }
+
+  @media (width <= 767px) {
+    padding: 16px;
+  }
+}

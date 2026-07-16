@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router'
 import { Box, Button, Flex, Text } from '@hh.ru/magritte-ui'
 
 import { ProfileCard } from '@features/profile'
@@ -7,8 +8,10 @@ import Logo from '@shared/assets/hh-logo-red.svg'
 import './ProfilePage.scss'
 
 export function ProfilePage() {
+  const navigate = useNavigate()
+
   const handleGoToTasks = () => {
-    // к заданиям
+    void navigate('/profile/tasks')
   }
 
   return (
