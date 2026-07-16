@@ -12,6 +12,8 @@ import { AdminUsersPage } from '@/pages/admin-panel-users'
 import { AdminProfilePage } from '@/pages/admin-profile'
 import { ForbiddenPage } from '@/pages/fordidden'
 import { NotFoundPage } from '@/pages/not-found'
+import { TaskDetailPage } from '@/pages/profile-open-task/TaskDetailPage'
+import { TasksPage } from '@/pages/profile-tasks'
 import { UnauthorizedPage } from '@/pages/unauthorized/UnauthorizedPage'
 
 function AppRoutes() {
@@ -37,6 +39,22 @@ function AppRoutes() {
         element={
           <PrivateRoute requiredRole="CANDIDATE">
             <ProfilePage />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/profile/tasks"
+        element={
+          <PrivateRoute requiredRole="CANDIDATE">
+            <TasksPage />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/profile/tasks/:assignmentId"
+        element={
+          <PrivateRoute requiredRole="CANDIDATE">
+            <TaskDetailPage />
           </PrivateRoute>
         }
       />
