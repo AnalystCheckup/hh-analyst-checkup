@@ -10,14 +10,13 @@ export function AdminNav() {
   return (
     <Flex align="center" direction="row" gap={12} className="header-nav">
       {adminMenuItems.map((item) => {
-        const isProfile = item.path === '/profile'
-
         return (
           <Button
             key={item.path}
-            mode={isProfile ? 'primary' : 'tertiary'}
+            mode={item.view === 'profile' ? 'primary' : 'tertiary'}
             style="constant"
             size="medium"
+            onSurface
             onClick={() => {
               void navigate(getAdminMenuItemPath(item.path, location.pathname, location.search))
             }}

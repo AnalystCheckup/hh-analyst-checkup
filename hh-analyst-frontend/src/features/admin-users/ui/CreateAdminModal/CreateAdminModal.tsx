@@ -57,7 +57,7 @@ export function CreateAdminModal({ isOpen, onClose, onCreated }: CreateAdminModa
         header={<CreateAdminModalHeader onClose={onClose} />}
         footer={footer}
       >
-        <Flex direction="column" pt={25} pb={120} px={16}>
+        <Flex direction="column" pt={25} pb={120}>
           {content}
         </Flex>
       </BottomSheet>

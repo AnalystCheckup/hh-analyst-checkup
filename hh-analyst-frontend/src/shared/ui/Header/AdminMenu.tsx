@@ -43,11 +43,11 @@ export function AdminMenu() {
           role: 'menu',
         }}
       >
-        <Flex direction="column" gap={4} className="header-menu">
+        <Flex direction="column" gap={8} className="header-menu">
           {adminMenuItems.map((item) => (
             <Button
               key={item.path}
-              mode="tertiary"
+              mode={item.view === 'profile' ? 'primary' : 'tertiary'}
               style="neutral"
               size="medium"
               icon={item.icon}
