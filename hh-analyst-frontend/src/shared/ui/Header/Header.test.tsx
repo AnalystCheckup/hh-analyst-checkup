@@ -29,8 +29,8 @@ vi.mock('@hh.ru/magritte-ui', async () => {
   }
 })
 
-function renderHeader() {
-  return renderWithProviders(<Header />)
+function renderHeader(route = '/admin-panel/tasks') {
+  return renderWithProviders(<Header />, { route })
 }
 
 describe('Header', () => {
@@ -51,6 +51,7 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: 'Задачи' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Абитуриенты' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Создать админа' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Настройки' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Профиль' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Меню администратора' })).not.toBeInTheDocument()
   })
@@ -77,6 +78,17 @@ describe('Header', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/admin-panel/users?modal=create-admin')
   })
 
+  it('открывает настройки поверх текущей страницы из десктопной навигации', async () => {
+    const user = userEvent.setup()
+
+    renderHeader('/admin-panel/users?status=ACTIVE')
+
+    await user.click(screen.getByRole('button', { name: 'Настройки' }))
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).toHaveBeenCalledWith('/admin-panel/users?status=ACTIVE&modal=settings')
+  })
+
   it('открывает меню администратора на мобилке', async () => {
     const user = userEvent.setup()
     isMobile = true
@@ -88,6 +100,7 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: 'Задачи' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Абитуриенты' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Создать админа' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Настройки' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Профиль' })).toBeInTheDocument()
   })
 
