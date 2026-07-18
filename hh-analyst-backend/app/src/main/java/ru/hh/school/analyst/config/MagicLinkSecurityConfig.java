@@ -21,17 +21,31 @@ public class MagicLinkSecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityExceptionHandler exceptionHandler,
-            CandidateSessionFilter candidateSessionFilter
+            CandidateSessionFilter candidateSessionFilter,
+            AdminPasswordAuthenticationProvider adminAuthenticationProvider
     ) throws Exception {
         http
                 .addFilterAfter(candidateSessionFilter, BasicAuthenticationFilter.class)
+                .authenticationProvider(adminAuthenticationProvider)
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/api/users/admins", "/api/magicLinks/**", "/api/admin/**", "/api/settings/**").hasRole("ADMIN")
+                        .requestMatchers("/api/magicLinks/**", "/api/admin/**", "/api/settings/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
+                )
+                .formLogin(form -> form
+                .loginProcessingUrl("/api/auth/admin/login")
+                .usernameParameter("email")
+                .passwordParameter("password")
+                .successHandler((request, response, authentication) ->
+                    response.setStatus(HttpServletResponse.SC_NO_CONTENT)
+                )
+                .failureHandler((request, response, exception) ->
+                    exceptionHandler.writeUnauthorized(response, "Invalid email or password", request.getRequestURI())
+                )
+                .permitAll()
                 )
                 .oneTimeTokenLogin(ott -> ott
                         .tokenGenerationSuccessHandler((request, response, token) -> {})
