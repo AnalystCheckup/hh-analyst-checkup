@@ -77,6 +77,20 @@ public class TestTask {
     this.archivedAt = Instant.now();
   }
 
+  public void updateDraft(String title, boolean isMultiple, Integer score) {
+    this.title = title;
+    this.isMultiple = isMultiple;
+    this.score = score;
+  }
+
+  public void addAnswerOption(TestAnswerOption option) {
+    answerOptions.add(option);
+  }
+
+  public void removeAnswerOption(TestAnswerOption option) {
+    answerOptions.remove(option);
+  }
+
   public boolean isDraft() {
     return TaskStatus.DRAFT.equals(this.status);
   }

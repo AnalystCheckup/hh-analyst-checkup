@@ -1,4 +1,4 @@
-package ru.hh.school.analyst.task.dto;
+package ru.hh.school.analyst.task.dto.openTask;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import ru.hh.school.analyst.task.entity.OpenTask;

@@ -44,6 +44,8 @@ app:
   tasks:
     with-coding-count: ${APP_TASKS_WITH_CODING_COUNT:0}
     without-coding-count: ${APP_TASKS_WITHOUT_CODING_COUNT:0}
+    answer-options-min-count: 2
+    answer-options-max-count: 6
   cv:
     max-files: ${CV_MAX_FILES:5}
     max-size-mb: ${CV_MAX_SIZE_MB:5}

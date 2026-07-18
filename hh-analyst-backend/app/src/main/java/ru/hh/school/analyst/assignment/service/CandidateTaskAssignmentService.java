@@ -13,7 +13,7 @@ import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
 import ru.hh.school.analyst.setting.service.SettingService;
-import ru.hh.school.analyst.task.dto.CandidateOpenTaskResponse;
+import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
