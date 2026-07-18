@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import type { ApiMock } from '../fixtures'
 
-import { candidatesFixture } from '@/features/admin-users/testing/fixtures'
+import { candidatesFixture, createdAdminFixture } from '@/features/admin-users/testing/fixtures'
 import type { Candidate } from '@/features/admin-users/types'
 
 // ==================== МОКИ СПИСКА КАНДИДАТОВ ====================
@@ -39,7 +39,7 @@ export async function mockSendMagicLinksViaFile(_page: Page, mockApi: ApiMock) {
 // ==================== МОКИ АДМИНОВ ====================
 
 export async function mockCreateAdmin(_page: Page, mockApi: ApiMock) {
-  await mockApi.post('/users/admins', { body: null })
+  await mockApi.post('/admin/users', { body: createdAdminFixture, status: 201 })
 }
 
 // ==================== МОКИ СТАТУСА КАНДИДАТА ====================

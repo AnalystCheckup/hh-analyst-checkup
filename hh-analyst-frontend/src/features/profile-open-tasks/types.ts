@@ -1,15 +1,13 @@
+import type { StoredFile } from '@/shared/types/file'
+import type { AssignmentId, OpenTaskId } from '@/shared/types/ids'
+
 export type TaskKind = 'WRITTEN' | 'CODE'
 
-export type TaskDetailFile = {
-  id: number
-  name: string
-  sizeBytes: number
-  url: string
-}
+export type TaskDetailFile = StoredFile
 
 export type TaskDetail = {
-  assignmentId: number
-  taskId: number
+  assignmentId: AssignmentId
+  taskId: OpenTaskId
   kind: TaskKind
   title: string
   maxScore: number

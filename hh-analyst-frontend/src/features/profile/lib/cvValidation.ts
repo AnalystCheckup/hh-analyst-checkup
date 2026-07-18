@@ -1,30 +1,17 @@
 import type { AxiosError } from 'axios'
 
 import type { ApiErrorResponse } from '@/shared/api'
+import { CV_FILE_POLICY, validateFile } from '@/shared/lib/files'
 
-export const MAX_FILES = 5
-export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
-const ALLOWED_EXTENSIONS = ['.pdf', '.docx']
+export const MAX_FILES = CV_FILE_POLICY.maxFiles ?? 5
+export const MAX_FILE_SIZE_BYTES = CV_FILE_POLICY.maxFileSizeBytes
 
 export function hasAllowedExtension(fileName: string): boolean {
-  const lowerName = fileName.toLowerCase()
-  return ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext))
+  return CV_FILE_POLICY.extensions.some((extension) => fileName.toLowerCase().endsWith(extension))
 }
 
 export function getFileValidationError(file: File, currentFilesCount: number): string | null {
-  if (!hasAllowedExtension(file.name)) {
-    return 'Разрешены только файлы формата PDF или DOCX.'
-  }
-
-  if (file.size > MAX_FILE_SIZE_BYTES) {
-    return 'Размер файла не должен превышать 5 МБ.'
-  }
-
-  if (currentFilesCount >= MAX_FILES) {
-    return `Можно загрузить не более ${MAX_FILES.toString()} файлов.`
-  }
-
-  return null
+  return validateFile(file, CV_FILE_POLICY, currentFilesCount)
 }
 
 export function getUploadErrorMessage(err: unknown): string {

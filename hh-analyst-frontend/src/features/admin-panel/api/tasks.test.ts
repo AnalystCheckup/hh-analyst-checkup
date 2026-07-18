@@ -10,6 +10,7 @@ import { server } from '@tests/msw/server'
 import {
   createOpenTaskRequestFixture,
   detailedTaskFixture,
+  taskIdFixture,
   tasksFixture,
   uploadedTaskFileFixture,
 } from '../testing/fixtures'
@@ -45,7 +46,7 @@ describe('tasks api', () => {
   it('получает детальную задачу', async () => {
     server.use(getDetailedTaskHandler)
 
-    const result = await getDetailedTask(1)
+    const result = await getDetailedTask(taskIdFixture)
 
     expect(result).toEqual(detailedTaskFixture)
   })
@@ -62,7 +63,7 @@ describe('tasks api', () => {
     server.use(uploadTaskFileHandler)
 
     const file = new File(['id,value'], 'dataset.csv', { type: 'text/csv' })
-    const result = await uploadTaskFile(1, file)
+    const result = await uploadTaskFile(taskIdFixture, file)
 
     expect(result).toEqual(uploadedTaskFileFixture)
   })
@@ -70,7 +71,7 @@ describe('tasks api', () => {
   it('получает файлы задачи', async () => {
     server.use(getTaskFilesHandler)
 
-    const result = await getTaskFiles(1)
+    const result = await getTaskFiles(taskIdFixture)
 
     expect(result).toEqual([uploadedTaskFileFixture])
   })
@@ -110,7 +111,7 @@ describe('tasks api', () => {
     server.use(...createUpdateOpenTaskWithFilesFlowHandlers({ requests }))
 
     const file = new File(['id,value'], 'dataset.csv', { type: 'text/csv' })
-    const result = await editOpenTaskWithFiles(1, {
+    const result = await editOpenTaskWithFiles(taskIdFixture, {
       task: createOpenTaskRequestFixture,
       files: [file],
     })

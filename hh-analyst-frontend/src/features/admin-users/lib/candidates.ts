@@ -1,5 +1,5 @@
 export const getCandidateName = (firstName: string | null, lastName: string | null): string => {
-  const name = [firstName, lastName].filter(Boolean).join(' ').trim()
+  const name = [lastName, firstName].filter(Boolean).join(' ').trim()
 
   return name || 'Еще не заполнено'
 }

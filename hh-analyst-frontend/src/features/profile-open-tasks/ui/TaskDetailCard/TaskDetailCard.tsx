@@ -8,8 +8,10 @@ import { TaskMaterialsList } from './TaskMaterialsList'
 
 import './TaskDetailCard.scss'
 
+import type { AssignmentId } from '@/shared/types/ids'
+
 type TaskDetailCardProps = {
-  assignmentId: number
+  assignmentId: AssignmentId
 }
 
 export function TaskDetailCard({ assignmentId }: TaskDetailCardProps) {

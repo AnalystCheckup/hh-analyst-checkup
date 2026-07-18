@@ -9,6 +9,8 @@ import { createGetCandidatesHandler } from '../testing/handlers'
 
 import { useCandidates } from './useCandidates'
 
+import { toId } from '@/shared/types/ids'
+
 const wrapper = ({ children }: { children: ReactNode }) => {
   return <MemoryRouter>{children}</MemoryRouter>
 }
@@ -29,7 +31,7 @@ describe('useCandidates', () => {
       result.current.handleCandidatesCreated([
         {
           email: 'created@example.com',
-          userId: 99,
+          userId: toId(99, 'Candidate'),
         },
       ])
     })
@@ -71,7 +73,10 @@ describe('useCandidates', () => {
     })
 
     act(() => {
-      result.current.handleAdminsCreated([' CANDIDATE2@EXAMPLE.COM '])
+      result.current.handleAdminsCreated({
+        userId: toId(2, 'User'),
+        email: ' CANDIDATE2@EXAMPLE.COM ',
+      })
     })
 
     expect(result.current.candidates).toEqual([candidateFixture])

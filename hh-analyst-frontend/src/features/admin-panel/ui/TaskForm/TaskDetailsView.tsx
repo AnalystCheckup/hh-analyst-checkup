@@ -2,9 +2,10 @@ import ReactMarkdown from 'react-markdown'
 import { Flex, Tag, Text } from '@hh.ru/magritte-ui'
 
 import type { DetailedTask, FileResponse } from '../../types'
-import { TaskFileItem } from '../TaskFiles'
 
 import './TaskDetailsView.scss'
+
+import { FileItem } from '@/shared/ui/FileItem'
 
 type TaskDetailsViewProps = {
   task: DetailedTask
@@ -22,7 +23,9 @@ export function TaskDetailsView({ task, files, isFilesLoading, filesError }: Tas
 
       <Flex direction="column" gap={12}>
         <Text typography="subtitle-2-semibold">Условие задания</Text>
-        <Text className="task-details-view__text">{task.conditionText}</Text>
+        <div className="task-details-view__text" aria-label="Текст условия задания">
+          <Text>{task.conditionText}</Text>
+        </div>
       </Flex>
 
       <Flex direction="column" gap={12}>
@@ -47,9 +50,12 @@ export function TaskDetailsView({ task, files, isFilesLoading, filesError }: Tas
         )}
 
         {!isFilesLoading && !filesError && files.length > 0 && (
-          <Flex direction="column" gap={0} className="task-files-list">
+          <Flex direction="column" gap={0} className="file-list">
             {files.map((file) => (
-              <TaskFileItem key={file.id} file={file} />
+              <FileItem
+                key={file.id}
+                file={{ name: file.originalName, sizeBytes: file.sizeBytes, url: file.url }}
+              />
             ))}
           </Flex>
         )}

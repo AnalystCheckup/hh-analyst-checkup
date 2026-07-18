@@ -1,33 +1,5 @@
 .task-files-step {
-  &__upload {
-    border: 2px dashed var(--magritte-color-stroke-phantom-v24-7-0);
-    border-radius: 8px;
-    padding: 32px 24px;
-    cursor: pointer;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 160px;
-    transition:
-      border-color 0.2s,
-      background-color 0.2s;
-
-    &:hover {
-      border-color: var(--magritte-color-stroke-neutral-v24-7-0);
-    }
-  }
-
-  &__input {
-    display: none;
-  }
-
   &__progress {
     max-width: 360px;
-  }
-
-  &__upload_dragging {
-    border-color: var(--magritte-color-primary);
-    background-color: var(--magritte-color-background-secondary);
   }
 }

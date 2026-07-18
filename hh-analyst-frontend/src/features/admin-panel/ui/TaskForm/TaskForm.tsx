@@ -20,6 +20,8 @@ import { CreateTaskModalContent } from '../CreateTaskModal'
 
 import { TaskDetailsView } from './TaskDetailsView'
 
+import type { OpenTaskId } from '@/shared/types/ids'
+
 type TaskFormProps = {
   isOpen: boolean
   onClose: () => void
@@ -27,8 +29,8 @@ type TaskFormProps = {
   isSaving: boolean
   isPublishing: boolean
   fileUploadProgress?: number | null
-  onSave: (taskId: number, values: OpenTaskFormValues) => Promise<DetailedTask>
-  onPublish: (taskId: number, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onSave: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onPublish: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
   onTaskUpdated: (task: Task) => void
 }
 

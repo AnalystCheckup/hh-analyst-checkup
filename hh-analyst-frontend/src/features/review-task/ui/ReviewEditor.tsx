@@ -51,7 +51,9 @@ export function ReviewEditor(props: Props) {
 
           <ReviewSection title="Условие">
             {answer.conditionText.trim() ? (
-              <Text>{answer.conditionText}</Text>
+              <div className="review-editor__condition" aria-label="Текст условия задания">
+                <Text>{answer.conditionText}</Text>
+              </div>
             ) : (
               <InlineEmpty text="Условие задания не указано" />
             )}

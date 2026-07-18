@@ -4,9 +4,11 @@ import type { Candidate, SelectionResult } from '../../types'
 
 import { CandidateItem } from './CandidateItem'
 
+import type { CandidateId } from '@/shared/types/ids'
+
 type CandidatesTableProps = {
   candidates: Candidate[]
-  onSelectionResultChange: (userId: number, selectionResult: SelectionResult) => void
+  onSelectionResultChange: (userId: CandidateId, selectionResult: SelectionResult) => void
 }
 
 export function CandidatesTable({ candidates, onSelectionResultChange }: CandidatesTableProps) {

@@ -1,8 +1,8 @@
 import { http, HttpResponse } from 'msw'
 
-import type { Candidate, ShortCandidate } from '../types'
+import type { AdminUserResponse, Candidate, ShortCandidate } from '../types'
 
-import { candidatesFixture, createdCandidateFixture } from './fixtures'
+import { candidatesFixture, createdAdminFixture, createdCandidateFixture } from './fixtures'
 
 type RequestHandlerOptions<TResponse> = {
   body?: TResponse
@@ -28,8 +28,11 @@ export const createSendMagicLinksViaFileHandler = ({
 }: RequestHandlerOptions<ShortCandidate[] | null> = {}) =>
   http.post('*/magicLinks/sendFile', () => HttpResponse.json(body, { status }))
 
-export const createCreateAdminHandler = ({ status = 200 }: RequestHandlerOptions<null> = {}) =>
-  http.post('*/users/admins', () => HttpResponse.json(null, { status }))
+export const createCreateAdminHandler = ({
+  body = createdAdminFixture,
+  status = 201,
+}: RequestHandlerOptions<AdminUserResponse | null> = {}) =>
+  http.post('*/admin/users', () => HttpResponse.json(body, { status }))
 
 export const createSetSelectionResultHandler = ({
   onRequest,

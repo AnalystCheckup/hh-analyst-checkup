@@ -1,10 +1,11 @@
+import type { CandidateId, UserId } from '@/shared/types/ids'
 import { type SelectionResult, selectionResultOptions } from '@/shared/types/selectionResult'
 
 export type { SelectionResult }
 export { selectionResultOptions }
 
 export type Candidate = {
-  userId: number
+  userId: CandidateId
   firstName: string | null
   lastName: string | null
   email: string
@@ -14,12 +15,18 @@ export type Candidate = {
 
 export type ShortCandidate = Pick<Candidate, 'userId' | 'email'>
 
-export type AdminCandidate = {
-  id: number
+export type AdminUserResponse = {
+  userId: UserId
+  email: string
 }
 
 export type SendMagicLinksRequest = { emails: string[] }
-export type CreateAdminRequest = SendMagicLinksRequest
+export type CreateAdminRequest = {
+  email: string
+  firstName: string
+  lastName: string
+  password: string
+}
 
 export type StatusFilterValue = CandidateStatusFilter | 'ALL'
 export type SortOptionValue = `${CandidateSortField}:${SortDirection}`

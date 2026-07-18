@@ -2,8 +2,9 @@ import { createUploadProgressTracker, type UploadTaskFilesOptions } from '../mod
 import type { FileResponse } from '../types'
 
 import { apiRequest, type ApiRequestConfig } from '@/shared/api'
+import type { FileId, OpenTaskId } from '@/shared/types/ids'
 
-export async function fetchTaskFiles(taskId: number): Promise<FileResponse[]> {
+export async function fetchTaskFiles(taskId: OpenTaskId): Promise<FileResponse[]> {
   return apiRequest<FileResponse[]>({
     method: 'GET',
     url: `/tasks/${taskId.toString()}/files`,
@@ -11,7 +12,7 @@ export async function fetchTaskFiles(taskId: number): Promise<FileResponse[]> {
 }
 
 export async function uploadTaskFile(
-  taskId: number,
+  taskId: OpenTaskId,
   file: File,
   options: UploadTaskFilesOptions = {},
 ): Promise<FileResponse> {
@@ -44,7 +45,7 @@ export async function uploadTaskFile(
 }
 
 export async function uploadTaskFiles(
-  taskId: number,
+  taskId: OpenTaskId,
   files: File[] = [],
   options: UploadTaskFilesOptions = {},
 ): Promise<FileResponse[]> {
@@ -68,7 +69,7 @@ export async function uploadTaskFiles(
   return uploadedFiles
 }
 
-export async function deleteTaskFiles(taskId: number, fileId: number): Promise<void> {
+export async function deleteTaskFiles(taskId: OpenTaskId, fileId: FileId): Promise<void> {
   await apiRequest({
     method: 'DELETE',
     url: `/admin/tasks/${taskId.toString()}/files/${fileId.toString()}`,

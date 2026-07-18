@@ -9,9 +9,11 @@ import { CandidateSelectionResult } from './CandidateSelectionResult'
 
 import './CandidateItem.scss'
 
+import type { CandidateId } from '@/shared/types/ids'
+
 type CandidateItemProps = {
   candidate: Candidate
-  onSelectionResultChange: (userId: number, selectionResult: SelectionResult) => void
+  onSelectionResultChange: (userId: CandidateId, selectionResult: SelectionResult) => void
 }
 
 export function CandidateItem({ candidate, onSelectionResultChange }: CandidateItemProps) {

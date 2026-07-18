@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 
 import { getCandidates } from '../api/candidates'
-import type { Candidate, SelectionResult, ShortCandidate } from '../types'
+import type { AdminUserResponse, Candidate, SelectionResult, ShortCandidate } from '../types'
 
 import { useCandidatesSearchParams } from './useCandidatesFilters'
+
+import type { CandidateId } from '@/shared/types/ids'
 
 const createCandidateFromShort = (candidate: ShortCandidate): Candidate => ({
   email: candidate.email,
@@ -21,7 +23,7 @@ export function useCandidates() {
 
   const { params } = useCandidatesSearchParams()
 
-  const handleSelectionResultChange = (userId: number, selectionResult: SelectionResult) => {
+  const handleSelectionResultChange = (userId: CandidateId, selectionResult: SelectionResult) => {
     setCandidates((currentCandidates) =>
       currentCandidates.map((candidate) =>
         candidate.userId === userId ? { ...candidate, selectionResult } : candidate,
@@ -57,12 +59,10 @@ export function useCandidates() {
     })
   }
 
-  const handleAdminsCreated = (adminEmails: string[]) => {
-    const normalizedAdminEmails = new Set(adminEmails.map(normalizeEmail))
-
+  const handleAdminsCreated = (admin: AdminUserResponse) => {
     setCandidates((currentCandidates) =>
       currentCandidates.filter(
-        (candidate) => !normalizedAdminEmails.has(normalizeEmail(candidate.email)),
+        (candidate) => normalizeEmail(candidate.email) !== normalizeEmail(admin.email),
       ),
     )
   }

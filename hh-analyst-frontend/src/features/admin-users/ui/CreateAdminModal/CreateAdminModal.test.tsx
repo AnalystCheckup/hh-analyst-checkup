@@ -1,19 +1,23 @@
-import type { KeyboardEvent } from 'react'
 import { act, renderHook } from '@testing-library/react'
 import { server } from '@tests/msw/server'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useCreateAdminForm } from '../../model/useCreateAdminForm'
+import { createdAdminFixture } from '../../testing/fixtures'
 import { createAdminHandler, createCreateAdminHandler } from '../../testing/handlers'
 
-const createKeyboardEvent = (
-  key: string,
-  preventDefault = vi.fn(),
-): KeyboardEvent<HTMLInputElement> =>
-  ({
-    key,
-    preventDefault,
-  }) as unknown as KeyboardEvent<HTMLInputElement>
+const renderAdminForm = (onClose = vi.fn(), onSuccess = vi.fn()) =>
+  renderHook(() => useCreateAdminForm({ onClose, onSuccess }))
+
+const fillValidForm = (result: ReturnType<typeof renderAdminForm>['result']) => {
+  act(() => {
+    result.current.setEmail(' ADMIN@EXAMPLE.COM ')
+    result.current.setFirstName(' Иван ')
+    result.current.setLastName(' Иванов ')
+    result.current.setPassword('password')
+  })
+}
 
 describe('useCreateAdminForm', () => {
   beforeEach(() => {
@@ -21,181 +25,76 @@ describe('useCreateAdminForm', () => {
     server.use(createAdminHandler)
   })
 
-  it('добавляет email в список', () => {
-    const { result } = renderHook(() =>
-      useCreateAdminForm({ onClose: vi.fn(), onSuccess: vi.fn() }),
-    )
-
-    act(() => {
-      result.current.setEmail('admin@example.com')
-    })
-
-    act(() => {
-      result.current.addEmail()
-    })
-
-    expect(result.current.emails).toEqual(['admin@example.com'])
-    expect(result.current.email).toBe('')
-    expect(result.current.error).toBeNull()
-  })
-
-  it('не добавляет пустой email', () => {
-    const { result } = renderHook(() =>
-      useCreateAdminForm({ onClose: vi.fn(), onSuccess: vi.fn() }),
-    )
-
-    act(() => {
-      result.current.setEmail('   ')
-    })
-
-    act(() => {
-      result.current.addEmail()
-    })
-
-    expect(result.current.emails).toEqual([])
-  })
-
-  it('показывает ошибку при дублировании email', () => {
-    const { result } = renderHook(() =>
-      useCreateAdminForm({ onClose: vi.fn(), onSuccess: vi.fn() }),
-    )
-
-    act(() => {
-      result.current.setEmail('admin@example.com')
-    })
-
-    act(() => {
-      result.current.addEmail()
-    })
-
-    act(() => {
-      result.current.setEmail('admin@example.com')
-    })
-
-    act(() => {
-      result.current.addEmail()
-    })
-
-    expect(result.current.emails).toEqual(['admin@example.com'])
-    expect(result.current.error).toBe('Этот администратор уже добавлен в список')
-  })
-
-  it('удаляет email из списка', () => {
-    const { result } = renderHook(() =>
-      useCreateAdminForm({ onClose: vi.fn(), onSuccess: vi.fn() }),
-    )
-
-    act(() => {
-      result.current.setEmail('admin@example.com')
-      result.current.addEmail()
-    })
-
-    act(() => {
-      result.current.removeEmail('admin@example.com')
-    })
-
-    expect(result.current.emails).toEqual([])
-  })
-
-  it('добавляет email по Enter', () => {
-    const { result } = renderHook(() =>
-      useCreateAdminForm({ onClose: vi.fn(), onSuccess: vi.fn() }),
-    )
-
-    const preventDefault = vi.fn()
-
-    act(() => {
-      result.current.setEmail('admin@example.com')
-    })
-
-    act(() => {
-      result.current.onEmailKeyDown(createKeyboardEvent('Enter', preventDefault))
-    })
-
-    expect(preventDefault).toHaveBeenCalledTimes(1)
-    expect(result.current.emails).toEqual(['admin@example.com'])
-  })
-
-  it('не добавляет email по другой клавише', () => {
-    const { result } = renderHook(() =>
-      useCreateAdminForm({ onClose: vi.fn(), onSuccess: vi.fn() }),
-    )
-
-    const preventDefault = vi.fn()
-
-    act(() => {
-      result.current.setEmail('admin@example.com')
-    })
-
-    act(() => {
-      result.current.onEmailKeyDown(createKeyboardEvent('Escape', preventDefault))
-    })
-
-    expect(preventDefault).not.toHaveBeenCalled()
-    expect(result.current.emails).toEqual([])
-  })
-
-  it('не отправляет форму без email', async () => {
+  it('не отправляет незаполненную форму', async () => {
     const onClose = vi.fn()
     const onSuccess = vi.fn()
-    const { result } = renderHook(() => useCreateAdminForm({ onClose, onSuccess }))
+    const { result } = renderAdminForm(onClose, onSuccess)
 
     await act(async () => {
       await result.current.handleSubmit()
     })
 
-    expect(result.current.error).toBe('Добавьте хотя бы один email адрес')
+    expect(result.current.error).toBe('Введите почту администратора')
     expect(onClose).not.toHaveBeenCalled()
     expect(onSuccess).not.toHaveBeenCalled()
   })
 
-  it('успешно создает админов и закрывает модалку', async () => {
+  it('отправляет новый контракт API и возвращает созданного администратора', async () => {
     const onClose = vi.fn()
     const onSuccess = vi.fn()
-    const { result } = renderHook(() => useCreateAdminForm({ onClose, onSuccess }))
+    let requestBody: unknown
 
-    act(() => {
-      result.current.setEmail('admin@example.com')
-    })
+    server.use(
+      http.post('*/admin/users', async ({ request }) => {
+        requestBody = await request.json()
+        return HttpResponse.json(createdAdminFixture, { status: 201 })
+      }),
+    )
 
-    act(() => {
-      result.current.addEmail()
-    })
+    const { result } = renderAdminForm(onClose, onSuccess)
+    fillValidForm(result)
 
     await act(async () => {
       await result.current.handleSubmit()
     })
 
-    expect(result.current.emails).toEqual([])
-    expect(result.current.error).toBeNull()
-    expect(onSuccess).toHaveBeenCalledWith(['admin@example.com'])
-    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(requestBody).toEqual({
+      email: 'admin@example.com',
+      firstName: 'Иван',
+      lastName: 'Иванов',
+      password: 'password',
+    })
+    expect(onSuccess).toHaveBeenCalledWith(createdAdminFixture)
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(result.current.email).toBe('')
+    expect(result.current.firstName).toBe('')
+    expect(result.current.lastName).toBe('')
+    expect(result.current.password).toBe('')
   })
 
-  it('показывает ошибку, если запрос упал', async () => {
-    const onClose = vi.fn()
-    const onSuccess = vi.fn()
+  it('показывает понятную ошибку при конфликте email', async () => {
+    server.use(createCreateAdminHandler({ body: null, status: 409 }))
+    const { result } = renderAdminForm()
+    fillValidForm(result)
 
-    server.use(createCreateAdminHandler({ status: 500 }))
-
-    const { result } = renderHook(() => useCreateAdminForm({ onClose, onSuccess }))
-
-    act(() => {
-      result.current.setEmail('admin@example.com')
+    await act(async () => {
+      await result.current.handleSubmit()
     })
 
-    act(() => {
-      result.current.addEmail()
-    })
+    expect(result.current.error).toBe('Пользователь с такой почтой уже существует')
+  })
+
+  it('показывает общую ошибку при сбое API', async () => {
+    server.use(createCreateAdminHandler({ body: null, status: 500 }))
+    const { result } = renderAdminForm()
+    fillValidForm(result)
 
     await act(async () => {
       await result.current.handleSubmit()
     })
 
     expect(result.current.error).toBe(
-      'Не удалось создать администраторов. Проверьте список и попробуйте еще раз',
+      'Не удалось создать администратора. Проверьте данные и попробуйте ещё раз',
     )
-    expect(onSuccess).not.toHaveBeenCalled()
-    expect(onClose).not.toHaveBeenCalled()
   })
 })

@@ -1,7 +1,8 @@
-// сделать чтобы айдишники были привязаны к конкретному типу
+import type { StoredFile } from '@/shared/types/file'
+import type { OpenTaskId } from '@/shared/types/ids'
 
 export type Task = {
-  id: number
+  id: OpenTaskId
   title: string
   withCoding: boolean
   maxScore: number
@@ -25,14 +26,7 @@ export type CreateOpenTaskRequest = {
   markingScheme: string
 }
 
-export type FileResponse = {
-  id: number
-  originalName: string
-  contentType: string
-  sizeBytes: number
-  uploadedAt: string
-  url: string
-}
+export type FileResponse = StoredFile
 
 export type OpenTaskSubmitValues = {
   task: CreateOpenTaskRequest

@@ -4,11 +4,13 @@ import { deleteCv, getCvList, uploadCv } from '../api/cv.api'
 import { getFileValidationError, getUploadErrorMessage } from '../lib/cvValidation'
 import type { CvFile } from '../types'
 
+import type { FileId } from '@/shared/types/ids'
+
 export function useResumeCard() {
   const [files, setFiles] = useState<CvFile[]>([])
   const [isListLoading, setIsListLoading] = useState(true)
   const [isUploading, setIsUploading] = useState(false)
-  const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [deletingId, setDeletingId] = useState<FileId | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function useResumeCard() {
     }
   }
 
-  const handleDelete = async (id: number): Promise<void> => {
+  const handleDelete = async (id: FileId): Promise<void> => {
     setError(null)
     setDeletingId(id)
 
@@ -66,7 +68,7 @@ export function useResumeCard() {
     handleUpload: (file: File) => {
       void handleUpload(file)
     },
-    handleDelete: (id: number) => {
+    handleDelete: (id: FileId) => {
       void handleDelete(id)
     },
   }

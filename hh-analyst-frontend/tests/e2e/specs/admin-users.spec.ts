@@ -6,7 +6,11 @@ import {
   waitForAdminUsersPageLoaded,
 } from '../helpers/admin-users'
 
-import { candidateFixture, candidatesFixture } from '@/features/admin-users/testing/fixtures'
+import {
+  candidateFixture,
+  candidatesFixture,
+  createdAdminFixture,
+} from '@/features/admin-users/testing/fixtures'
 import type { CreateAdminRequest, SendMagicLinksRequest } from '@/features/admin-users/types'
 
 test.describe('Admin Users', () => {
@@ -238,7 +242,7 @@ test.describe('Admin Users', () => {
 
     await mockGetCandidates(page, mockApi, candidatesFixture)
 
-    await mockApi.route('/users/admins', async (route) => {
+    await mockApi.route('/admin/users', async (route) => {
       if (route.request().method() !== 'POST') {
         await route.fallback()
         return
@@ -248,8 +252,8 @@ test.describe('Admin Users', () => {
 
       await route.fulfill({
         contentType: 'application/json',
-        json: null,
-        status: 200,
+        json: createdAdminFixture,
+        status: 201,
       })
     })
 
@@ -260,15 +264,23 @@ test.describe('Admin Users', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Создать администратора' })
 
-    await dialog.getByRole('textbox', { name: 'Почта администратора' }).fill(candidateFixture.email)
-    await dialog.getByRole('button', { name: 'Добавить', exact: true }).click()
+    await dialog
+      .getByRole('textbox', { name: 'Почта администратора' })
+      .fill(createdAdminFixture.email)
+    await dialog.getByRole('textbox', { name: 'Имя' }).fill('Анна')
+    await dialog.getByRole('textbox', { name: 'Фамилия' }).fill('Смирнова')
+    await dialog.getByRole('textbox', { name: 'Пароль' }).fill('password')
     await dialog.getByRole('button', { name: 'Добавить администратора' }).click()
 
     await expect
       .poll(() => createAdminPayload)
       .toEqual({
-        emails: [candidateFixture.email],
+        email: createdAdminFixture.email,
+        firstName: 'Анна',
+        lastName: 'Смирнова',
+        password: 'password',
       })
-    await expect(page.getByText(candidateFixture.email)).toHaveCount(0)
+    await expect(dialog).toBeHidden()
+    await expect(page.getByText(candidateFixture.email)).toBeVisible()
   })
 })
