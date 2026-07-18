@@ -36,7 +36,6 @@ public class MagicLinkSecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                .loginPage("/api/auth/admin/login")
                 .loginProcessingUrl("/api/auth/admin/login")
                 .usernameParameter("email")
                 .passwordParameter("password")
