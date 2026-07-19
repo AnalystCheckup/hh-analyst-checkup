@@ -22,7 +22,11 @@ public class TestTaskMapper {
         task.getTitle(),
         task.isMultiple(),
         task.getScore(),
-        task.getStatus()
+        task.getStatus(),
+        task.getCreatedAt(),
+        task.getUpdatedAt(),
+        task.getPublishedAt(),
+        task.getArchivedAt()
     );
   }
 
@@ -33,6 +37,10 @@ public class TestTaskMapper {
         task.isMultiple(),
         task.getScore(),
         task.getStatus(),
+        task.getCreatedAt(),
+        task.getUpdatedAt(),
+        task.getPublishedAt(),
+        task.getArchivedAt(),
         testAnswerOptionMapper.toList(task.getAnswerOptions())
     );
   }
