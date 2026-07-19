@@ -1,6 +1,7 @@
 package ru.hh.school.analyst.review.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import ru.hh.school.analyst.candidate.dto.UserResponse;
 import ru.hh.school.analyst.review.entity.OpenTaskReview;
 
 import java.time.Instant;
@@ -21,7 +22,10 @@ public record ReviewResponse(
     String comment,
 
     @Schema(description = "Время проверки")
-    Instant reviewedAt
+    Instant reviewedAt,
+
+    @Schema(description = "Ревьюер")
+    UserResponse reviewer
 ) {
   public static ReviewResponse from(OpenTaskReview review) {
     return new ReviewResponse(
@@ -29,7 +33,8 @@ public record ReviewResponse(
         review.getAnswer().getId(),
         review.getScore(),
         review.getComment(),
-        review.getReviewedAt()
+        review.getReviewedAt(),
+        UserResponse.from(review.getReviewer())
     );
   }
 }
