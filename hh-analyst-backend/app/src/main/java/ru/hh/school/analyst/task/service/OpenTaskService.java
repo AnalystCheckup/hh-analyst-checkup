@@ -16,6 +16,7 @@ import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
+import ru.hh.school.analyst.task.util.TaskSpecifications;
 import ru.hh.school.analyst.task.util.OpenTaskSpecifications;
 
 import java.util.List;
@@ -57,8 +58,8 @@ public class OpenTaskService {
     log.debug("Searching open tasks: title='{}', status={}, maxScoreFrom={}, withCoding={}, sortDirection={}", title, status, maxScoreFrom, withCoding, effectiveDirection);
 
     Specification<OpenTask> specification =
-        OpenTaskSpecifications.titleContains(title)
-            .and(OpenTaskSpecifications.hasStatus(status))
+        TaskSpecifications.<OpenTask>titleContains(title)
+            .and(TaskSpecifications.hasStatus(status))
             .and(OpenTaskSpecifications.hasMaxScoreFrom(maxScoreFrom))
             .and(OpenTaskSpecifications.hasCoding(withCoding));
 

@@ -1,11 +1,14 @@
 package ru.hh.school.analyst.task.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
@@ -16,12 +19,14 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskListResponse;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskRequest;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskResponse;
+import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.service.TestTaskService;
 
 @Validated
@@ -55,7 +60,14 @@ public class AdminTestTaskController {
     return testTaskService.createTestTask(testTaskRequest);
   }
 
-  @Operation(summary = "Получить список тестовых заданий")
+  @Operation(
+      summary = "Получить список тестовых заданий",
+      description = """
+          Возвращает тестовые задания с возможностью фильтрации по названию,
+          статусу, максимальному баллу и наличию нескольких вариантов ответа.
+          По умолчанию задания сортируются по дате создания от новых к старым
+          """
+  )
   @ApiResponse(responseCode = "200", description = "Список тестовых заданий получен",
       content = @Content(schema = @Schema(implementation = TestTaskListResponse.class)))
   @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
@@ -64,8 +76,31 @@ public class AdminTestTaskController {
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ResponseStatus(HttpStatus.OK)
   @GetMapping
-  public TestTaskListResponse getAllTestTasks(@AuthenticationPrincipal User user) {
-    return testTaskService.getAllTestTasks();
+  public TestTaskListResponse getAllTestTasks(
+      @AuthenticationPrincipal User user,
+
+      @RequestParam(required = false)
+      @Parameter(description = "Часть названия задания, поиск без учёта регистра")
+      String title,
+
+      @RequestParam(required = false)
+      @Parameter(description = "Статус задания")
+      TaskStatus status,
+
+      @RequestParam(required = false)
+      @Min(value = 1, message = "Parameter 'scoreFrom' must be at least 1")
+      @Parameter(description = "Граница балла за задание")
+      Integer scoreFrom,
+
+      @RequestParam(required = false)
+      @Parameter(description = "Признак наличия нескольких правильных вариантов ответа")
+      Boolean isMultiple,
+
+      @RequestParam(required = false, defaultValue = "DESC")
+      @Parameter(description = "Направление сортировки по дате создания: ASC или DESC")
+      Sort.Direction sortDirection
+  ) {
+    return testTaskService.getAllTestTasks(title, status, scoreFrom, isMultiple, sortDirection);
   }
 
   @Operation(summary = "Получить тестовое задание")

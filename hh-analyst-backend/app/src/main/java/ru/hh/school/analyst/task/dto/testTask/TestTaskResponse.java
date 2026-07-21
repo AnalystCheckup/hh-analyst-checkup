@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import ru.hh.school.analyst.task.dto.testAnswerOption.TestAnswerOptionResponse;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 
+import java.time.Instant;
 import java.util.List;
 
 public record TestTaskResponse(
@@ -20,6 +21,18 @@ public record TestTaskResponse(
 
     @Schema(description = "Статус тестового задания", example = "DRAFT")
     TaskStatus status,
+
+    @Schema(description = "Дата создания тестового задания", example = "2026-06-08T15:20:00Z")
+    Instant createdAt,
+
+    @Schema(description = "Дата обновления тестового задания", example = "2026-06-08T15:20:00Z")
+    Instant updatedAt,
+
+    @Schema(description = "Дата публикации тестового задания", example = "2026-06-08T15:30:00Z")
+    Instant publishedAt,
+
+    @Schema(description = "Дата архивации тестового задания", example = "2026-06-08T16:00:00Z")
+    Instant archivedAt,
 
     @Schema(description = "Варианты ответа на вопрос")
     List<TestAnswerOptionResponse> answerOptions
