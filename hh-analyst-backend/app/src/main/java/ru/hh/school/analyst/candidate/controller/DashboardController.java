@@ -60,13 +60,21 @@ public class DashboardController {
       SelectionResult status,
 
       @RequestParam(required = false, defaultValue = "FULL_NAME")
-      @Parameter(description = "Поле сортировки: FULL_NAME (по фамилии и имени) или TOTAL_SCORE (по суммарному баллу). По умолчанию FULL_NAME")
+      @Parameter(description = "Поле сортировки: FULL_NAME (по фамилии и имени) или TOTAL_SCORE (по суммарному баллу) или UNIVERSITY (по названию ВУЗа). По умолчанию FULL_NAME")
       CandidateSortField sortBy,
 
       @RequestParam(required = false, defaultValue = "ASC")
       @Parameter(description = "Направление сортировки: ASC или DESC. Учитывается только если задан sortBy")
-      Sort.Direction sortDirection
+      Sort.Direction sortDirection,
+
+      @RequestParam(required = false)
+      @Parameter(description = "Минимальный возраст включительно")
+      Integer ageFrom,
+
+      @RequestParam(required = false)
+      @Parameter(description = "Максимальный возраст включительно")
+      Integer ageTo
   ) {
-    return dashboardService.getCandidates(status, sortBy, sortDirection);
+    return dashboardService.getCandidates(status, sortBy, sortDirection, ageFrom, ageTo);
   }
 }

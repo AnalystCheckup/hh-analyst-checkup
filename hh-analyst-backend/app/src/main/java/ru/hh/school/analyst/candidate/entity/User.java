@@ -16,6 +16,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
@@ -37,6 +38,12 @@ public class User implements UserDetails {
 
     @Column(name = "password", nullable = true)
     private String password;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @Column(name = "university", length = 255)
+    private String university;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false)
@@ -158,5 +165,21 @@ public class User implements UserDetails {
 
     public void setSelectionResult(SelectionResult selectionResult) {
         this.selectionResult = selectionResult;
+    }
+
+    public LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
+    }
+
+    public String getUniversity() {
+        return university;
+    }
+
+    public void setUniversity(String university) {
+        this.university = university;
     }
 }
