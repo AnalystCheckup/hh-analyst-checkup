@@ -46,6 +46,8 @@ app:
     without-coding-count: ${APP_TASKS_WITHOUT_CODING_COUNT:0}
     answer-options-min-count: 2
     answer-options-max-count: 6
+    count-for-test: ${APP_TASKS_COUNT_FOR_TEST:0}
+    duration-minutes-of-test: ${APP_TASKS_DURATION_MINUTES_OF_TEST:1}
   cv:
     max-files: ${CV_MAX_FILES:5}
     max-size-mb: ${CV_MAX_SIZE_MB:5}

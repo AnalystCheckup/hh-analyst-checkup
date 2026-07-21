@@ -44,6 +44,14 @@ public class SettingService {
     if (updateRequest.countTasksWithoutCoding() != null) {
       setCountTasksWithoutCoding(updateRequest.countTasksWithoutCoding());
     }
+
+    if (updateRequest.countTasksForTest() != null) {
+      setCountTasksForTest(updateRequest.countTasksForTest());
+    }
+
+    if (updateRequest.durationMinutesOfTest() != null) {
+      setDurationMinutesOfTest(updateRequest.durationMinutesOfTest());
+    }
   }
 
   @Transactional
@@ -99,6 +107,10 @@ public class SettingService {
     if (settings.countTasksWithoutCoding() == null) {
       throw new SettingNotFoundException(SettingKey.COUNT_TASKS_WITHOUT_CODING);
     }
+
+    if (settings.countTasksForTest() == null) {
+      throw new SettingNotFoundException(SettingKey.COUNT_TASKS_FOR_TEST);
+    }
   }
 
   @Transactional
@@ -115,6 +127,16 @@ public class SettingService {
   @Transactional
   public void setCountTasksWithoutCoding(Integer count) {
     saveSetting(SettingKey.COUNT_TASKS_WITHOUT_CODING, count.toString());
+  }
+
+  @Transactional
+  public void setCountTasksForTest(Integer count) {
+    saveSetting(SettingKey.COUNT_TASKS_FOR_TEST, count.toString());
+  }
+
+  @Transactional
+  public void setDurationMinutesOfTest(Integer minutes) {
+    saveSetting(SettingKey.DURATION_MINUTES_OF_TEST, minutes.toString());
   }
 
   @Transactional
@@ -145,6 +167,14 @@ public class SettingService {
             .orElse(null),
 
         Optional.ofNullable(settings.get(SettingKey.COUNT_TASKS_WITHOUT_CODING))
+            .map(Integer::parseInt)
+            .orElse(null),
+
+        Optional.ofNullable(settings.get(SettingKey.COUNT_TASKS_FOR_TEST))
+            .map(Integer::parseInt)
+            .orElse(null),
+
+        Optional.ofNullable(settings.get(SettingKey.DURATION_MINUTES_OF_TEST))
             .map(Integer::parseInt)
             .orElse(null)
     );
