@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskResponse;
+import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskShortResponse;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentConflictException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
@@ -13,10 +14,15 @@ import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
 import ru.hh.school.analyst.setting.service.SettingService;
-import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskResponse;
+import ru.hh.school.analyst.storage.entity.File;
+import ru.hh.school.analyst.storage.entity.FileEntityType;
+import ru.hh.school.analyst.storage.service.FileService;
+import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskShortResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.entity.TaskStatus;
+import ru.hh.school.analyst.task.mapper.OpenTaskMapper;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
+import ru.hh.school.analyst.task.service.OpenTaskService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,21 +33,27 @@ public class CandidateTaskAssignmentService {
 
     private static final Logger logger = LoggerFactory.getLogger(CandidateTaskAssignmentService.class);
 
+    private final FileService fileService;
+    private final OpenTaskService openTaskService;
     private final CandidateTaskAssignmentRepository assignmentRepository;
     private final OpenTaskRepository openTaskRepository;
     private final SettingService settingService;
     private final UserRepository userRepository;
+    private final OpenTaskMapper openTaskMapper;
 
     public CandidateTaskAssignmentService(
-        CandidateTaskAssignmentRepository assignmentRepository,
+        FileService fileService, OpenTaskService openTaskService, CandidateTaskAssignmentRepository assignmentRepository,
         OpenTaskRepository openTaskRepository,
         SettingService settingService,
-        UserRepository userRepository
+        UserRepository userRepository, OpenTaskMapper openTaskMapper
     ) {
-        this.assignmentRepository = assignmentRepository;
+      this.fileService = fileService;
+      this.openTaskService = openTaskService;
+      this.assignmentRepository = assignmentRepository;
         this.openTaskRepository = openTaskRepository;
         this.settingService = settingService;
         this.userRepository = userRepository;
+      this.openTaskMapper = openTaskMapper;
     }
 
     @Transactional
@@ -96,14 +108,26 @@ public class CandidateTaskAssignmentService {
 
   // TODO: добавить аналогичный метод для MCQ заданий
   @Transactional(readOnly = true)
-  public List<AssignmentOpenTaskResponse> getAssignedOpenTasks(Long userId) {
+  public List<AssignmentOpenTaskShortResponse> getAssignedOpenTasks(Long userId) {
     return assignmentRepository.findAllByAccountUserId(userId).stream()
         .filter(assignment -> assignment.getOpenTask().isPublished())
-        .map(assignment -> new AssignmentOpenTaskResponse(
+        .map(assignment -> new AssignmentOpenTaskShortResponse(
             assignment.getId(),
-            CandidateOpenTaskResponse.from(assignment.getOpenTask())
+            CandidateOpenTaskShortResponse.from(assignment.getOpenTask())
         ))
         .toList();
+  }
+
+  @Transactional(readOnly = true)
+  public AssignmentOpenTaskResponse getAssignedOpenTask(Long userId, Long openTaskId) {
+    CandidateTaskAssignment assignment = getAssignmentByOpenTaskIdAndUserIdOrThrow(openTaskId, userId);
+    OpenTask openTask = openTaskService.getPublishedOpenTaskByIdOrThrow(openTaskId);
+    List<File> files = fileService.getFiles(FileEntityType.TASK, openTaskId);
+
+    return new AssignmentOpenTaskResponse(
+        assignment.getId(),
+        openTaskMapper.toResponseForCandidate(openTask, files)
+    );
   }
 
   @Transactional(readOnly = true)
@@ -113,9 +137,8 @@ public class CandidateTaskAssignmentService {
   }
 
   @Transactional(readOnly = true)
-  public void ensureAssignedToUser(Long taskId, Long userId) {
-    if (!assignmentRepository.existsByAccountUserIdAndOpenTaskId(userId, taskId)) {
-      throw new CandidateTaskAssignmentNotFoundException(taskId, userId);
-    }
+  public CandidateTaskAssignment getAssignmentByOpenTaskIdAndUserIdOrThrow(Long openTaskId, Long userId) {
+    return assignmentRepository.findByAccountUserIdAndOpenTaskId(userId, openTaskId)
+        .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(openTaskId, userId));
   }
 }
