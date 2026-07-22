@@ -12,13 +12,13 @@ import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.BirthDateRequiredException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
 import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDate;
 
 @Service
 public class UserService implements UserDetailsService {
@@ -65,11 +65,17 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public void updateProfile(String email, String firstName, String lastName, String password) {
+    public void updateProfile(String email, String firstName, String lastName, String password, LocalDate birthDate, String university) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(email));
         user.setFirstName(firstName);
         user.setLastName(lastName);
+
+        if (user.getRole() == Role.CANDIDATE) {
+            validateCandidateProfile(birthDate);
+            user.setBirthDate(birthDate);
+            user.setUniversity(normalizeUniversity(university));
+        }
 
         if (password != null && user.getRole() == Role.ADMIN) {
             user.setPassword(passwordEncoder.encode(password));
@@ -99,4 +105,17 @@ public class UserService implements UserDetailsService {
             .log("Updated candidate selection result");
     }
 
+    private void validateCandidateProfile(LocalDate birthDate) {
+        if (birthDate == null) {
+            throw new BirthDateRequiredException("Birth date is required");
+        }
+    }
+
+    private String normalizeUniversity(String university) {
+        if (university == null) {
+            return null;
+        }
+        String normalized = university.trim();
+        return normalized.isEmpty() ? null : normalized;
+    }
 }

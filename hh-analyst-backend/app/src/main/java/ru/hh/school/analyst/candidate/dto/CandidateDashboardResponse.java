@@ -17,6 +17,12 @@ public record CandidateDashboardResponse(
     @Schema(description = "Email абитуриента", example = "candidate@example.com")
     String email,
 
+    @Schema(description = "Возраст абитуриента", example = "24")
+    Integer age,
+
+    @Schema(description = "ВУЗ абитуриента. Может отсутствовать", example = "МГУ имени М. В. Ломоносова")
+    String university,
+
     @Schema(description = "Результат отбора: PASS, REJECT или PENDING (на рассмотрении)", example = "PASS")
     SelectionResult selectionResult,
 

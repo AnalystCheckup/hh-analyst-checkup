@@ -6,7 +6,9 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse;
 import ru.hh.school.analyst.candidate.dto.CandidateSortField;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
+import ru.hh.school.analyst.candidate.exception.InvalidAgeRangeException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
+import ru.hh.school.analyst.candidate.util.CandidateDashboardMapper;
 
 import java.text.Collator;
 import java.util.Comparator;
@@ -17,31 +19,69 @@ import java.util.Locale;
 public class DashboardService {
 
   private final UserRepository userRepository;
+  private final CandidateDashboardMapper candidateDashboardMapper;
 
-  public DashboardService(UserRepository userRepository) {
+  public DashboardService(UserRepository userRepository, CandidateDashboardMapper candidateDashboardMapper) {
     this.userRepository = userRepository;
+    this.candidateDashboardMapper = candidateDashboardMapper;
   }
 
   @Transactional(readOnly = true)
-  public List<CandidateDashboardResponse> getCandidates(SelectionResult status, CandidateSortField sortBy, Sort.Direction sortDirection) {
-    List<CandidateDashboardResponse> candidates = userRepository.findDashboardCandidates(status);
+  public List<CandidateDashboardResponse> getCandidates(SelectionResult status, CandidateSortField sortBy, Sort.Direction sortDirection, Integer ageFrom, Integer ageTo) {
+    validateAgeRange(ageFrom, ageTo);
+
+    List<CandidateDashboardResponse> candidates = userRepository.findDashboardCandidates(status)
+        .stream()
+        .map(candidateDashboardMapper::toResponse)
+        .filter(candidate -> matchesAgeRange(candidate.age(), ageFrom, ageTo))
+        .toList();
 
     if (sortBy == null) {
       return candidates;
     }
 
-    Comparator<CandidateDashboardResponse> comparator = comparatorFor(sortBy);
-    if (sortDirection == Sort.Direction.DESC) {
-      comparator = comparator.reversed();
-    }
+    Comparator<CandidateDashboardResponse> comparator = comparatorFor(sortBy, sortDirection);
 
-    return candidates.stream().sorted(comparator).toList();
+    return candidates.stream()
+        .sorted(comparator)
+        .toList();
   }
 
-  private Comparator<CandidateDashboardResponse> comparatorFor(CandidateSortField sortBy) {
+  private boolean matchesAgeRange(Integer age, Integer ageFrom, Integer ageTo) {
+    if (ageFrom == null && ageTo == null) {
+      return true;
+    }
+
+    if (age == null) {
+      return false;
+    }
+
+    if (ageFrom != null && age < ageFrom) {
+      return false;
+    }
+
+    return ageTo == null || age <= ageTo;
+  }
+
+  private void validateAgeRange(Integer ageFrom, Integer ageTo) {
+    if (ageFrom != null && ageFrom < 0) {
+      throw new InvalidAgeRangeException("ageFrom must not be negative");
+    }
+
+    if (ageTo != null && ageTo < 0) {
+      throw new InvalidAgeRangeException ("ageTo must not be negative");
+    }
+
+    if (ageFrom != null && ageTo != null && ageFrom > ageTo) {
+      throw new InvalidAgeRangeException ("ageFrom must be less than or equal to ageTo");
+    }
+  }
+
+  private Comparator<CandidateDashboardResponse> comparatorFor(CandidateSortField sortBy, Sort.Direction sortDirection) {
     return switch (sortBy) {
-      case FULL_NAME -> fullNameComparator();
-      case TOTAL_SCORE -> Comparator.comparingLong(CandidateDashboardResponse::totalScore);
+      case FULL_NAME -> applyDirection(fullNameComparator(), sortDirection);
+      case TOTAL_SCORE -> applyDirection(Comparator.comparingLong(CandidateDashboardResponse::totalScore), sortDirection);
+      case UNIVERSITY -> universityComparator(sortDirection);
     };
   }
 
@@ -57,5 +97,26 @@ public class DashboardService {
     return Comparator
         .comparing(CandidateDashboardResponse::lastName, nameComparator)
         .thenComparing(CandidateDashboardResponse::firstName, nameComparator);
+  }
+
+  private Comparator<CandidateDashboardResponse> universityComparator(Sort.Direction sortDirection) {
+    Collator collator = Collator.getInstance(new Locale("ru", "RU"));
+    collator.setStrength(Collator.PRIMARY);
+    Comparator<String> universityNameComparator;
+
+    if (sortDirection == Sort.Direction.DESC) {
+      universityNameComparator = (left, right) -> collator.compare(right, left);
+    } else {
+      universityNameComparator = collator::compare;
+    }
+
+    return Comparator.comparing(
+        CandidateDashboardResponse::university,
+        Comparator.nullsLast(universityNameComparator)
+    );
+  }
+
+  private <T> Comparator<T> applyDirection(Comparator<T> comparator, Sort.Direction sortDirection) {
+    return sortDirection == Sort.Direction.DESC ? comparator.reversed() : comparator;
   }
 }

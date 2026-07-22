@@ -46,7 +46,7 @@ public class ProfileController {
   public ResponseEntity<Void> completeProfilePagePost(
       @RequestBody @Valid UpdateProfileRequest request,
       @AuthenticationPrincipal User user) {
-    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.password());
+    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.password(), request.birthDate(), request.university());
     return ResponseEntity.ok().build();
   }
 
@@ -65,7 +65,7 @@ public class ProfileController {
   public ResponseEntity<Void> updateProfile(
       @RequestBody @Valid UpdateProfileRequest request,
       @AuthenticationPrincipal User user) {
-    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.password());
+    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.password(), request.birthDate(), request.university());
     return ResponseEntity.ok().build();
   }
 
