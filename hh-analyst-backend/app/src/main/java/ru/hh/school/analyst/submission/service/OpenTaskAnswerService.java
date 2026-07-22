@@ -2,7 +2,6 @@ package ru.hh.school.analyst.submission.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -32,22 +31,21 @@ public class OpenTaskAnswerService {
   private final OpenTaskAnswerRepository answerRepository;
   private final CandidateTaskAssignmentService assignmentService;
   private final FileService fileService;
+  private final SubmissionFilesValidator submissionFilesValidator;
   private final UserService userService;
   private final AnswerMapper answerMapper;
-  private final Integer maxFilesWithCoding;
-  private final Integer maxFilesWithoutCoding;
 
-  public OpenTaskAnswerService(OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentService assignmentService,
-                               FileService fileService, UserService userService, AnswerMapper answerMapper,
-                               @Value("${app.answer.max-count-files.with-coding:2}") Integer maxFilesWithCoding,
-                               @Value("${app.answer.max-count-files.without-coding:1}")Integer maxFilesWithoutCoding) {
+  public OpenTaskAnswerService(
+      OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentService assignmentService,
+      FileService fileService, SubmissionFilesValidator submissionFilesValidator,
+      UserService userService, AnswerMapper answerMapper
+  ) {
     this.answerRepository = answerRepository;
     this.assignmentService = assignmentService;
     this.fileService = fileService;
+    this.submissionFilesValidator = submissionFilesValidator;
     this.userService = userService;
     this.answerMapper = answerMapper;
-    this.maxFilesWithCoding = maxFilesWithCoding;
-    this.maxFilesWithoutCoding = maxFilesWithoutCoding;
   }
 
   @Transactional
@@ -170,20 +168,8 @@ public class OpenTaskAnswerService {
     return answerMapper.toShortResponse(answer, newFiles);
   }
 
-  private void validateAnswerFiles(List<MultipartFile> files, OpenTask task) {
-    if (files == null || files.isEmpty()) {
-      throw new BusinessRuleSubmissionViolationException("No files in answer");
-    }
-    if (task.getWithCoding() && files.size() > maxFilesWithCoding) {
-      throw new BusinessRuleSubmissionViolationException("Too many files in answer to task with coding");
-    }
-    if (!task.getWithCoding() && files.size() > maxFilesWithoutCoding)  {
-      throw new BusinessRuleSubmissionViolationException("Too many files in answer to task without coding");
-    }
-  }
-
   private List<File> processFiles(Long answerId, List<MultipartFile> files, User user, OpenTask task) {
-    validateAnswerFiles(files, task);
+    submissionFilesValidator.validateCountAndTypeOfSubmissionFiles(files, task.getWithCoding());
 
     return files.stream()
         .map(file -> fileService.uploadFile(
