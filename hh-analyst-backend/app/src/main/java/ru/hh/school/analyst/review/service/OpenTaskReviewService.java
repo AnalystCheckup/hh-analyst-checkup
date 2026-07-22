@@ -37,9 +37,9 @@ public class OpenTaskReviewService {
   private final OpenTaskReviewRepository reviewRepository;
   private final OpenTaskAnswerService answerService;
   private final UserService userService;
-  private final OpenTaskAnswerFileProvider fileProvider;
+  private final OpenTaskReviewFileProvider fileProvider;
 
-  public OpenTaskReviewService(OpenTaskReviewRepository reviewRepository, OpenTaskAnswerService answerService, UserService userService, OpenTaskAnswerFileProvider fileProvider) {
+  public OpenTaskReviewService(OpenTaskReviewRepository reviewRepository, OpenTaskAnswerService answerService, UserService userService, OpenTaskReviewFileProvider fileProvider) {
     this.reviewRepository = reviewRepository;
     this.answerService = answerService;
     this.userService = userService;
@@ -60,21 +60,33 @@ public class OpenTaskReviewService {
         .map(OpenTaskAnswer::getId)
         .toList();
 
+    List<Long> taskIds = answers.stream()
+        .map(answer -> answer.getCandidateTaskAssignment()
+            .getOpenTask()
+            .getId()
+        )
+        .distinct()
+        .toList();
+
     Map<Long, OpenTaskReview> reviewsByAnswerId = getReviewsByAnswerId(answerIds);
 
-    Map<Long, List<FileShortResponse>> filesByAnswerId =
-        fileProvider.getFilesByAnswerIds(answerIds);
+    Map<Long, List<FileShortResponse>> answerFilesByAnswerId = fileProvider.getAnswerFilesByAnswerIds(answerIds);
+    Map<Long, List<FileShortResponse>> taskFilesByTaskId = fileProvider.getTaskFilesByTaskIds(taskIds);
 
     List<OpenTaskAnswerForReviewResponse> answerResponses =
         answers.stream()
-            .map(answer -> OpenTaskAnswerForReviewResponse.from(
-                answer,
-                reviewsByAnswerId.get(answer.getId()),
-                filesByAnswerId.getOrDefault(
-                    answer.getId(),
-                    List.of()
-                )
-            ))
+            .map(answer -> {
+              Long answerId = answer.getId();
+
+              Long taskId = answer.getCandidateTaskAssignment().getOpenTask().getId();
+
+              return OpenTaskAnswerForReviewResponse.from(
+                  answer,
+                  reviewsByAnswerId.get(answerId),
+                  taskFilesByTaskId.getOrDefault(taskId, List.of()),
+                  answerFilesByAnswerId.getOrDefault(answerId, List.of())
+              );
+            })
             .toList();
 
     return CandidateOpenTaskReviewsResponse.from(

@@ -13,23 +13,33 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
-public class StorageOpenTaskAnswerFileProvider implements OpenTaskAnswerFileProvider {
+public class StorageOpenTaskReviewFileProvider implements OpenTaskReviewFileProvider {
 
   private final FileRepository fileRepository;
   private final FileMapper fileMapper;
 
-  public StorageOpenTaskAnswerFileProvider(FileRepository fileRepository, FileMapper fileMapper) {
+  public StorageOpenTaskReviewFileProvider(FileRepository fileRepository, FileMapper fileMapper) {
     this.fileRepository = fileRepository;
     this.fileMapper = fileMapper;
   }
 
   @Override
-  public Map<Long, List<FileShortResponse>> getFilesByAnswerIds(Collection<Long> answerIds) {
-    if (answerIds == null || answerIds.isEmpty()) {
+  public Map<Long, List<FileShortResponse>> getTaskFilesByTaskIds(Collection<Long> taskIds) {
+    return getFilesByEntityIds(FileEntityType.TASK, taskIds);
+  }
+
+  @Override
+  public Map<Long, List<FileShortResponse>> getAnswerFilesByAnswerIds(Collection<Long> answerIds) {
+    return getFilesByEntityIds(FileEntityType.SUBMISSION, answerIds);
+  }
+
+  private Map<Long, List<FileShortResponse>> getFilesByEntityIds(FileEntityType entityType, Collection<Long> entityIds) {
+    if (entityIds == null || entityIds.isEmpty()) {
       return Map.of();
     }
 
-    return fileRepository.findAllByEntityTypeAndEntityIdInOrderByEntityIdAscUploadedAtAsc(FileEntityType.SUBMISSION, answerIds)
+    return fileRepository
+        .findAllByEntityTypeAndEntityIdInOrderByEntityIdAscUploadedAtAsc(entityType, entityIds)
         .stream()
         .collect(Collectors.groupingBy(
             File::getEntityId,
