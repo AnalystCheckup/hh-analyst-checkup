@@ -1,6 +1,7 @@
 import type { CvFile } from '../types'
 
 import { apiRequest } from '@/shared/api'
+import type { FileId } from '@/shared/types/ids'
 
 export async function getCvList(): Promise<CvFile[]> {
   return apiRequest<CvFile[]>({
@@ -20,7 +21,7 @@ export async function uploadCv(file: File): Promise<CvFile> {
   })
 }
 
-export async function deleteCv(fileId: number): Promise<void> {
+export async function deleteCv(fileId: FileId): Promise<void> {
   await apiRequest<unknown>({
     method: 'DELETE',
     url: `/profile/cv/${fileId.toString()}`,

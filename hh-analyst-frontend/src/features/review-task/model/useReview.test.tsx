@@ -6,14 +6,7 @@ import type { AnswersOfUser, CandidateSelectionResult, Review } from '../types'
 import { useReview } from './useReview'
 
 import { apiRequest } from '@/shared/api'
-import type {
-  AnswerId,
-  AssignmentId,
-  CandidateId,
-  FileId,
-  OpenTaskId,
-  ReviewId,
-} from '@/shared/types/ids'
+import { toId } from '@/shared/types/ids'
 
 vi.mock('@/shared/api', () => ({
   apiRequest: vi.fn(),
@@ -22,15 +15,15 @@ vi.mock('@/shared/api', () => ({
 const mockApiRequest = vi.mocked(apiRequest)
 
 const candidateFixture: AnswersOfUser = {
-  candidateId: 21 as CandidateId,
+  candidateId: toId(21, 'Candidate'),
   firstName: 'Анна',
   lastName: 'Петрова',
   email: 'anna@example.com',
   answers: [
     {
-      answerId: 101 as AnswerId,
-      assignmentId: 201 as AssignmentId,
-      openTaskId: 301 as OpenTaskId,
+      answerId: toId(101, 'Answer'),
+      assignmentId: toId(201, 'Assignment'),
+      openTaskId: toId(301, 'OpenTask'),
       taskTitle: 'SQL с кодом',
       conditionText: 'Найдите медианную зарплату.',
       withCoding: true,
@@ -41,7 +34,7 @@ const candidateFixture: AnswersOfUser = {
       review: null,
       files: [
         {
-          id: 401 as FileId,
+          id: toId(401, 'File'),
           originalName: 'solution.sql',
           uploadedAt: '2026-07-09T12:00:00Z',
           url: '/files/solution.sql',
@@ -58,8 +51,8 @@ describe('useReview', () => {
 
   it('создаёт ревью для непроверенного ответа и обновляет состояние', async () => {
     const savedReview: Review = {
-      reviewId: 502 as ReviewId,
-      answerId: 101 as AnswerId,
+      reviewId: toId(502, 'Review'),
+      answerId: toId(101, 'Answer'),
       score: 8,
       comment: 'Решение корректное',
       reviewedAt: '2026-07-09T15:00:00Z',
@@ -69,7 +62,7 @@ describe('useReview', () => {
       .mockResolvedValueOnce([{ userId: 21, selectionResult: 'PENDING' }])
       .mockResolvedValueOnce(savedReview)
 
-    const { result } = renderHook(() => useReview(21 as CandidateId))
+    const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
 
     await waitFor(() => {
       expect(result.current.selectedAnswer?.answerId).toBe(101)
@@ -95,8 +88,8 @@ describe('useReview', () => {
 
   it('завершает полностью проверенного кандидата и блокирует дальнейшее сохранение', async () => {
     const savedReview: Review = {
-      reviewId: 502 as ReviewId,
-      answerId: 101 as AnswerId,
+      reviewId: toId(502, 'Review'),
+      answerId: toId(101, 'Answer'),
       score: 8,
       comment: 'Решение корректное',
       reviewedAt: '2026-07-09T15:00:00Z',
@@ -106,7 +99,7 @@ describe('useReview', () => {
       answers: candidateFixture.answers.map((answer) => ({ ...answer, review: savedReview })),
     }
     const completionResult: CandidateSelectionResult = {
-      candidateId: 21 as CandidateId,
+      candidateId: toId(21, 'Candidate'),
       totalScore: 8,
       totalMaxScore: 10,
       percentage: 80,
@@ -117,7 +110,7 @@ describe('useReview', () => {
       .mockResolvedValueOnce([{ userId: 21, selectionResult: 'PENDING' }])
       .mockResolvedValueOnce(completionResult)
 
-    const { result } = renderHook(() => useReview(21 as CandidateId))
+    const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
 
     await waitFor(() => {
       expect(result.current.canCompleteReview).toBe(true)
@@ -146,7 +139,7 @@ describe('useReview', () => {
       .mockResolvedValueOnce(candidateFixture)
       .mockResolvedValueOnce([{ userId: 21, selectionResult: 'REJECT' }])
 
-    const { result } = renderHook(() => useReview(21 as CandidateId))
+    const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
 
     await waitFor(() => {
       expect(result.current.candidate?.selectionResult).toBe('REJECT')

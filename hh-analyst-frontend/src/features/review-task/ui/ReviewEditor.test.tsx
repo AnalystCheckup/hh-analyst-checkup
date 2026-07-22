@@ -5,7 +5,7 @@ import { codingAnswer, textAnswer } from '../testing/fixtures'
 
 import { ReviewEditor } from './ReviewEditor'
 
-import type { FileId } from '@/shared/types/ids'
+import { toId } from '@/shared/types/ids'
 
 const defaultProps = {
   score: '',
@@ -21,6 +21,20 @@ const defaultProps = {
 }
 
 describe('ReviewEditor', () => {
+  it('сохраняет переносы строк в условии задания', () => {
+    renderWithProviders(
+      <ReviewEditor
+        {...defaultProps}
+        answer={{ ...textAnswer, conditionText: 'Первая строка\n\nВторая строка' }}
+      />,
+    )
+
+    const condition = screen.getByLabelText('Текст условия задания')
+
+    expect(condition).toHaveClass('review-editor__condition')
+    expect(condition).toHaveTextContent('Первая строка Вторая строка')
+  })
+
   it('показывает кодинговый ответ отдельным файловым блоком', () => {
     renderWithProviders(<ReviewEditor {...defaultProps} answer={codingAnswer} />)
 
@@ -79,7 +93,7 @@ describe('ReviewEditor', () => {
             code,
             { ...explanation, originalName: 'explanation.PDF' },
             {
-              id: 404 as FileId,
+              id: toId(404, 'File'),
               originalName: 'notebook.ipynb',
               uploadedAt: '2026-07-09T12:00:00Z',
               url: '/files/notebook.ipynb',

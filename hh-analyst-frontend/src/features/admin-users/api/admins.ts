@@ -1,4 +1,5 @@
 import type {
+  AdminUserResponse,
   CreateAdminRequest,
   SelectionResult,
   SendMagicLinksRequest,
@@ -6,6 +7,7 @@ import type {
 } from '../types'
 
 import { apiRequest } from '@/shared/api'
+import type { CandidateId } from '@/shared/types/ids'
 
 export async function sendMagicLinks(data: SendMagicLinksRequest): Promise<ShortCandidate[]> {
   const response: ShortCandidate[] = await apiRequest<ShortCandidate[]>({
@@ -29,16 +31,16 @@ export async function sendMagicLinksViaFile(file: File): Promise<ShortCandidate[
   return response
 }
 
-export async function createAdmin(data: CreateAdminRequest): Promise<void> {
-  await apiRequest({
+export async function createAdmin(data: CreateAdminRequest): Promise<AdminUserResponse> {
+  return apiRequest<AdminUserResponse, CreateAdminRequest>({
     method: 'POST',
-    url: '/users/admins',
+    url: '/admin/users',
     data,
   })
 }
 
 export async function setSelectionResult(
-  userId: number,
+  userId: CandidateId,
   selectionResult: SelectionResult,
 ): Promise<void> {
   await apiRequest({

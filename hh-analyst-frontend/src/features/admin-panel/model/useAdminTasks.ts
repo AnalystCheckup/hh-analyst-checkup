@@ -16,6 +16,8 @@ import {
 } from './openTaskForm'
 import type { OpenTaskFormValues } from './openTaskTypes'
 
+import type { OpenTaskId } from '@/shared/types/ids'
+
 export type UseAdminTasksResult = {
   tasks: Task[]
   isLoading: boolean
@@ -24,8 +26,8 @@ export type UseAdminTasksResult = {
   fileUploadProgress: number | null
   createDraftTask: (values: OpenTaskFormValues) => Promise<DetailedTask>
   publishNewTask: (values: OpenTaskFormValues) => Promise<DetailedTask>
-  updateDraftTask: (taskId: number, values: OpenTaskFormValues) => Promise<DetailedTask>
-  publishDraftTask: (taskId: number, values: OpenTaskFormValues) => Promise<DetailedTask>
+  updateDraftTask: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  publishDraftTask: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
   applyTaskUpdate: (task: Task) => void
 }
 
@@ -102,7 +104,7 @@ export function useAdminTasks(): UseAdminTasksResult {
   }
 
   const updateDraftTask = async (
-    taskId: number,
+    taskId: OpenTaskId,
     values: OpenTaskFormValues,
   ): Promise<DetailedTask> => {
     try {
@@ -121,7 +123,7 @@ export function useAdminTasks(): UseAdminTasksResult {
   }
 
   const publishDraftTask = async (
-    taskId: number,
+    taskId: OpenTaskId,
     values: OpenTaskFormValues,
   ): Promise<DetailedTask> => {
     try {

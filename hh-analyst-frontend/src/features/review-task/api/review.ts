@@ -10,7 +10,7 @@ import type { AnswerId, CandidateId } from '@/shared/types/ids'
 import type { SelectionResult } from '@/shared/types/selectionResult'
 
 type CandidateStatusResponse = {
-  userId: number
+  userId: CandidateId
   selectionResult: SelectionResult | null
 }
 

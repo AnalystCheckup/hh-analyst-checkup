@@ -11,11 +11,13 @@ import {
 import type { OpenTaskFormValues, OpenTaskValidationErrors } from './openTaskTypes'
 import { validateOpenTaskForPublish, validateOpenTaskForSave } from './openTaskValidation'
 
+import type { FileId, OpenTaskId } from '@/shared/types/ids'
+
 type UseOpenTaskEditorParams = {
   isOpen: boolean
   task: Task | null
-  onSave: (taskId: number, values: OpenTaskFormValues) => Promise<DetailedTask>
-  onPublish: (taskId: number, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onSave: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onPublish: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
 }
 
 export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTaskEditorParams) {
@@ -28,7 +30,7 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
   const [files, setFiles] = useState<FileResponse[]>([])
   const [isFilesLoading, setIsFilesLoading] = useState(false)
   const [filesError, setFilesError] = useState<string | null>(null)
-  const [deletingFileIds, setDeletingFileIds] = useState<number[]>([])
+  const [deletingFileIds, setDeletingFileIds] = useState<FileId[]>([])
 
   useEffect(() => {
     if (!isOpen || !task) {
@@ -48,7 +50,7 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
       setDeletingFileIds([])
     }
 
-    const loadTaskFiles = async (taskId: number) => {
+    const loadTaskFiles = async (taskId: OpenTaskId) => {
       try {
         setIsFilesLoading(true)
 
@@ -107,7 +109,7 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
     setSubmitMessage(null)
   }
 
-  const deleteAttachedFile = async (fileId: number): Promise<void> => {
+  const deleteAttachedFile = async (fileId: FileId): Promise<void> => {
     if (!detailedTask) {
       return
     }

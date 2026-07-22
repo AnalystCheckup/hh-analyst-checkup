@@ -12,6 +12,7 @@ import type {
 import { uploadTaskFiles } from './taskFiles'
 
 import { apiRequest } from '@/shared/api'
+import type { OpenTaskId } from '@/shared/types/ids'
 
 export async function getTasks(status?: Status): Promise<Task[]> {
   const searchParams = new URLSearchParams()
@@ -27,7 +28,7 @@ export async function getTasks(status?: Status): Promise<Task[]> {
   return data
 }
 
-export async function getDetailedTask(id: number): Promise<DetailedTask> {
+export async function getDetailedTask(id: OpenTaskId): Promise<DetailedTask> {
   const data: Promise<DetailedTask> = apiRequest<DetailedTask>({
     method: 'GET',
     url: `/admin/openTasks/${id.toString()}`,
@@ -43,14 +44,14 @@ export async function createOpenTask(task: CreateOpenTaskRequest): Promise<Detai
   })
 }
 
-export async function getTaskFiles(taskId: number): Promise<FileResponse[]> {
+export async function getTaskFiles(taskId: OpenTaskId): Promise<FileResponse[]> {
   return apiRequest<FileResponse[]>({
     method: 'GET',
     url: `/tasks/${taskId.toString()}/files`,
   })
 }
 
-export async function publishOpenTask(taskId: number): Promise<DetailedTask> {
+export async function publishOpenTask(taskId: OpenTaskId): Promise<DetailedTask> {
   return apiRequest<DetailedTask>({
     method: 'POST',
     url: `/admin/openTasks/${taskId.toString()}/publish`,
@@ -59,7 +60,7 @@ export async function publishOpenTask(taskId: number): Promise<DetailedTask> {
 
 export async function editOpenTask(
   body: CreateOpenTaskRequest,
-  taskId: number,
+  taskId: OpenTaskId,
 ): Promise<DetailedTask> {
   return apiRequest<DetailedTask>({
     method: 'PUT',
@@ -90,7 +91,7 @@ export async function saveOpenTaskWithFiles({
 }
 
 export async function editOpenTaskWithFiles(
-  taskId: number,
+  taskId: OpenTaskId,
   { task, files = [], onProgress }: OpenTaskSubmitValues & UploadTaskFilesOptions,
 ): Promise<{ task: DetailedTask; files: FileResponse[] }> {
   const updatedTask = await editOpenTask(task, taskId)
@@ -102,7 +103,7 @@ export async function editOpenTaskWithFiles(
   }
 }
 
-export async function archiveOpenTask(taskId: number): Promise<DetailedTask> {
+export async function archiveOpenTask(taskId: OpenTaskId): Promise<DetailedTask> {
   return apiRequest<DetailedTask>({
     method: 'POST',
     url: `/admin/openTasks/${taskId.toString()}/archive`,

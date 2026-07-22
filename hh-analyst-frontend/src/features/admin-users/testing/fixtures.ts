@@ -1,8 +1,14 @@
-import type { Candidate, ShortCandidate } from '../types'
+import type { AdminUserResponse, Candidate, ShortCandidate } from '../types'
+
+import { toId } from '@/shared/types/ids'
+
+export const candidateIdFixture = toId(1, 'Candidate')
+export const secondCandidateIdFixture = toId(2, 'Candidate')
+export const createdCandidateIdFixture = toId(3, 'Candidate')
 
 export const candidateFixture: Candidate = {
   email: 'candidate@example.com',
-  userId: 1,
+  userId: candidateIdFixture,
   firstName: 'Иван',
   lastName: 'Иванов',
   selectionResult: 'PASS',
@@ -12,7 +18,7 @@ export const candidateFixture: Candidate = {
 export const candidatesFixture: [Candidate, Candidate] = [
   candidateFixture,
   {
-    userId: 2,
+    userId: secondCandidateIdFixture,
     email: 'candidate2@example.com',
     selectionResult: 'PENDING',
     totalScore: 55,
@@ -23,5 +29,10 @@ export const candidatesFixture: [Candidate, Candidate] = [
 
 export const createdCandidateFixture: ShortCandidate = {
   email: 'new-candidate@example.com',
-  userId: 3,
+  userId: createdCandidateIdFixture,
+}
+
+export const createdAdminFixture: AdminUserResponse = {
+  email: 'new-admin@example.com',
+  userId: toId(4, 'User'),
 }

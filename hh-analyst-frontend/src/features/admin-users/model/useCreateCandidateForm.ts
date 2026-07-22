@@ -4,6 +4,8 @@ import { sendMagicLinks, sendMagicLinksViaFile } from '../api/admins'
 import { isValidEmail } from '../lib/email'
 import type { ShortCandidate } from '../types'
 
+import { EMAILS_FILE_POLICY, validateFile } from '@/shared/lib/files'
+
 const normalizeEmail = (email: string): string => email.trim().toLowerCase()
 
 const toCreatedCandidates = (candidates: ShortCandidate[] | null | undefined): ShortCandidate[] =>
@@ -55,6 +57,15 @@ export function useCreateCandidateForm({ onSuccess }: UseCreateCandidateFormProp
   }
 
   const selectFile = (file: File | null): void => {
+    if (file) {
+      const validationError = validateFile(file, EMAILS_FILE_POLICY)
+      if (validationError) {
+        setSelectedFile(null)
+        setError(validationError)
+        return
+      }
+    }
+
     setSelectedFile(file)
     setError(null)
   }

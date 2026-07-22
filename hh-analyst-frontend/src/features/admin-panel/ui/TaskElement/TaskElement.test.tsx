@@ -6,8 +6,10 @@ import type { Task } from '../../types'
 
 import { TaskElement } from './TaskElement'
 
+import { toId } from '@/shared/types/ids'
+
 export const mockTask: Task = {
-  id: 1,
+  id: toId(1, 'OpenTask'),
   title: 'SQL-анализ',
   withCoding: true,
   maxScore: 100,

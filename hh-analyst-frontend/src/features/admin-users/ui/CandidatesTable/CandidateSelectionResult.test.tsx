@@ -7,6 +7,11 @@ import { createSetSelectionResultHandler, setSelectionResultHandler } from '../.
 
 import { CandidateSelectionResult } from './CandidateSelectionResult'
 
+import { toId } from '@/shared/types/ids'
+
+const candidateId = toId(1, 'Candidate')
+const anotherCandidateId = toId(10, 'Candidate')
+
 describe('CandidateSelectionResult', () => {
   beforeEach(() => {
     server.use(setSelectionResultHandler)
@@ -14,7 +19,7 @@ describe('CandidateSelectionResult', () => {
 
   it('отображает текущий статус', () => {
     renderWithProviders(
-      <CandidateSelectionResult userId={1} selectionResult="PASS" onChange={vi.fn()} />,
+      <CandidateSelectionResult userId={candidateId} selectionResult="PASS" onChange={vi.fn()} />,
     )
 
     expect(screen.getByText('Прошел')).toBeInTheDocument()
@@ -22,7 +27,11 @@ describe('CandidateSelectionResult', () => {
 
   it('отображает статус PENDING', () => {
     renderWithProviders(
-      <CandidateSelectionResult userId={1} selectionResult="PENDING" onChange={vi.fn()} />,
+      <CandidateSelectionResult
+        userId={candidateId}
+        selectionResult="PENDING"
+        onChange={vi.fn()}
+      />,
     )
 
     expect(screen.getByText('На рассмотрении')).toBeInTheDocument()
@@ -33,7 +42,11 @@ describe('CandidateSelectionResult', () => {
     const onChange = vi.fn()
 
     renderWithProviders(
-      <CandidateSelectionResult userId={10} selectionResult="PENDING" onChange={onChange} />,
+      <CandidateSelectionResult
+        userId={anotherCandidateId}
+        selectionResult="PENDING"
+        onChange={onChange}
+      />,
     )
 
     await user.click(screen.getByRole('button', { name: 'На рассмотрении' }))
@@ -51,7 +64,11 @@ describe('CandidateSelectionResult', () => {
     server.use(createSetSelectionResultHandler({ status: 500 }))
 
     renderWithProviders(
-      <CandidateSelectionResult userId={10} selectionResult="PENDING" onChange={onChange} />,
+      <CandidateSelectionResult
+        userId={anotherCandidateId}
+        selectionResult="PENDING"
+        onChange={onChange}
+      />,
     )
 
     await user.click(screen.getByRole('button', { name: 'На рассмотрении' }))
@@ -74,7 +91,11 @@ describe('CandidateSelectionResult', () => {
     )
 
     renderWithProviders(
-      <CandidateSelectionResult userId={10} selectionResult="PASS" onChange={onChange} />,
+      <CandidateSelectionResult
+        userId={anotherCandidateId}
+        selectionResult="PASS"
+        onChange={onChange}
+      />,
     )
 
     await user.click(screen.getByRole('button', { name: 'Прошел' }))

@@ -2,7 +2,7 @@ import { Flex, Text } from '@hh.ru/magritte-ui'
 
 import type { TaskDetailFile } from '../../types'
 
-import { TaskFileRow } from './TaskFileRow'
+import { FileItem } from '@/shared/ui/FileItem'
 
 type TaskMaterialsListProps = {
   files: TaskDetailFile[]
@@ -21,7 +21,10 @@ export function TaskMaterialsList({ files }: TaskMaterialsListProps) {
 
       <Flex direction="column">
         {files.map((file) => (
-          <TaskFileRow key={file.id} file={file} />
+          <FileItem
+            key={file.id}
+            file={{ name: file.originalName, sizeBytes: file.sizeBytes, url: file.url }}
+          />
         ))}
       </Flex>
     </Flex>

@@ -3,35 +3,11 @@
   border-radius: 24px;
   padding: 20px 20px 20px 40px;
 
-  &__upload {
-    border: 2px dashed var(--magritte-color-stroke-phantom-v24-7-0);
-    border-radius: 12px;
-    padding: 40px 32px;
-    cursor: pointer;
-    text-align: center;
-    transition: border-color 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &:hover {
-      border-color: var(--magritte-color-stroke-neutral-v24-7-0);
-    }
-
+  .file-upload {
     @media (width >= 1280px) {
-      width: 520px !important;
-      height: 200px !important;
+      width: 520px;
+      height: 200px;
     }
-
-    @media (width <= 1279px) {
-      width: 100% !important;
-      height: auto !important;
-      padding: 32px 16px;
-    }
-  }
-
-  &__input {
-    display: none;
   }
 
   &__list {
@@ -49,32 +25,6 @@
       max-height: 240px;
       padding-right: 8px;
     }
-  }
-
-  &__file {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--magritte-color-stroke-phantom-v24-7-0);
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-
-  &__delete {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 4px;
-    opacity: 0.6;
-
-    &:hover {
-      opacity: 1;
-    }
-  }
-
-  &__download {
-    color: inherit;
-    text-decoration: none;
   }
 
   @media (width >= 1280px) {

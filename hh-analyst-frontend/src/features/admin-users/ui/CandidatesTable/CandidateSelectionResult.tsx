@@ -7,12 +7,14 @@ import { selectionResultView } from '../../lib/candidates'
 import { type SelectionResult, selectionResultOptions } from '../../types'
 
 type CandidateSelectionResultProps = {
-  userId: number
+  userId: CandidateId
   selectionResult: SelectionResult
   onChange: (selectionResult: SelectionResult) => void
 }
 
 import './CandidateSelectionResult.scss'
+
+import type { CandidateId } from '@/shared/types/ids'
 
 export function CandidateSelectionResult({
   userId,
