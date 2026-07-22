@@ -1,33 +1,72 @@
 import { useState } from 'react'
 
-import type { Option, Status, Type } from '../types'
+import type { Status, TaskFilters, Type } from '../types'
+
+import type { SortDirection } from '@/shared/types/filters'
 
 type useFilterModalProps = {
+  taskType: Type
+  filters: TaskFilters
+  onApply: (filters: TaskFilters) => void
   onClose: () => void
 }
 
-export function useFilterModal({ onClose }: useFilterModalProps) {
-  const [, setSelectedTypes] = useState<Array<Option<Type>>>([])
-  const [, setSelectedStatuses] = useState<Array<Option<Status>>>([])
+export function useFilterModal({ taskType, filters, onApply, onClose }: useFilterModalProps) {
+  const [status, setStatus] = useState<Status | undefined>(filters.status)
+  const [score, setScore] = useState<string>(filters.maxScoreFrom?.toString() ?? '')
+  const [sortDirection, setSortDirection] = useState<SortDirection | undefined>(
+    filters.sortDirection,
+  )
+  const [taskOption, setTaskOption] = useState<boolean | undefined>(
+    filters.type === 'OPEN' ? filters.withCoding : filters.isMultiple,
+  )
 
-  const [score, setScore] = useState<string>('')
+  const buildFilters = (): TaskFilters => {
+    const commonFilters = {
+      ...(status === undefined ? {} : { status }),
+      ...(score === '' ? {} : { maxScoreFrom: Number(score) }),
+      ...(sortDirection === undefined ? {} : { sortDirection }),
+    }
 
-  const handleReset = () => {
-    setScore('')
-    setSelectedTypes([])
-    setSelectedStatuses([])
+    return taskType === 'OPEN'
+      ? {
+          type: 'OPEN',
+          ...commonFilters,
+          ...(taskOption === undefined ? {} : { withCoding: taskOption }),
+        }
+      : {
+          type: 'MCQ',
+          ...commonFilters,
+          ...(taskOption === undefined ? {} : { isMultiple: taskOption }),
+        }
   }
 
   const handleResetAndClose = () => {
-    handleReset()
+    const emptyFilters: TaskFilters = { type: taskType }
+
+    onApply(emptyFilters)
+    setScore('')
+    setStatus(undefined)
+    setSortDirection(undefined)
+    setTaskOption(undefined)
+    onClose()
+  }
+
+  const handleApplyAndClose = () => {
+    onApply(buildFilters())
     onClose()
   }
 
   return {
-    setSelectedStatuses,
-    setSelectedTypes,
+    status,
+    setStatus,
     score,
-    handleResetAndClose,
     setScore,
+    sortDirection,
+    setSortDirection,
+    taskOption,
+    setTaskOption,
+    handleResetAndClose,
+    handleApplyAndClose,
   }
 }

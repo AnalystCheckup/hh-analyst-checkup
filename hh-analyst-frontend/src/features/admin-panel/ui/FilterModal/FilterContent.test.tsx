@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders, screen } from '@tests/render'
 
@@ -6,12 +7,17 @@ import { FilterContent } from './FilterContent'
 const props = {
   score: '',
   setScore: vi.fn(),
-  setSelectedTypes: vi.fn(),
-  setSelectedStatuses: vi.fn(),
+  status: undefined,
+  setStatus: vi.fn(),
+  sortDirection: undefined,
+  setSortDirection: vi.fn(),
+  taskType: 'OPEN' as const,
+  taskOption: undefined,
+  setTaskOption: vi.fn(),
 }
 
-function renderFilterContent() {
-  return renderWithProviders(<FilterContent {...props} />)
+function renderFilterContent(overrides: Partial<ComponentProps<typeof FilterContent>> = {}) {
+  return renderWithProviders(<FilterContent {...props} {...overrides} />)
 }
 
 describe('FilterContent', () => {
@@ -22,16 +28,27 @@ describe('FilterContent', () => {
   it('отображает все секции', () => {
     renderFilterContent()
 
-    expect(screen.getByText('Тип')).toBeInTheDocument()
     expect(screen.getByText('Статус')).toBeInTheDocument()
     expect(screen.getByText('Балл')).toBeInTheDocument()
+    expect(screen.getByText('Сортировка')).toBeInTheDocument()
+    expect(screen.getByText('Наличие кодинга')).toBeInTheDocument()
   })
 
-  it('отображает типы задач', () => {
+  it('отображает фильтры открытых задач', () => {
     renderFilterContent()
 
-    expect(screen.getByText('Открытая')).toBeInTheDocument()
-    expect(screen.getByText('Тестовое')).toBeInTheDocument()
+    expect(screen.getByText('Без кодинга')).toBeInTheDocument()
+    expect(screen.getByText('С кодингом')).toBeInTheDocument()
+    expect(screen.queryByText('Один ответ')).not.toBeInTheDocument()
+  })
+
+  it('отображает фильтры тестовых задач', () => {
+    renderFilterContent({ taskType: 'MCQ' })
+
+    expect(screen.getByText('Количество ответов')).toBeInTheDocument()
+    expect(screen.getByText('Один ответ')).toBeInTheDocument()
+    expect(screen.getByText('Несколько ответов')).toBeInTheDocument()
+    expect(screen.queryByText('С кодингом')).not.toBeInTheDocument()
   })
 
   it('отображает статусы задач', () => {
@@ -52,5 +69,25 @@ describe('FilterContent', () => {
     await user.type(input, '100')
 
     expect(props.setScore).toHaveBeenCalled()
+  })
+
+  it('выбирает статус', async () => {
+    const user = userEvent.setup()
+
+    renderFilterContent()
+
+    await user.click(screen.getByText('Опубликована'))
+
+    expect(props.setStatus).toHaveBeenCalledWith('PUBLISHED')
+  })
+
+  it('выбирает направление сортировки', async () => {
+    const user = userEvent.setup()
+
+    renderFilterContent()
+
+    await user.click(screen.getByText('Сначала новые'))
+
+    expect(props.setSortDirection).toHaveBeenCalledWith('DESC')
   })
 })

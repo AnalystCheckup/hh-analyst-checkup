@@ -1,35 +1,48 @@
 import { CheckableChip, ChipsContainer, Flex, NumberInput, Text } from '@hh.ru/magritte-ui'
 
-import { TASK_STATUSES, TASK_TYPES } from '../../model/constants'
-import type { Option, Status, Type } from '../../types'
+import { TASK_STATUSES } from '../../model/constants'
+import type { Status, Type } from '../../types'
+
+import type { SortDirection } from '@/shared/types/filters'
 
 type FilterContentProps = {
   score: string
   setScore: (value: string) => void
-  setSelectedTypes: React.Dispatch<React.SetStateAction<Array<Option<Type>>>>
-  setSelectedStatuses: React.Dispatch<React.SetStateAction<Array<Option<Status>>>>
+  status: Status | undefined
+  setStatus: (value: Status | undefined) => void
+  sortDirection: SortDirection | undefined
+  setSortDirection: (value: SortDirection | undefined) => void
+  taskType: Type
+  taskOption: boolean | undefined
+  setTaskOption: (value: boolean | undefined) => void
 }
 
 export function FilterContent({
   score,
   setScore,
-  setSelectedTypes,
-  setSelectedStatuses,
+  status,
+  setStatus,
+  sortDirection,
+  setSortDirection,
+  taskType,
+  taskOption,
+  setTaskOption,
 }: FilterContentProps) {
   return (
     <Flex direction="column" width="100%" gap={25} grow={1}>
       <Flex direction="column" width="100%" gap={10} mx="auto">
-        <Text>Тип</Text>
+        <Text>Статус</Text>
         <ChipsContainer>
-          {TASK_TYPES.map((item) => {
+          {TASK_STATUSES.map((item) => {
             return (
               <CheckableChip
-                type="checkbox"
-                name="ru"
-                value={item.text}
+                type="radio"
+                name="task-status"
+                value={item.value}
                 key={item.value}
-                onClick={() => {
-                  setSelectedTypes((prev) => (prev.includes(item) ? prev : [...prev, item]))
+                checked={status === item.value}
+                onChange={() => {
+                  setStatus(status === item.value ? undefined : item.value)
                 }}
               >
                 {item.text}
@@ -40,23 +53,58 @@ export function FilterContent({
       </Flex>
 
       <Flex direction="column" width="100%" gap={10} mx="auto">
-        <Text>Статус</Text>
+        <Text>Сортировка</Text>
         <ChipsContainer>
-          {TASK_STATUSES.map((item) => {
-            return (
-              <CheckableChip
-                type="checkbox"
-                name="ru"
-                value={item.text}
-                key={item.value}
-                onClick={() => {
-                  setSelectedStatuses((prev) => (prev.includes(item) ? prev : [...prev, item]))
-                }}
-              >
-                {item.text}
-              </CheckableChip>
-            )
-          })}
+          <CheckableChip
+            type="radio"
+            name="task-sort-direction"
+            value="DESC"
+            checked={sortDirection === 'DESC'}
+            onChange={() => {
+              setSortDirection(sortDirection === 'DESC' ? undefined : 'DESC')
+            }}
+          >
+            Сначала новые
+          </CheckableChip>
+          <CheckableChip
+            type="radio"
+            name="task-sort-direction"
+            value="ASC"
+            checked={sortDirection === 'ASC'}
+            onChange={() => {
+              setSortDirection(sortDirection === 'ASC' ? undefined : 'ASC')
+            }}
+          >
+            Сначала старые
+          </CheckableChip>
+        </ChipsContainer>
+      </Flex>
+
+      <Flex direction="column" width="100%" gap={10} mx="auto">
+        <Text>{taskType === 'OPEN' ? 'Наличие кодинга' : 'Количество ответов'}</Text>
+        <ChipsContainer>
+          <CheckableChip
+            type="radio"
+            name="task-option"
+            value="false"
+            checked={taskOption === false}
+            onChange={() => {
+              setTaskOption(taskOption === false ? undefined : false)
+            }}
+          >
+            {taskType === 'OPEN' ? 'Без кодинга' : 'Один ответ'}
+          </CheckableChip>
+          <CheckableChip
+            type="radio"
+            name="task-option"
+            value="true"
+            checked={taskOption === true}
+            onChange={() => {
+              setTaskOption(taskOption === true ? undefined : true)
+            }}
+          >
+            {taskType === 'OPEN' ? 'С кодингом' : 'Несколько ответов'}
+          </CheckableChip>
         </ChipsContainer>
       </Flex>
 

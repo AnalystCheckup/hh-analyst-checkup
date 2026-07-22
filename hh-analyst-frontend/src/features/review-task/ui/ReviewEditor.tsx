@@ -5,6 +5,7 @@ import type { Answer } from '../types'
 
 import { CodingAnswerView } from './CodingAnswerView'
 import { InlineEmpty } from './InlineEmpty'
+import { ReviewAuthor } from './ReviewAuthor'
 import { ReviewMarkdown } from './ReviewMarkdown'
 import { ReviewSection } from './ReviewSection'
 import { TextAnswerView } from './TextAnswerView'
@@ -95,12 +96,17 @@ export function ReviewEditor(props: Props) {
                   </Flex>
                 ) : null}
               </Flex>
+              {answer.review ? (
+                <ReviewAuthor review={answer.review} disabled={props.readOnly} />
+              ) : null}
               <Flex direction="column" gap={6} className="review-editor__score">
-                <Text typography="label-1-regular">Оценка из {answer.maxScore}</Text>
                 <NumberInput
                   type="number"
                   min={0}
+                  placeholder={`Оценка из ${answer.maxScore.toString()}`}
+                  elevatePlaceholder
                   max={answer.maxScore}
+                  size="large"
                   value={props.score}
                   invalid={props.score !== '' && props.formError !== null}
                   errorMessage={props.score !== '' ? (props.formError ?? undefined) : undefined}

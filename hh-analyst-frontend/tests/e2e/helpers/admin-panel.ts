@@ -14,7 +14,18 @@ import type { DetailedTask, Task } from '@/features/admin-panel/types'
 // ==================== МОКИ СПИСКА ЗАДАЧ ====================
 
 export async function mockGetTasks(_page: Page, mockApi: ApiMock, tasks: Task[] = tasksFixture) {
-  await mockApi.get('/admin/openTasks', { body: tasks })
+  await mockApi.route(/\/admin\/openTasks(?:\?.*)?$/, async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.fallback()
+      return
+    }
+
+    await route.fulfill({
+      contentType: 'application/json',
+      json: tasks,
+      status: 200,
+    })
+  })
 }
 
 export async function mockGetDetailedTask(

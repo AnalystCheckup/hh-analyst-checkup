@@ -10,6 +10,8 @@ const defaultProps: SearchPanelProps = {
   onQueryChange: vi.fn(),
   onOpenFilters: vi.fn(),
   openCreateTaskModal: vi.fn(),
+  activeFiltersCount: 0,
+  onSearch: vi.fn(),
 }
 
 vi.mock('@hh.ru/magritte-ui', async () => {
@@ -169,5 +171,26 @@ describe('SearchPanel', () => {
     await user.click(filtersButton)
 
     expect(onOpenFilters).toHaveBeenCalledTimes(3)
+  })
+
+  it('показывает количество активных фильтров', () => {
+    renderSearchPanel({ activeFiltersCount: 3 })
+
+    const filtersButton = screen.getByRole('button', { name: 'Фильтры' })
+    const filtersCount = screen.getByText('3')
+
+    expect(filtersCount).toBeInTheDocument()
+    expect(filtersButton).not.toContainElement(filtersCount)
+  })
+
+  it('запускает поиск по кнопке', async () => {
+    const user = userEvent.setup()
+    const onSearch = vi.fn()
+
+    renderSearchPanel({ onSearch })
+
+    await user.click(screen.getByRole('button', { name: 'Найти' }))
+
+    expect(onSearch).toHaveBeenCalledTimes(1)
   })
 })
