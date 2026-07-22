@@ -1,17 +1,44 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Flex, useBreakpoint } from '@hh.ru/magritte-ui'
 
+import { getActiveTaskFiltersCount } from '../../lib/taskFilters'
+import {
+  getTaskFiltersFromSearchParams,
+  setTaskFiltersToSearchParams,
+} from '../../lib/taskFilterSearchParams'
 import { useAdminTaskModals } from '../../model/useAdminTaskModals'
 import { useAdminTasks } from '../../model/useAdminTasks'
-import { type TaskFilters } from '../../types'
+import { type TaskFilters, type Type } from '../../types'
 import { CreateTaskModal } from '../CreateTaskModal'
 import { FilterModal } from '../FilterModal'
 import { SearchPanel } from '../SearchPanel'
 import { TaskForm } from '../TaskForm'
 import { TasksList } from '../TasksList'
+import { TaskTypeTabs } from '../TaskTypeTabs'
+
+const withTaskFilterTitle = <T extends TaskFilters>(filters: T, title: string | undefined): T => {
+  const nextFilters = { ...filters }
+
+  if (title === undefined) {
+    delete nextFilters.title
+  } else {
+    nextFilters.title = title
+  }
+
+  return nextFilters
+}
 
 export function AdminPanel() {
-  const [query, setQuery] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlFilters = useMemo(() => getTaskFiltersFromSearchParams(searchParams), [searchParams])
+  const taskType = urlFilters.type
+  const [query, setQuery] = useState(urlFilters.title ?? '')
+  const [filtersByType, setFiltersByType] = useState<Record<Type, TaskFilters>>(() => ({
+    OPEN: urlFilters.type === 'OPEN' ? urlFilters : { type: 'OPEN' },
+    MCQ: urlFilters.type === 'MCQ' ? urlFilters : { type: 'MCQ' },
+  }))
+  const activeFilters = urlFilters
 
   const isMobile = useBreakpoint().isMobile
 
@@ -26,7 +53,7 @@ export function AdminPanel() {
     updateDraftTask,
     publishDraftTask,
     applyTaskUpdate,
-  } = useAdminTasks()
+  } = useAdminTasks(taskType, activeFilters)
   const {
     isCreateOpen,
     createTaskType,
@@ -41,21 +68,63 @@ export function AdminPanel() {
     closeTask,
   } = useAdminTaskModals()
 
-  const handleApplyFilters = (_filters: TaskFilters): void => {
-    // TODO: фильтрация будет на бэкенде
+  const handleApplyFilters = (filters: TaskFilters): void => {
+    const nextFilters = withTaskFilterTitle(filters, activeFilters.title)
+
+    setFiltersByType((currentFilters) => ({
+      ...currentFilters,
+      [filters.type]: nextFilters,
+    }))
+    setSearchParams(setTaskFiltersToSearchParams(searchParams, nextFilters))
+  }
+
+  const handleSearch = (): void => {
+    const title = query.trim() || undefined
+
+    const nextFilters = withTaskFilterTitle(activeFilters, title)
+
+    setFiltersByType((currentFilters) => ({
+      ...currentFilters,
+      [taskType]: nextFilters,
+    }))
+    setSearchParams(setTaskFiltersToSearchParams(searchParams, nextFilters))
+  }
+
+  const handleTaskTypeChange = (nextTaskType: Type): void => {
+    const nextFilters = filtersByType[nextTaskType]
+
+    setFiltersByType((currentFilters) => ({
+      ...currentFilters,
+      [taskType]: activeFilters,
+    }))
+    setSearchParams(setTaskFiltersToSearchParams(searchParams, nextFilters))
+    setQuery(nextFilters.title ?? '')
   }
 
   return (
     <Flex direction="column" grow={1} px={!isMobile ? 60 : 15} py={50} gap={40}>
-      <SearchPanel
-        query={query}
-        onQueryChange={setQuery}
-        openCreateTaskModal={openCreateTask}
-        onOpenFilters={openFilters}
-      />
+      <Flex direction="column" gap={20}>
+        <TaskTypeTabs value={taskType} onChange={handleTaskTypeChange} />
+        <SearchPanel
+          query={query}
+          onQueryChange={setQuery}
+          openCreateTaskModal={openCreateTask}
+          onOpenFilters={openFilters}
+          activeFiltersCount={getActiveTaskFiltersCount(activeFilters)}
+          onSearch={handleSearch}
+        />
+      </Flex>
       <TasksList tasks={tasks} chooseTask={openTask} isLoading={isLoading} />
 
-      <FilterModal isOpen={isFiltersOpen} onApply={handleApplyFilters} onClose={closeFilters} />
+      {isFiltersOpen && (
+        <FilterModal
+          isOpen
+          taskType={taskType}
+          filters={activeFilters}
+          onApply={handleApplyFilters}
+          onClose={closeFilters}
+        />
+      )}
 
       <TaskForm
         task={selectedTask}

@@ -1,3 +1,4 @@
+import type { SortDirection } from '@/shared/types/filters'
 import type { CandidateId, UserId } from '@/shared/types/ids'
 import { type SelectionResult, selectionResultOptions } from '@/shared/types/selectionResult'
 
@@ -34,7 +35,6 @@ export type SortFilterValue = SortOptionValue | 'NONE'
 
 export type CandidateStatusFilter = SelectionResult
 export type CandidateSortField = 'FULL_NAME' | 'TOTAL_SCORE'
-export type SortDirection = 'ASC' | 'DESC'
 
 export type GetCandidatesParams = {
   status?: CandidateStatusFilter | undefined

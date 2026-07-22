@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { reviewerFixture } from '../testing/fixtures'
 import type { AnswersOfUser, CandidateSelectionResult, Review } from '../types'
 
 import { useReview } from './useReview'
@@ -56,6 +57,7 @@ describe('useReview', () => {
       score: 8,
       comment: 'Решение корректное',
       reviewedAt: '2026-07-09T15:00:00Z',
+      reviewer: reviewerFixture,
     }
     mockApiRequest
       .mockResolvedValueOnce(candidateFixture)
@@ -93,6 +95,7 @@ describe('useReview', () => {
       score: 8,
       comment: 'Решение корректное',
       reviewedAt: '2026-07-09T15:00:00Z',
+      reviewer: reviewerFixture,
     }
     const completedCandidate: AnswersOfUser = {
       ...candidateFixture,

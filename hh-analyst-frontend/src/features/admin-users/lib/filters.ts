@@ -1,10 +1,11 @@
 import type {
   CandidateSortField,
   CandidateStatusFilter,
-  SortDirection,
   SortFilterValue,
   StatusFilterValue,
 } from '../types'
+
+import type { SortDirection } from '@/shared/types/filters'
 
 export const statusOptions: Array<{ value: StatusFilterValue; label: string }> = [
   { value: 'ALL', label: 'Все' },

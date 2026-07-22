@@ -35,7 +35,7 @@ test.describe('Admin Panel', () => {
     await expect(page.getByText('Задач пока нет')).toBeVisible()
   })
 
-  test('открывает и закрывает фильтры', async ({ page, mockApi }) => {
+  test('применяет фильтры открытых задач и сохраняет их в URL', async ({ page, mockApi }) => {
     await mockGetTasks(page, mockApi, tasksFixture)
 
     await page.goto('/admin-panel')
@@ -45,13 +45,21 @@ test.describe('Admin Panel', () => {
 
     const filtersDialog = page.getByRole('dialog', { name: 'Фильтры' })
 
-    await expect(filtersDialog.getByText('Тип')).toBeVisible()
     await expect(filtersDialog.getByText('Статус')).toBeVisible()
+    await expect(filtersDialog.getByText('Сортировка')).toBeVisible()
+    await expect(filtersDialog.getByText('Наличие кодинга')).toBeVisible()
     await expect(filtersDialog.getByText('Балл')).toBeVisible()
 
+    await filtersDialog.getByText('Черновик', { exact: true }).click()
+    await filtersDialog.getByText('Сначала старые', { exact: true }).click()
+    await filtersDialog.getByText('Без кодинга', { exact: true }).click()
+    await filtersDialog.getByRole('textbox', { name: 'От' }).fill('10')
     await page.getByRole('button', { name: 'Показать задачи' }).click()
 
     await expect(filtersDialog).toBeHidden()
+    await expect(page).toHaveURL(
+      '/admin-panel/tasks?type=open&status=DRAFT&sortDirection=ASC&maxScoreFrom=10&withCoding=false',
+    )
   })
 
   test('позволяет ввести поисковый запрос', async ({ page, mockApi }) => {

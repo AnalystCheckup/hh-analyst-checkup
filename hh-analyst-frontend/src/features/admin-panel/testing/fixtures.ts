@@ -1,4 +1,4 @@
-import type { CreateOpenTaskRequest, DetailedTask, FileResponse, Task } from '../types'
+import type { CreateOpenTaskRequest, DetailedTask, FileResponse, Task, TestTask } from '../types'
 
 import { toId } from '@/shared/types/ids'
 
@@ -30,6 +30,14 @@ export const tasksFixture: Task[] = [
     archivedAt: '2026-06-13T15:20:00Z',
   },
 ]
+
+export const testTaskFixture: TestTask = {
+  id: toId(101, 'TestTask'),
+  title: 'Основы SQL',
+  isMultiple: true,
+  score: 10,
+  status: 'PUBLISHED',
+}
 
 export const detailedTaskFixture: DetailedTask = {
   ...taskFixture,

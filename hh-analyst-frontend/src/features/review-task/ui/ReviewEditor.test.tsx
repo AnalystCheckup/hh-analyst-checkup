@@ -74,6 +74,12 @@ describe('ReviewEditor', () => {
     )
     expect(screen.getByDisplayValue('4')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Хорошая структура ответа')).toBeInTheDocument()
+    expect(screen.getByText('Последняя проверка')).toBeInTheDocument()
+    expect(screen.getByText('Мария Иванова')).toBeInTheDocument()
+    expect(screen.getByLabelText('Аватар Мария Иванова')).toBeInTheDocument()
+    expect(
+      screen.getByText('Последняя проверка').closest('.review-editor__reviewer'),
+    ).not.toHaveClass('review-editor__reviewer--disabled')
   })
 
   it('определяет объяснение по PDF, а остальные файлы считает кодом', () => {
@@ -132,6 +138,33 @@ describe('ReviewEditor', () => {
     expect(screen.getByText('Нет файла с кодом')).toBeInTheDocument()
   })
 
+  it('показывает fallback для ревьюера без имени и некорректной даты', () => {
+    if (!textAnswer.review) {
+      throw new Error('Тестовое ревью не настроено')
+    }
+
+    renderWithProviders(
+      <ReviewEditor
+        {...defaultProps}
+        answer={{
+          ...textAnswer,
+          review: {
+            ...textAnswer.review,
+            reviewedAt: 'invalid-date',
+            reviewer: {
+              ...textAnswer.review.reviewer,
+              firstName: null,
+              lastName: null,
+            },
+          },
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Администратор')).toBeInTheDocument()
+    expect(screen.getByText('Время проверки не указано')).toBeInTheDocument()
+  })
+
   it('не позволяет редактировать завершённое ревью', () => {
     renderWithProviders(
       <ReviewEditor
@@ -148,5 +181,8 @@ describe('ReviewEditor', () => {
     expect(screen.getByRole('textbox')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Сохранить изменения' })).not.toBeInTheDocument()
     expect(screen.getByText('Редактирование закрыто')).toBeInTheDocument()
+    expect(screen.getByText('Последняя проверка').closest('.review-editor__reviewer')).toHaveClass(
+      'review-editor__reviewer--disabled',
+    )
   })
 })

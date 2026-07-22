@@ -3,10 +3,12 @@ import type {
   CreateOpenTaskRequest,
   DetailedTask,
   FileResponse,
+  OpenTaskFilters,
   OpenTaskSubmitValues,
   PublishOpenTaskResult,
-  Status,
   Task,
+  TestTaskFilters,
+  TestTasksResponse,
 } from '../types'
 
 import { uploadTaskFiles } from './taskFiles'
@@ -14,18 +16,62 @@ import { uploadTaskFiles } from './taskFiles'
 import { apiRequest } from '@/shared/api'
 import type { OpenTaskId } from '@/shared/types/ids'
 
-export async function getTasks(status?: Status): Promise<Task[]> {
+export async function getTasks(filters: OpenTaskFilters = { type: 'OPEN' }): Promise<Task[]> {
   const searchParams = new URLSearchParams()
 
-  if (status) {
-    searchParams.append('status', status)
+  if (filters.title) {
+    searchParams.set('title', filters.title)
   }
+  if (filters.status) {
+    searchParams.set('status', filters.status)
+  }
+  if (filters.maxScoreFrom !== undefined) {
+    searchParams.set('maxScoreFrom', filters.maxScoreFrom.toString())
+  }
+  if (filters.withCoding !== undefined) {
+    searchParams.set('withCoding', filters.withCoding.toString())
+  }
+  if (filters.sortDirection) {
+    searchParams.set('sortDirection', filters.sortDirection)
+  }
+
+  const query = searchParams.toString()
 
   const data: Promise<Task[]> = apiRequest<Task[]>({
     method: 'GET',
-    url: `/admin/openTasks${status ? '?' : ''}${searchParams.toString()}`,
+    url: `/admin/openTasks${query ? `?${query}` : ''}`,
   })
   return data
+}
+
+export async function getTestTasks(
+  filters: TestTaskFilters = { type: 'MCQ' },
+): Promise<TestTasksResponse['tasks']> {
+  const searchParams = new URLSearchParams()
+
+  if (filters.title) {
+    searchParams.set('title', filters.title)
+  }
+  if (filters.status) {
+    searchParams.set('status', filters.status)
+  }
+  if (filters.maxScoreFrom !== undefined) {
+    searchParams.set('scoreFrom', filters.maxScoreFrom.toString())
+  }
+  if (filters.isMultiple !== undefined) {
+    searchParams.set('isMultiple', filters.isMultiple.toString())
+  }
+  if (filters.sortDirection) {
+    searchParams.set('sortDirection', filters.sortDirection)
+  }
+
+  const query = searchParams.toString()
+  const response = await apiRequest<TestTasksResponse>({
+    method: 'GET',
+    url: `/admin/testTasks${query ? `?${query}` : ''}`,
+  })
+
+  return response.tasks
 }
 
 export async function getDetailedTask(id: OpenTaskId): Promise<DetailedTask> {

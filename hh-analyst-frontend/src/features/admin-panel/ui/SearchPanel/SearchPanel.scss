@@ -16,9 +16,19 @@
   justify-content: flex-start;
 }
 
-.search-panel__create-action {
+.search-panel__create-action,
+.search-panel__filter-action {
   display: flex;
   position: relative;
+}
+
+.search-panel__filter-count {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  transform: translate(40%, -45%);
+  pointer-events: none;
 }
 
 @media (width <= 1024px) {
@@ -40,13 +50,14 @@
     flex-wrap: wrap;
   }
 
-  .search-panel__actions > button,
-  .search-panel__create-action {
+  .search-panel__create-action,
+  .search-panel__filter-action {
     flex: 1;
     min-width: 140px;
   }
 
-  .search-panel__create-action > button {
+  .search-panel__create-action > button,
+  .search-panel__filter-action > button {
     width: 100%;
   }
 }

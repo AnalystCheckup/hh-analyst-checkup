@@ -3,13 +3,23 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 export type UserRole = 'ADMIN' | 'CANDIDATE'
 export type UserStatus = 'PENDING' | 'COMPLETED' | 'INVITED'
 
-export type SessionUser = {
+type BaseSessionUser = {
   firstName: string | null
   lastName: string | null
-  role: UserRole
-  status: UserStatus
   tokenExpiresAt: string
 }
+
+export type SessionAdmin = BaseSessionUser & {
+  role: 'ADMIN'
+  status: 'COMPLETED'
+}
+
+export type SessionCandidate = BaseSessionUser & {
+  role: 'CANDIDATE'
+  status: 'PENDING' | 'COMPLETED' | 'INVITED'
+}
+
+export type SessionUser = SessionAdmin | SessionCandidate
 
 type SessionState = {
   user: SessionUser | null

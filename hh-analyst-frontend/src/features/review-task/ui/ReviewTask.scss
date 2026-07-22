@@ -157,6 +157,16 @@
   &__score {
     max-width: 200px;
   }
+
+  &__reviewer {
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--magritte-color-component-input-background-field-v24-7-0);
+
+    &--disabled {
+      background: var(--magritte-color-component-input-background-state-field-disabled-v24-7-0);
+    }
+  }
 }
 
 .review-editor__edit {

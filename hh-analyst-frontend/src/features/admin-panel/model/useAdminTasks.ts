@@ -4,10 +4,11 @@ import {
   createAndPublishOpenTask,
   editOpenTaskWithFiles,
   getTasks,
+  getTestTasks,
   publishOpenTask,
   saveOpenTaskWithFiles,
 } from '../api/tasks'
-import type { DetailedTask, Task } from '../types'
+import type { DetailedTask, Task, TaskFilters, TaskListItem, Type } from '../types'
 
 import {
   getPublishOpenTaskValues,
@@ -19,7 +20,7 @@ import type { OpenTaskFormValues } from './openTaskTypes'
 import type { OpenTaskId } from '@/shared/types/ids'
 
 export type UseAdminTasksResult = {
-  tasks: Task[]
+  tasks: TaskListItem[]
   isLoading: boolean
   isSaving: boolean
   isPublishing: boolean
@@ -31,8 +32,10 @@ export type UseAdminTasksResult = {
   applyTaskUpdate: (task: Task) => void
 }
 
-export function useAdminTasks(): UseAdminTasksResult {
-  const [tasks, setTasks] = useState<Task[]>([])
+const toOpenTaskListItem = (task: Task): TaskListItem => ({ ...task, type: 'OPEN' })
+
+export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTasksResult {
+  const [tasks, setTasks] = useState<TaskListItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
@@ -44,7 +47,14 @@ export function useAdminTasks(): UseAdminTasksResult {
     const load = async () => {
       try {
         setIsLoading(true)
-        const data: Task[] = await getTasks()
+        const data: TaskListItem[] =
+          taskType === 'OPEN'
+            ? (await getTasks(filters.type === 'OPEN' ? filters : { type: 'OPEN' })).map(
+                toOpenTaskListItem,
+              )
+            : (await getTestTasks(filters.type === 'MCQ' ? filters : { type: 'MCQ' })).map(
+                (task) => ({ ...task, type: 'MCQ' }),
+              )
 
         if (mounted) {
           setTasks(data)
@@ -61,15 +71,19 @@ export function useAdminTasks(): UseAdminTasksResult {
     return () => {
       mounted = false
     }
-  }, [])
+  }, [filters, taskType])
 
   const prependTask = (task: Task) => {
-    setTasks((currentTasks) => [task, ...currentTasks])
+    if (taskType === 'OPEN') {
+      setTasks((currentTasks) => [toOpenTaskListItem(task), ...currentTasks])
+    }
   }
 
   const replaceTask = (updatedTask: Task) => {
     setTasks((currentTasks) =>
-      currentTasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+      currentTasks.map((task) =>
+        task.type === 'OPEN' && task.id === updatedTask.id ? toOpenTaskListItem(updatedTask) : task,
+      ),
     )
   }
 

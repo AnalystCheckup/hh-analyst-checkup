@@ -1,6 +1,15 @@
 import type { Answer } from '../types'
 
+import type { SessionAdmin } from '@/entities/session/session-slice'
 import { toId } from '@/shared/types/ids'
+
+export const reviewerFixture: SessionAdmin = {
+  firstName: 'Мария',
+  lastName: 'Иванова',
+  role: 'ADMIN',
+  status: 'COMPLETED',
+  tokenExpiresAt: '2026-07-10T14:00:00Z',
+}
 
 export const codingAnswer: Answer = {
   answerId: toId(101, 'Answer'),
@@ -51,5 +60,6 @@ export const textAnswer: Answer = {
     score: 4,
     comment: 'Хорошая структура ответа',
     reviewedAt: '2026-07-09T14:00:00Z',
+    reviewer: reviewerFixture,
   },
 }

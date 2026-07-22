@@ -1,8 +1,6 @@
 .table-row {
   border-radius: 12px;
   border: 1px solid var(--magritte-color-stroke-neutral-v24-7-0);
-  cursor: pointer;
-
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease;
@@ -11,4 +9,8 @@
     background-color: #f7f9fc;
     border-color: #c6d4e1;
   }
+}
+
+.table-row--interactive {
+  cursor: pointer;
 }

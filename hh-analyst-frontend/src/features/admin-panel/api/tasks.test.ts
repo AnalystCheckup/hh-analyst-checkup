@@ -3,15 +3,18 @@ import {
   getDetailedTaskHandler,
   getTaskFilesHandler,
   getTasksHandler,
+  getTestTasksHandler,
   uploadTaskFileHandler,
 } from '@tests/msw/handlers'
 import { server } from '@tests/msw/server'
+import { http, HttpResponse } from 'msw'
 
 import {
   createOpenTaskRequestFixture,
   detailedTaskFixture,
   taskIdFixture,
   tasksFixture,
+  testTaskFixture,
   uploadedTaskFileFixture,
 } from '../testing/fixtures'
 import {
@@ -30,6 +33,7 @@ import {
   getDetailedTask,
   getTaskFiles,
   getTasks,
+  getTestTasks,
   saveOpenTask,
   saveOpenTaskWithFiles,
 } from './tasks'
@@ -41,6 +45,70 @@ describe('tasks api', () => {
     const result = await getTasks()
 
     expect(result).toEqual(tasksFixture)
+  })
+
+  it('получает список тестовых задач', async () => {
+    server.use(getTestTasksHandler)
+
+    const result = await getTestTasks()
+
+    expect(result).toEqual([testTaskFixture])
+  })
+
+  it('передаёт фильтры тестовых задач в query-параметрах бэкенда', async () => {
+    let requestUrl = ''
+    server.use(
+      http.get('*/admin/testTasks', ({ request }) => {
+        requestUrl = request.url
+        return HttpResponse.json({ tasks: [testTaskFixture] })
+      }),
+    )
+
+    await getTestTasks({
+      type: 'MCQ',
+      title: 'SQL',
+      status: 'PUBLISHED',
+      maxScoreFrom: 10,
+      isMultiple: false,
+      sortDirection: 'ASC',
+    })
+
+    const searchParams = new URL(requestUrl).searchParams
+    expect(Object.fromEntries(searchParams)).toEqual({
+      title: 'SQL',
+      status: 'PUBLISHED',
+      scoreFrom: '10',
+      isMultiple: 'false',
+      sortDirection: 'ASC',
+    })
+  })
+
+  it('передаёт фильтры открытых задач в query-параметрах', async () => {
+    let requestUrl = ''
+    server.use(
+      http.get('*/admin/openTasks', ({ request }) => {
+        requestUrl = request.url
+        return HttpResponse.json(tasksFixture)
+      }),
+    )
+
+    await getTasks({
+      type: 'OPEN',
+      title: 'SQL',
+      status: 'PUBLISHED',
+      maxScoreFrom: 10,
+      withCoding: false,
+      sortDirection: 'ASC',
+    })
+
+    const searchParams = new URL(requestUrl).searchParams
+    expect(Object.fromEntries(searchParams)).toEqual({
+      title: 'SQL',
+      status: 'PUBLISHED',
+      maxScoreFrom: '10',
+      withCoding: 'false',
+      sortDirection: 'ASC',
+    })
   })
 
   it('получает детальную задачу', async () => {
