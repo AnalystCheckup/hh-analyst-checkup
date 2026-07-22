@@ -4,15 +4,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.candidate.dto.CandidateDashboardResponse;
-import ru.hh.school.analyst.candidate.dto.CandidateDashboardRow;
 import ru.hh.school.analyst.candidate.dto.CandidateSortField;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.exception.InvalidAgeRangeException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
+import ru.hh.school.analyst.candidate.util.CandidateDashboardMapper;
 
 import java.text.Collator;
-import java.time.LocalDate;
-import java.time.Period;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -21,8 +19,11 @@ import java.util.Locale;
 public class DashboardService {
 
   private final UserRepository userRepository;
-  public DashboardService(UserRepository userRepository) {
+  private final CandidateDashboardMapper candidateDashboardMapper;
+
+  public DashboardService(UserRepository userRepository, CandidateDashboardMapper candidateDashboardMapper) {
     this.userRepository = userRepository;
+    this.candidateDashboardMapper = candidateDashboardMapper;
   }
 
   @Transactional(readOnly = true)
@@ -31,7 +32,7 @@ public class DashboardService {
 
     List<CandidateDashboardResponse> candidates = userRepository.findDashboardCandidates(status)
         .stream()
-        .map(this::toResponse)
+        .map(candidateDashboardMapper::toResponse)
         .filter(candidate -> matchesAgeRange(candidate.age(), ageFrom, ageTo))
         .toList();
 
@@ -44,27 +45,6 @@ public class DashboardService {
     return candidates.stream()
         .sorted(comparator)
         .toList();
-  }
-
-  private CandidateDashboardResponse toResponse(CandidateDashboardRow row) {
-    return new CandidateDashboardResponse(
-        row.userId(),
-        row.firstName(),
-        row.lastName(),
-        row.email(),
-        calculateAge(row.birthDate()),
-        row.university(),
-        row.selectionResult(),
-        row.totalScore()
-    );
-  }
-
-  private Integer calculateAge(LocalDate birthDate) {
-    if (birthDate == null) {
-      return null;
-    }
-
-    return Period.between(birthDate, LocalDate.now()).getYears();
   }
 
   private boolean matchesAgeRange(Integer age, Integer ageFrom, Integer ageTo) {
