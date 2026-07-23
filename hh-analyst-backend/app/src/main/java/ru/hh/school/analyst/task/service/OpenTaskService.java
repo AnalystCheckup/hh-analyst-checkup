@@ -49,7 +49,7 @@ public class OpenTaskService {
 
     log.info("Open task created: openTaskId={}, title={}", savedOpenTask.getId(), savedOpenTask.getTitle());
 
-    return OpenTaskDetailsResponse.from(savedOpenTask);
+    return OpenTaskDetailsResponse.from(savedOpenTask, false);
   }
 
   @Transactional(readOnly = true)
@@ -90,7 +90,8 @@ public class OpenTaskService {
   @Transactional(readOnly = true)
   public OpenTaskDetailsResponse getOpenTaskById(Long openTaskId) {
     OpenTask openTask = findOpenTaskOrThrow(openTaskId);
-    return OpenTaskDetailsResponse.from(openTask);
+    boolean hasAssignments = candidateTaskAssignmentRepository.existsByOpenTaskId(openTaskId);
+    return OpenTaskDetailsResponse.from(openTask, hasAssignments);
   }
 
   public OpenTask getByIdOrThrow(Long openTaskId) {
@@ -116,7 +117,7 @@ public class OpenTaskService {
 
     log.info("Open task updated: openTaskId={}", openTask.getId());
 
-    return OpenTaskDetailsResponse.from(openTask);
+    return OpenTaskDetailsResponse.from(openTask, false);
   }
 
   @Transactional
@@ -132,7 +133,7 @@ public class OpenTaskService {
 
     log.info("Open task published: openTaskId={}", openTask.getId());
 
-    return OpenTaskDetailsResponse.from(openTask);
+    return OpenTaskDetailsResponse.from(openTask, false);
   }
 
   @Transactional
@@ -151,7 +152,7 @@ public class OpenTaskService {
 
     log.info("Open task archived: openTaskId={}", openTask.getId());
 
-    return OpenTaskDetailsResponse.from(openTask);
+    return OpenTaskDetailsResponse.from(openTask, false);
   }
 
   @Transactional(readOnly = true)
