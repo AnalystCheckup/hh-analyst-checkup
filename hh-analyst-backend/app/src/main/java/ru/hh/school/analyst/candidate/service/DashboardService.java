@@ -79,20 +79,27 @@ public class DashboardService {
 
   private Comparator<CandidateDashboardResponse> comparatorFor(CandidateSortField sortBy, Sort.Direction sortDirection) {
     return switch (sortBy) {
-      case FULL_NAME -> applyDirection(fullNameComparator(), sortDirection);
+      case FULL_NAME -> fullNameComparator(sortDirection);
       case TOTAL_SCORE -> applyDirection(Comparator.comparingLong(CandidateDashboardResponse::totalScore), sortDirection);
       case UNIVERSITY -> universityComparator(sortDirection);
     };
   }
 
-  private Comparator<CandidateDashboardResponse> fullNameComparator() {
+  private Comparator<CandidateDashboardResponse> fullNameComparator(Sort.Direction sortDirection) {
     // Collator создаётся локально на каждый вызов - javadoc java.text.Collator
     // не гарантирует потокобезопасность, а DashboardService это синглтон-бин,
     // обслуживающий параллельные HTTP-запросы.
     Collator collator = Collator.getInstance(new Locale("ru", "RU"));
     collator.setStrength(Collator.PRIMARY);
 
-    Comparator<String> nameComparator = Comparator.nullsLast(collator::compare);
+    // Направление применяется к самому сравнению значений, а не через .reversed()
+    // поверх nullsLast — иначе разворачивается и порядок null-ов, и незаполненные
+    // ФИО при DESC уезжают наверх вместо того, чтобы остаться внизу (см. universityComparator).
+    Comparator<String> valueComparator = sortDirection == Sort.Direction.DESC
+        ? (left, right) -> collator.compare(right, left)
+        : collator::compare;
+
+    Comparator<String> nameComparator = Comparator.nullsLast(valueComparator);
 
     return Comparator
         .comparing(CandidateDashboardResponse::lastName, nameComparator)
