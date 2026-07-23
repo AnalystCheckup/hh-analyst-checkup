@@ -36,6 +36,9 @@ public class User implements UserDetails {
     @Column(name = "last_name", nullable = true)
     private String lastName;
 
+    @Column(name = "middle_name", length = 255)
+    private String middleName;
+
     @Column(name = "password", nullable = true)
     private String password;
 
@@ -181,5 +184,13 @@ public class User implements UserDetails {
 
     public void setUniversity(String university) {
         this.university = university;
+    }
+
+    public String getMiddleName() {
+        return middleName;
+    }
+
+    public void setMiddleName(String middleName) {
+        this.middleName = middleName;
     }
 }

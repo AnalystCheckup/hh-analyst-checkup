@@ -15,6 +15,7 @@ public class CandidateDashboardMapper {
         row.userId(),
         row.firstName(),
         row.lastName(),
+        row.middleName(),
         row.email(),
         calculateAge(row.birthDate()),
         row.university(),
