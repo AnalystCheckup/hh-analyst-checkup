@@ -1,10 +1,11 @@
-import type { TaskDetailFile, TaskKind } from '../types'
+import type { TaskKind } from '../types'
 
 import {
   getFileAccept,
   getSubmissionFilePolicy,
   MULTIPART_MAX_FILE_SIZE_BYTES,
   validateFile,
+  validateFiles,
 } from '@/shared/lib/files'
 
 export const MAX_ANSWER_FILE_SIZE_MB = 10
@@ -32,7 +33,15 @@ export function hasAllowedExtension(fileName: string, kind: TaskKind): boolean {
 export function getAnswerFileValidationError(
   file: File,
   kind: TaskKind,
-  currentFiles: TaskDetailFile[],
+  currentFilesCount: number,
 ): string | null {
-  return validateFile(file, getSubmissionFilePolicy(kind === 'CODE'), currentFiles.length)
+  return validateFile(file, getSubmissionFilePolicy(kind === 'CODE'), currentFilesCount)
+}
+
+export function getAnswerFilesValidationError(
+  files: readonly File[],
+  kind: TaskKind,
+  currentFilesCount: number,
+): string | null {
+  return validateFiles(files, getSubmissionFilePolicy(kind === 'CODE'), currentFilesCount)
 }

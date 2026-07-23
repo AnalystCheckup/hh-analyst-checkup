@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router'
 import { Box, Button, Flex, Loader, Text } from '@hh.ru/magritte-ui'
 
-import { MOCK_DEADLINE, MOCK_PROGRAM_TITLE } from '../../lib/taskView'
 import { useTasksBoard } from '../../model/useTasksBoard'
 import type { CandidateTask } from '../../types'
 
+import { SubmitTasksDialog } from './SubmitTasksDialog'
 import { TaskListItem } from './TaskListItem'
 import { TasksSummaryCard } from './TasksSummaryCard'
 
@@ -12,10 +12,27 @@ import './TasksBoard.scss'
 
 export function TasksBoard() {
   const navigate = useNavigate()
-  const { tasks, isLoading, error, totalCount, completedCount, handleSubmitAll } = useTasksBoard()
+  const {
+    tasks,
+    isLoading,
+    error,
+    totalCount,
+    completedCount,
+    isAllSubmitted,
+    isSubmitting,
+    submitError,
+    dialogStage,
+    openSubmitDialog,
+    closeSubmitDialog,
+    handleConfirmSubmit,
+  } = useTasksBoard()
 
   const handleTaskAction = (task: CandidateTask) => {
-    void navigate(`/profile/tasks/${task.assignmentId.toString()}`)
+    void navigate(`/profile/tasks/${task.taskId.toString()}`)
+  }
+
+  const handleGoToProfile = () => {
+    void navigate('/profile')
   }
 
   if (isLoading) {
@@ -37,8 +54,8 @@ export function TasksBoard() {
   return (
     <Flex direction="column" gap={30} className="tasks-board">
       <TasksSummaryCard
-        programTitle={MOCK_PROGRAM_TITLE}
-        deadline={MOCK_DEADLINE}
+        programTitle={'Отбор в школу аналитиков 2026'}
+        deadline={'2026-07-11T23:59:00+03:00'}
         completedCount={completedCount}
         totalCount={totalCount}
       />
@@ -59,11 +76,24 @@ export function TasksBoard() {
         )}
       </Flex>
 
-      <Flex className="tasks-board__submit">
-        <Button mode="primary" size="large" stretched onClick={handleSubmitAll}>
-          Отправить все задания
-        </Button>
-      </Flex>
+      {isAllSubmitted ? null : (
+        <Flex className="tasks-board__submit">
+          <Button mode="primary" size="large" stretched onClick={openSubmitDialog}>
+            Отправить все задания
+          </Button>
+        </Flex>
+      )}
+
+      <SubmitTasksDialog
+        stage={dialogStage}
+        completedCount={completedCount}
+        totalCount={totalCount}
+        isSubmitting={isSubmitting}
+        error={submitError}
+        onConfirm={handleConfirmSubmit}
+        onCancel={closeSubmitDialog}
+        onGoToProfile={handleGoToProfile}
+      />
     </Flex>
   )
 }

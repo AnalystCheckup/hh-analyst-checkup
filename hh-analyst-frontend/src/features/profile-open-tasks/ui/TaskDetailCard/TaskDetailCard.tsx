@@ -1,4 +1,5 @@
-import { Box, Flex, Loader, Text } from '@hh.ru/magritte-ui'
+import { useNavigate } from 'react-router'
+import { Box, Button, Flex, Loader, Text } from '@hh.ru/magritte-ui'
 
 import { useTaskDetail } from '../../model/useTaskDetail'
 
@@ -8,15 +9,28 @@ import { TaskMaterialsList } from './TaskMaterialsList'
 
 import './TaskDetailCard.scss'
 
-import type { AssignmentId } from '@/shared/types/ids'
+import type { OpenTaskId } from '@/shared/types/ids'
 
 type TaskDetailCardProps = {
-  assignmentId: AssignmentId
+  openTaskId: OpenTaskId
 }
 
-export function TaskDetailCard({ assignmentId }: TaskDetailCardProps) {
-  const { detail, isLoading, isUploading, deletingId, error, handleUpload, handleDelete } =
-    useTaskDetail(assignmentId)
+export function TaskDetailCard({ openTaskId }: TaskDetailCardProps) {
+  const navigate = useNavigate()
+  const {
+    detail,
+    existingFiles,
+    stagedFiles,
+    isLoading,
+    isSaving,
+    isReadOnly,
+    hasPendingChanges,
+    error,
+    handleAddFiles,
+    handleRemoveExistingFile,
+    handleRemoveStagedFile,
+    handleSave,
+  } = useTaskDetail(openTaskId)
 
   if (isLoading) {
     return (
@@ -34,6 +48,14 @@ export function TaskDetailCard({ assignmentId }: TaskDetailCardProps) {
     )
   }
 
+  const handleSaveClick = () => {
+    void handleSave().then((saved) => {
+      if (saved) {
+        void navigate('/profile/tasks')
+      }
+    })
+  }
+
   return (
     <Flex direction="column" gap={24} className="task-detail-card">
       <TaskDetailHeader detail={detail} />
@@ -48,12 +70,28 @@ export function TaskDetailCard({ assignmentId }: TaskDetailCardProps) {
 
       <TaskAnswerUpload
         kind={detail.kind}
-        files={detail.answerFiles}
-        isUploading={isUploading}
-        deletingId={deletingId}
-        onUpload={handleUpload}
-        onDelete={handleDelete}
+        existingFiles={existingFiles}
+        stagedFiles={stagedFiles}
+        isSaving={isSaving}
+        isReadOnly={isReadOnly}
+        onAddFiles={handleAddFiles}
+        onRemoveExistingFile={handleRemoveExistingFile}
+        onRemoveStagedFile={handleRemoveStagedFile}
       />
+
+      {!isReadOnly && (
+        <Flex justify="end">
+          <Button
+            mode="primary"
+            size="large"
+            loading={isSaving}
+            disabled={isSaving || !hasPendingChanges}
+            onClick={handleSaveClick}
+          >
+            Сохранить
+          </Button>
+        </Flex>
+      )}
     </Flex>
   )
 }

@@ -1,7 +1,8 @@
 import { Flex, Text } from '@hh.ru/magritte-ui'
 
+import { getStagedFileKey } from '../../lib/answerFiles'
 import { ANSWER_ACCEPT, ANSWER_UPLOAD_HINT } from '../../lib/taskAnswerValidation'
-import type { TaskDetailFile, TaskKind } from '../../types'
+import type { AnswerFile, TaskKind } from '../../types'
 
 import type { FileId } from '@/shared/types/ids'
 import { FileItem } from '@/shared/ui/FileItem'
@@ -9,20 +10,24 @@ import { FileUpload } from '@/shared/ui/FileUpload'
 
 type TaskAnswerUploadProps = {
   kind: TaskKind
-  files: TaskDetailFile[]
-  isUploading: boolean
-  deletingId: FileId | null
-  onUpload: (file: File) => void
-  onDelete: (fileId: FileId) => void
+  existingFiles: AnswerFile[]
+  stagedFiles: File[]
+  isSaving: boolean
+  isReadOnly: boolean
+  onAddFiles: (files: File[]) => void
+  onRemoveExistingFile: (fileId: FileId) => void
+  onRemoveStagedFile: (file: File) => void
 }
 
 export function TaskAnswerUpload({
   kind,
-  files,
-  isUploading,
-  deletingId,
-  onUpload,
-  onDelete,
+  existingFiles,
+  stagedFiles,
+  isSaving,
+  isReadOnly,
+  onAddFiles,
+  onRemoveExistingFile,
+  onRemoveStagedFile,
 }: TaskAnswerUploadProps) {
   return (
     <Flex direction="column" gap={20}>
@@ -30,28 +35,43 @@ export function TaskAnswerUpload({
         Ответ на задание
       </Text>
 
-      <FileUpload
-        accept={ANSWER_ACCEPT[kind]}
-        hint={ANSWER_UPLOAD_HINT[kind]}
-        isLoading={isUploading}
-        disabled={isUploading}
-        onFilesSelected={([file]) => {
-          if (file) {
-            onUpload(file)
-          }
-        }}
-      />
+      {isReadOnly ? (
+        <Text style="secondary">Задание отправлено на проверку, изменить ответ уже нельзя.</Text>
+      ) : (
+        <FileUpload
+          accept={ANSWER_ACCEPT[kind]}
+          hint={ANSWER_UPLOAD_HINT[kind]}
+          disabled={isSaving}
+          onFilesSelected={onAddFiles}
+        />
+      )}
 
-      {files.length > 0 ? (
+      {existingFiles.length > 0 || stagedFiles.length > 0 ? (
         <Flex direction="column">
-          {files.map((file) => (
+          {existingFiles.map((file) => (
             <FileItem
               key={file.id}
-              file={{ name: file.originalName, sizeBytes: file.sizeBytes, url: file.url }}
-              isDeleting={deletingId === file.id}
-              onDelete={() => {
-                onDelete(file.id)
-              }}
+              file={{ name: file.originalName, url: file.url }}
+              {...(isReadOnly
+                ? {}
+                : {
+                    onDelete: () => {
+                      onRemoveExistingFile(file.id)
+                    },
+                  })}
+            />
+          ))}
+          {stagedFiles.map((file) => (
+            <FileItem
+              key={getStagedFileKey(file)}
+              file={{ name: file.name, sizeBytes: file.size }}
+              {...(isReadOnly
+                ? {}
+                : {
+                    onDelete: () => {
+                      onRemoveStagedFile(file)
+                    },
+                  })}
             />
           ))}
         </Flex>

@@ -1,8 +1,25 @@
 import { Box, Flex, ProgressBar, Text } from '@hh.ru/magritte-ui'
 
-import { formatDeadline } from '../../lib/taskView'
-
 import './TasksSummaryCard.scss'
+
+function formatDeadline(dateString: string): string {
+  const date = new Date(dateString)
+
+  const datePart = new Intl.DateTimeFormat('ru-RU', {
+    timeZone: 'Europe/Moscow',
+    day: 'numeric',
+    month: 'long',
+  }).format(date)
+
+  const timePart = new Intl.DateTimeFormat('ru-RU', {
+    timeZone: 'Europe/Moscow',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date)
+
+  return `${datePart}, ${timePart} по МСК`
+}
 
 type TasksSummaryCardProps = {
   programTitle: string

@@ -1,8 +1,21 @@
-import type { AssignmentOpenTaskResponse, CandidateTask, TaskKind } from '../types'
+import type { AnswerStatus } from '../api/tasks.api'
+import type { AssignmentOpenTaskResponse, CandidateTask, TaskKind, TaskStatus } from '../types'
 
-import { MOCK_TASK_DESCRIPTION, MOCK_TASK_META } from './taskView'
+function toTaskStatus(answerStatus: AnswerStatus | null): TaskStatus {
+  if (answerStatus === 'SUBMITTED') {
+    return 'SUBMITTED'
+  }
+  if (answerStatus === 'DRAFT') {
+    return 'IN_PROGRESS'
+  }
 
-export function mapAssignedTaskToCandidateTask(dto: AssignmentOpenTaskResponse): CandidateTask {
+  return 'NOT_STARTED'
+}
+
+export function mapAssignedTaskToCandidateTask(
+  dto: AssignmentOpenTaskResponse,
+  answerStatus: AnswerStatus | null,
+): CandidateTask {
   const kind: TaskKind = dto.openTaskResponse.withCoding ? 'CODE' : 'WRITTEN'
 
   return {
@@ -11,8 +24,6 @@ export function mapAssignedTaskToCandidateTask(dto: AssignmentOpenTaskResponse):
     kind,
     title: dto.openTaskResponse.title,
     maxScore: dto.openTaskResponse.maxScore,
-    meta: MOCK_TASK_META[kind],
-    description: MOCK_TASK_DESCRIPTION[kind],
-    status: 'NOT_STARTED',
+    status: toTaskStatus(answerStatus),
   }
 }
