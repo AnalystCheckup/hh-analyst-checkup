@@ -16,6 +16,8 @@ public interface CandidateTaskAssignmentRepository extends JpaRepository<Candida
 
   Optional<CandidateTaskAssignment> findByAccountUserIdAndOpenTaskId(Long accountUserId, Long openTaskId);
 
+  boolean existsByOpenTaskId(Long openTaskId);
+
   List<CandidateTaskAssignment> findAllByAccountUserId(Long accountUserId);
 
   Optional<CandidateTaskAssignment> findByIdAndAccountUserId(Long assignmentId, Long accountUserId);

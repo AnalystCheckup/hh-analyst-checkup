@@ -36,8 +36,9 @@ public class DashboardController {
       summary = "Получить список абитуриентов",
       description = """
           Возвращает кандидатов с email, результатом отбора и суммарным баллом за проверенные задания.
-          Поддерживает фильтрацию по результату отбора и сортировку по ФИО или суммарному баллу.
-          Без параметров возвращает всех кандидатов, отсортированных по ФИО. Требует роль ADMIN.
+          Поддерживает фильтрацию по результату отбора и по диапазону возраста, а также сортировку по ФИО,
+          суммарному баллу или названию ВУЗа.
+          Без параметров возвращает всех кандидатов, отсортированных по суммарному баллу по убыванию. Требует роль ADMIN.
           """
   )
   @ApiResponses({
@@ -59,12 +60,12 @@ public class DashboardController {
       @Parameter(description = "Фильтр по результату отбора: PASS, REJECT или PENDING. Если не указан — возвращаются все кандидаты")
       SelectionResult status,
 
-      @RequestParam(required = false, defaultValue = "FULL_NAME")
-      @Parameter(description = "Поле сортировки: FULL_NAME (по фамилии и имени) или TOTAL_SCORE (по суммарному баллу) или UNIVERSITY (по названию ВУЗа). По умолчанию FULL_NAME")
+      @RequestParam(required = false, defaultValue = "TOTAL_SCORE")
+      @Parameter(description = "Поле сортировки: FULL_NAME (по фамилии и имени) или TOTAL_SCORE (по суммарному баллу) или UNIVERSITY (по названию ВУЗа). По умолчанию TOTAL_SCORE")
       CandidateSortField sortBy,
 
-      @RequestParam(required = false, defaultValue = "ASC")
-      @Parameter(description = "Направление сортировки: ASC или DESC. Учитывается только если задан sortBy")
+      @RequestParam(required = false, defaultValue = "DESC")
+      @Parameter(description = "Направление сортировки: ASC или DESC. Учитывается только если задан sortBy. По умолчанию DESC")
       Sort.Direction sortDirection,
 
       @RequestParam(required = false)
