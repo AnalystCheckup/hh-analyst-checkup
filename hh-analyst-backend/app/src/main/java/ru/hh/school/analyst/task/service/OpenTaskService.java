@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
 import ru.hh.school.analyst.task.dto.openTask.CreateOpenTaskRequest;
 import ru.hh.school.analyst.task.dto.openTask.OpenTaskDetailsResponse;
 import ru.hh.school.analyst.task.dto.openTask.OpenTaskShortResponse;
@@ -27,9 +28,11 @@ public class OpenTaskService {
   private static final Logger log = LoggerFactory.getLogger(OpenTaskService.class);
 
   private final OpenTaskRepository openTaskRepository;
+  private final CandidateTaskAssignmentRepository candidateTaskAssignmentRepository;
 
-  public OpenTaskService(OpenTaskRepository openTaskRepository) {
+  public OpenTaskService(OpenTaskRepository openTaskRepository, CandidateTaskAssignmentRepository candidateTaskAssignmentRepository) {
     this.openTaskRepository = openTaskRepository;
+    this.candidateTaskAssignmentRepository = candidateTaskAssignmentRepository;
   }
 
   @Transactional
@@ -138,6 +141,10 @@ public class OpenTaskService {
 
     if (!openTask.isPublished()) {
       throw new TaskValidationException("Only open tasks in PUBLISHED status can be archived");
+    }
+
+    if (candidateTaskAssignmentRepository.existsByOpenTaskId(openTaskId)) {
+      throw new TaskValidationException("Open task cannot be archived after it has been assigned to candidates");
     }
 
     openTask.archive();
