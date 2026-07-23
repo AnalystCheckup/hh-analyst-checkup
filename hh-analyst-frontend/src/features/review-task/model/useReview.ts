@@ -6,11 +6,13 @@ import {
   createReview,
   getAllAnswersOfUser,
   getCandidateSelectionResult,
+  getTaskFiles,
 } from '../api/review'
 import { getReviewErrorMessage } from '../lib/getReviewErrorMessage'
 import type { ReviewCandidate, ReviewRequest } from '../types'
 
 import type { AnswerId, CandidateId } from '@/shared/types/ids'
+import type { SelectionResult } from '@/shared/types/selectionResult'
 
 type ReviewForm = { score: string; comment: string }
 const EMPTY_FORM: ReviewForm = { score: '', comment: '' }
@@ -39,10 +41,18 @@ export function useReview(candidateId: CandidateId | null) {
         getAllAnswersOfUser(candidateId),
         getCandidateSelectionResult(candidateId),
       ])
+      const answers = Array.isArray(data.answers) ? data.answers : []
+      const answersWithTaskFiles = await Promise.all(
+        answers.map(async (answer) =>
+          Array.isArray(answer.taskFiles)
+            ? answer
+            : { ...answer, taskFiles: await getTaskFiles(answer.openTaskId) },
+        ),
+      )
       const normalizedCandidate = {
         ...data,
         selectionResult,
-        answers: Array.isArray(data.answers) ? data.answers : [],
+        answers: answersWithTaskFiles,
       }
       setCandidate(normalizedCandidate)
       const firstAnswer = normalizedCandidate.answers[0] ?? null
@@ -92,6 +102,11 @@ export function useReview(candidateId: CandidateId | null) {
     )
     setSaveError(null)
     setIsSaved(false)
+  }
+
+  const updateSelectionResult = (selectionResult: SelectionResult) => {
+    setCandidate((current) => (current === null ? current : { ...current, selectionResult }))
+    setCompleteError(null)
   }
 
   const updateForm = (values: Partial<ReviewForm>) => {
@@ -179,6 +194,7 @@ export function useReview(candidateId: CandidateId | null) {
     formError,
     loadCandidate,
     selectAnswer,
+    updateSelectionResult,
     updateForm,
     saveReview,
     completeCandidateReview,

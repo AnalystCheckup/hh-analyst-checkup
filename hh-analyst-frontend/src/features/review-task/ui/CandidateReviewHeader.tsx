@@ -1,13 +1,27 @@
-import { Avatar, Button, Flex, Tag, Text, useBreakpoint } from '@hh.ru/magritte-ui'
+import {
+  Avatar,
+  Box,
+  Button,
+  Flex,
+  Link,
+  ProgressBar,
+  Text,
+  useBreakpoint,
+} from '@hh.ru/magritte-ui'
+import { ArrowLeftOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import { getCandidatePresentation } from '../lib/candidatePresentation'
 import type { ReviewCandidate } from '../types'
+
+import { CandidateSelectionResult } from '@/features/admin-users'
+import type { SelectionResult } from '@/shared/types/selectionResult'
 
 type Props = {
   candidate: ReviewCandidate
   reviewedCount: number
   isReviewCompleted: boolean
   canCompleteReview: boolean
+  onSelectionResultChange: (selectionResult: SelectionResult) => void
   onComplete: () => void
   onBack: () => void
 }
@@ -17,10 +31,12 @@ export function CandidateReviewHeader({
   reviewedCount,
   isReviewCompleted,
   canCompleteReview,
+  onSelectionResultChange,
   onComplete,
   onBack,
 }: Props) {
   const { isMobile } = useBreakpoint()
+  const answersCount = candidate.answers.length
   const { displayName, initials } = getCandidatePresentation({
     firstName: candidate.firstName,
     lastName: candidate.lastName,
@@ -43,48 +59,54 @@ export function CandidateReviewHeader({
           {candidate.email && candidate.email !== displayName ? (
             <Text style="primary">{candidate.email}</Text>
           ) : null}
-          <Flex gap={8} wrap="wrap" className="review-task__stats">
-            <Tag size="medium" style="neutral">
-              Ответов: {candidate.answers.length}
-            </Tag>
-            {reviewedCount > 0 ? (
-              <Tag size="medium" style="positive">
-                Проверено: {reviewedCount}
-              </Tag>
-            ) : null}
-            {isReviewCompleted ? (
-              <Tag
-                size="medium"
-                style={candidate.selectionResult === 'PASS' ? 'positive' : 'negative'}
-              >
-                Ревью завершено · {candidate.selectionResult === 'PASS' ? 'Прошел' : 'Отклонен'}
-              </Tag>
-            ) : null}
+          <Flex gap={8} align="center" wrap="wrap" className="review-task__progress">
+            <Box width={160}>
+              <ProgressBar
+                progress={reviewedCount}
+                max={Math.max(answersCount, 1)}
+                style="accent"
+                aria-label="Прогресс проверки ответов"
+              />
+            </Box>
+            <Text typography="label-2-regular" noWrap>
+              {reviewedCount} из {answersCount} проверено
+            </Text>
           </Flex>
         </Flex>
       </Flex>
 
-      <Flex gap={8} wrap="wrap" justify={!isMobile ? 'flex-end' : 'flex-start'}>
-        {!isReviewCompleted ? (
+      <Flex
+        direction="column"
+        gap={12}
+        align={!isMobile ? 'flex-end' : 'flex-start'}
+        className="review-task__controls"
+      >
+        <Link
+          Element="button"
+          mode="secondary"
+          style="neutral"
+          iconLeft={<ArrowLeftOutlinedSize24 />}
+          onClick={onBack}
+        >
+          Назад к кандидатам
+        </Link>
+        <Flex gap={8} align="center" wrap="wrap">
+          <CandidateSelectionResult
+            userId={candidate.candidateId}
+            selectionResult={candidate.selectionResult}
+            onChange={onSelectionResultChange}
+          />
           <Button
             mode="primary"
             style="accent"
-            size="small"
-            disabled={!canCompleteReview}
+            size="medium"
+            disabled={!canCompleteReview || isReviewCompleted}
             onClick={onComplete}
             aria-label="Завершить ревью кандидата"
           >
             Завершить ревью
           </Button>
-        ) : null}
-        <Button
-          mode="secondary"
-          size="small"
-          onClick={onBack}
-          aria-label="Вернуться к списку кандидатов"
-        >
-          Назад к кандидатам
-        </Button>
+        </Flex>
       </Flex>
     </Flex>
   )

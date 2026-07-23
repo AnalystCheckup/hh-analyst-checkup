@@ -39,6 +39,7 @@ export type Answer = {
   answerStatus: 'DRAFT' | 'SUBMITTED' | 'DELETED'
   submittedAt: string
   review: Review | null
+  taskFiles: File[]
   files: File[]
 }
 

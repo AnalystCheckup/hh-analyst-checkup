@@ -35,11 +35,25 @@ describe('ReviewEditor', () => {
     expect(condition).toHaveTextContent('Первая строка Вторая строка')
   })
 
+  it('показывает приложенные файлы, даже если текст условия отсутствует', () => {
+    renderWithProviders(
+      <ReviewEditor {...defaultProps} answer={{ ...codingAnswer, conditionText: '' }} />,
+    )
+
+    expect(screen.getByLabelText('Скачать файл dataset.csv')).toBeInTheDocument()
+    expect(screen.queryByText('Условие задания не указано')).not.toBeInTheDocument()
+  })
+
   it('показывает кодинговый ответ отдельным файловым блоком', () => {
     renderWithProviders(<ReviewEditor {...defaultProps} answer={codingAnswer} />)
 
     expect(screen.getByText('SQL с кодом')).toBeInTheDocument()
     expect(screen.getByText('С кодом')).toBeInTheDocument()
+    expect(screen.getByText('dataset.csv')).toBeInTheDocument()
+    expect(screen.getByLabelText('Скачать файл dataset.csv')).toHaveAttribute(
+      'href',
+      '/files/dataset.csv',
+    )
     expect(screen.getByText('Файлы ответа')).toBeInTheDocument()
     expect(screen.getByText('Объяснение решения')).toBeInTheDocument()
     expect(screen.getByText('Код решения')).toBeInTheDocument()
@@ -126,6 +140,7 @@ describe('ReviewEditor', () => {
           taskTitle: '',
           conditionText: '',
           markingScheme: '',
+          taskFiles: [],
           files: [],
         }}
       />,

@@ -23,6 +23,14 @@ export const codingAnswer: Answer = {
   answerStatus: 'SUBMITTED',
   submittedAt: '2026-07-09T12:00:00Z',
   review: null,
+  taskFiles: [
+    {
+      id: toId(400, 'File'),
+      originalName: 'dataset.csv',
+      uploadedAt: '2026-07-09T11:00:00Z',
+      url: '/files/dataset.csv',
+    },
+  ],
   files: [
     {
       id: toId(401, 'File'),

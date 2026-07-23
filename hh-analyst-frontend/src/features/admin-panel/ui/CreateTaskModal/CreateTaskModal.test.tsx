@@ -87,7 +87,7 @@ describe('CreateTaskModal', () => {
     expect(screen.getByText('Файлы')).toBeInTheDocument()
     expect(screen.getByText('Максимальный балл')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Сохранить как черновик' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Создать задание' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Опубликовать' })).toBeInTheDocument()
   })
 
   it('рендерит заглушку тестовой задачи без футера', () => {

@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { reviewerFixture } from '../testing/fixtures'
-import type { AnswersOfUser, CandidateSelectionResult, Review } from '../types'
+import type { AnswersOfUser, CandidateSelectionResult, File, Review } from '../types'
 
 import { useReview } from './useReview'
 
@@ -33,6 +33,7 @@ const candidateFixture: AnswersOfUser = {
       answerStatus: 'SUBMITTED',
       submittedAt: '2026-07-09T12:00:00Z',
       review: null,
+      taskFiles: [],
       files: [
         {
           id: toId(401, 'File'),
@@ -86,6 +87,35 @@ describe('useReview', () => {
     })
     expect(result.current.isSaved).toBe(true)
     expect(result.current.selectedAnswer?.review).toEqual(savedReview)
+  })
+
+  it('догружает файлы условия для ответа старой версии API', async () => {
+    const taskFile: File = {
+      id: toId(405, 'File'),
+      originalName: 'Данные для SQL-отчёта.csv',
+      uploadedAt: '2026-07-09T11:00:00Z',
+      url: '/files/task-dataset.csv',
+    }
+    const legacyCandidate = {
+      ...candidateFixture,
+      answers: candidateFixture.answers.map((answer) => ({ ...answer, taskFiles: undefined })),
+    } as unknown as AnswersOfUser
+
+    mockApiRequest
+      .mockResolvedValueOnce(legacyCandidate)
+      .mockResolvedValueOnce([{ userId: 21, selectionResult: 'PENDING' }])
+      .mockResolvedValueOnce([taskFile])
+
+    const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
+
+    await waitFor(() => {
+      expect(result.current.selectedAnswer?.taskFiles).toEqual([taskFile])
+    })
+
+    expect(mockApiRequest).toHaveBeenLastCalledWith({
+      method: 'GET',
+      url: '/tasks/301/files',
+    })
   })
 
   it('завершает полностью проверенного кандидата и блокирует дальнейшее сохранение', async () => {

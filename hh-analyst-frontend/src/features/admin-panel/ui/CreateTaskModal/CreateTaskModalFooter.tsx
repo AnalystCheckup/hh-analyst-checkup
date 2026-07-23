@@ -39,12 +39,12 @@ export function CreateTaskModalFooter({
           <Button
             mode="primary"
             style="accent"
-            aria-label="Создать задание"
+            aria-label="Опубликовать"
             disabled={isSubmitting}
             loading={isPublishing}
             onClick={onSubmit}
           >
-            Создать задание
+            Опубликовать
           </Button>
         }
       />
