@@ -40,10 +40,13 @@ public record OpenTaskDetailsResponse(
     Instant publishedAt,
 
     @Schema(description = "Дата архивации открытого задания", example = "2026-06-08T16:00:00Z")
-    Instant archivedAt
+    Instant archivedAt,
+
+    @Schema(description = "Признак того, что задание уже назначено хотя бы одному кандидату", example = "false")
+    Boolean hasAssignments
 ) {
 
-  public static OpenTaskDetailsResponse from(OpenTask openTask) {
+  public static OpenTaskDetailsResponse from(OpenTask openTask, boolean hasAssignments) {
     return new OpenTaskDetailsResponse(
         openTask.getId(),
         openTask.getTitle(),
@@ -55,7 +58,8 @@ public record OpenTaskDetailsResponse(
         openTask.getCreatedAt(),
         openTask.getUpdatedAt(),
         openTask.getPublishedAt(),
-        openTask.getArchivedAt()
+        openTask.getArchivedAt(),
+        hasAssignments
     );
   }
 }
