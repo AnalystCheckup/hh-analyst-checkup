@@ -9,13 +9,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskResponse;
+import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskShortResponse;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskResponse;
+import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskShortResponse;
 
 import java.util.List;
 
@@ -38,7 +40,7 @@ public class CandidateTaskController {
   @ApiResponse(
       responseCode = "200",
       description = "Список назначенных заданий",
-      content = @Content(array = @ArraySchema(schema = @Schema(implementation = CandidateOpenTaskResponse.class)))
+      content = @Content(array = @ArraySchema(schema = @Schema(implementation = AssignmentOpenTaskShortResponse.class)))
   )
   @ApiResponse(
       responseCode = "401",
@@ -46,10 +48,35 @@ public class CandidateTaskController {
       content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @GetMapping("/assigned")
-  public ResponseEntity<List<AssignmentOpenTaskResponse>> getAssignedTasks(
+  public ResponseEntity<List<AssignmentOpenTaskShortResponse>> getAssignedTasks(
       @AuthenticationPrincipal User user
   ) {
-    List<AssignmentOpenTaskResponse> tasks = assignmentService.getAssignedOpenTasks(user.getId());
+    List<AssignmentOpenTaskShortResponse> tasks = assignmentService.getAssignedOpenTasks(user.getId());
     return ResponseEntity.ok(tasks);
+  }
+
+  @Operation(
+      summary = "Получить назначенное открытое задание по id задания"
+  )
+  @ApiResponse(
+      responseCode = "200",
+      content = @Content(schema = @Schema(implementation = AssignmentOpenTaskResponse.class))
+  )
+  @ApiResponse(
+      responseCode = "401",
+      description = "Не аутентифицирован",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+  )
+  @ApiResponse(
+      responseCode = "404",
+      description = "Не найдена задача",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+  )
+  @GetMapping("/assigned/openTasks/{openTaskId}")
+  public ResponseEntity<AssignmentOpenTaskResponse> getAssignedOpenTaskTask(
+      @AuthenticationPrincipal User user,
+      @PathVariable Long openTaskId
+  ) {
+    return ResponseEntity.ok(assignmentService.getAssignedOpenTask(user.getId(), openTaskId));
   }
 }

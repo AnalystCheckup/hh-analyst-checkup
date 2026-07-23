@@ -62,7 +62,7 @@ public class OpenTaskFileService {
       return;
     }
 
-    openTaskService.ensureOpenTaskIsPublished(taskId);
-    assignmentService.ensureAssignedToUser(taskId, user.getId());
+    openTaskService.getPublishedOpenTaskByIdOrThrow(taskId);
+    assignmentService.getAssignmentByOpenTaskIdAndUserIdOrThrow(taskId, user.getId());
   }
 }
