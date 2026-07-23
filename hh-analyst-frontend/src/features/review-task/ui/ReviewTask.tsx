@@ -79,6 +79,7 @@ export function ReviewTask({ candidateId }: Props) {
           reviewedCount={reviewedCount}
           isReviewCompleted={review.isReviewCompleted}
           canCompleteReview={review.canCompleteReview}
+          onSelectionResultChange={review.updateSelectionResult}
           onComplete={() => {
             setIsCompleteModalOpen(true)
           }}

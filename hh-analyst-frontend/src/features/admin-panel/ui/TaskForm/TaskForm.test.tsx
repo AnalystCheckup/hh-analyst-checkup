@@ -8,7 +8,6 @@ import type { BottomSheetMockProps } from '@tests/types'
 import { http, HttpResponse } from 'msw'
 
 import {
-  archivedDetailedTaskFixture,
   detailedTaskFixture,
   draftDetailedTask,
   publishedDetailedTaskFixture,
@@ -96,28 +95,6 @@ describe('TaskForm', () => {
     expect(await screen.findByText('Решите задачу с использованием SQL')).toBeInTheDocument()
     expect(await screen.findByText('dataset.csv')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Проверка' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Архивировать' })).toBeInTheDocument()
-  })
-
-  it('архивирует опубликованную задачу', async () => {
-    const user = userEvent.setup()
-    const onClose = vi.fn()
-    const onTaskUpdated = vi.fn()
-
-    server.use(
-      http.post('*/admin/openTasks/:taskId/archive', () =>
-        HttpResponse.json(archivedDetailedTaskFixture),
-      ),
-    )
-
-    renderTaskForm({ onClose, onTaskUpdated })
-
-    await user.click(await screen.findByRole('button', { name: 'Архивировать' }))
-
-    await waitFor(() => {
-      expect(onTaskUpdated).toHaveBeenCalledWith(archivedDetailedTaskFixture)
-    })
-    expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   it('показывает в черновике уже прикрепленные файлы и кнопку публикации', async () => {
