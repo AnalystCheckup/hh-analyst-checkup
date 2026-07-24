@@ -21,6 +21,8 @@ describe('getCandidates', () => {
       status: 'PASS',
       sortBy: 'TOTAL_SCORE',
       sortDirection: 'DESC',
+      ageFrom: 18,
+      ageTo: 25,
     })
 
     const requestParams = new URL(requestUrl).searchParams
@@ -28,6 +30,8 @@ describe('getCandidates', () => {
     expect(requestParams.getAll('status')).toEqual(['PASS'])
     expect(requestParams.getAll('sortBy')).toEqual(['TOTAL_SCORE'])
     expect(requestParams.getAll('sortDirection')).toEqual(['DESC'])
+    expect(requestParams.getAll('ageFrom')).toEqual(['18'])
+    expect(requestParams.getAll('ageTo')).toEqual(['25'])
   })
 
   it('преобразует отсутствующий результат отбора в PENDING', async () => {

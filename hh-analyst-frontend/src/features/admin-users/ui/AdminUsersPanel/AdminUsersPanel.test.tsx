@@ -51,6 +51,8 @@ vi.mock('../../model/useCandidatesFilters', () => ({
     status: undefined,
     sortBy: undefined,
     sortDirection: 'ASC',
+    ageFrom: undefined,
+    ageTo: undefined,
     updateParams,
   }),
 }))
@@ -59,12 +61,14 @@ vi.mock('../CandidateFilters/CandidateFilters', () => ({
   CandidatesFilters: ({
     onStatusChange,
     onSortChange,
+    onAgeChange,
   }: {
     onStatusChange: (status: 'PENDING' | 'PASS' | 'REJECT' | undefined) => void
     onSortChange: (
-      sortBy: 'FULL_NAME' | 'TOTAL_SCORE' | undefined,
+      sortBy: 'FULL_NAME' | 'TOTAL_SCORE' | 'UNIVERSITY' | undefined,
       sortDirection: 'ASC' | 'DESC',
     ) => void
+    onAgeChange: (ageFrom: number | undefined, ageTo: number | undefined) => void
   }) => (
     <div>
       <button
@@ -90,6 +94,14 @@ vi.mock('../CandidateFilters/CandidateFilters', () => ({
         }}
       >
         sort-none
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          onAgeChange(18, 25)
+        }}
+      >
+        age-18-25
       </button>
     </div>
   ),
@@ -192,6 +204,19 @@ describe('AdminUsersPanel', () => {
     expect(updateParams).toHaveBeenCalledWith({
       sortBy: undefined,
       sortDirection: undefined,
+    })
+  })
+
+  it('обновляет query-параметры диапазона возраста', async () => {
+    const user = userEvent.setup()
+
+    renderAdminUsersPanel()
+
+    await user.click(screen.getByRole('button', { name: 'age-18-25' }))
+
+    expect(updateParams).toHaveBeenCalledWith({
+      ageFrom: 18,
+      ageTo: 25,
     })
   })
 })

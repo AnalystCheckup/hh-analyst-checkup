@@ -5,8 +5,12 @@ import type { ApiErrorResponse } from '@/shared/api'
 export const adminProfileUserFixture: SessionUser = {
   firstName: 'Вася',
   lastName: 'Пупкин',
+  middleName: null,
   role: 'ADMIN',
   status: 'COMPLETED',
+  birthDate: null,
+  age: null,
+  university: null,
   tokenExpiresAt: '2030-01-01T00:00:00.000Z',
 }
 

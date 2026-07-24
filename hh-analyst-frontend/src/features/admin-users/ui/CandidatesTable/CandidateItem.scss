@@ -6,6 +6,10 @@
     min-width: 0;
   }
 
+  &__details {
+    min-width: 0;
+  }
+
   &:hover &__open,
   &__open:focus-within {
     opacity: 1;
