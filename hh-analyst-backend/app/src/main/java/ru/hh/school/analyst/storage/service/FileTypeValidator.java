@@ -19,7 +19,7 @@ public class FileTypeValidator {
     private static final Tika TIKA = new Tika();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    /**
+  /**
      * Возвращает MIME-тип, определённый Tika по содержимому файла — доверять
      * MultipartFile.getContentType() (заголовок из запроса клиента) нельзя.
      */
