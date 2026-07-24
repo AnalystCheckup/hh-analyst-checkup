@@ -1,7 +1,6 @@
 package ru.hh.school.analyst.assignment.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -18,9 +17,6 @@ import ru.hh.school.analyst.assignment.dto.AssignmentTestResponse;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskShortResponse;
-
-import java.util.List;
 
 @Tag(name = "Задания кандидата", description = "Просмотр назначенных заданий")
 @RestController
@@ -33,7 +29,6 @@ public class CandidateTaskController {
     this.assignmentService = assignmentService;
   }
 
-  // TODO: добавить эндпоинт для MCQ заданий
   @Operation(
       summary = "Получить список назначенных заданий",
       description = "Возвращает список заданий, назначенных текущему кандидату"
@@ -60,7 +55,7 @@ public class CandidateTaskController {
       summary = "Получить назначенный тест с вопросами и начать выполнение"
   )
   @ApiResponse(responseCode = "200", description = "Тест получен",
-              content = @Content(schema = @Schema(implementation = AssignmentTestResponse.class)))
+      content = @Content(schema = @Schema(implementation = AssignmentTestResponse.class)))
   @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(responseCode = "404", description = "Тест не найден",

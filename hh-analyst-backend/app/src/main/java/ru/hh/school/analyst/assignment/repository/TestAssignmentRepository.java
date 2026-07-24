@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TestAssignmentRepository extends JpaRepository<TestAssignment, Long> {
-  boolean existsByAccountUserIdAndStatusIn(Long accountUserId, Collection<TestAssignmentStatus> statuses);
+  boolean existsByAccountUserId(Long accountUserId);
 
   List<TestAssignment> findAllByAccountUserId(Long id);
 

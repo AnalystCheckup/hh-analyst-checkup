@@ -15,6 +15,7 @@ import ru.hh.school.analyst.assignment.entity.TestAssignmentStatus;
 import ru.hh.school.analyst.assignment.entity.TestTaskAssignment;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentConflictException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
+import ru.hh.school.analyst.assignment.exception.TestIsFinishedException;
 import ru.hh.school.analyst.assignment.mapper.TestAssignmentMapper;
 import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
 import ru.hh.school.analyst.assignment.repository.TestAssignmentRepository;
@@ -43,9 +44,6 @@ import java.util.List;
 public class CandidateTaskAssignmentService {
 
   private static final Logger logger = LoggerFactory.getLogger(CandidateTaskAssignmentService.class);
-
-  private static final List<TestAssignmentStatus> ACTIVE_STATUSES =
-      List.of(TestAssignmentStatus.ASSIGNED, TestAssignmentStatus.IN_PROGRESS);
 
   private final CandidateTaskAssignmentRepository openTaskAssignmentRepository;
   private final TestAssignmentRepository testAssignmentRepository;
@@ -86,7 +84,6 @@ public class CandidateTaskAssignmentService {
     this.testAssignmentMapper = testAssignmentMapper;
   }
 
-
   @Transactional
   public void assignTasksIfNeeded(User candidate) {
     SettingsSnapshot settings = settingService.getSettings();
@@ -101,10 +98,9 @@ public class CandidateTaskAssignmentService {
       openTasksAssignments = assignOpenTasks(candidate, settings);
     }
 
-    if (testAssignmentRepository.existsByAccountUserIdAndStatusIn(candidate.getId(), ACTIVE_STATUSES)) {
+    if (testAssignmentRepository.existsByAccountUserId(candidate.getId())) {
       logger.atDebug().addKeyValue("userId", candidate.getId()).log("Test already assigned, skipping");
-    }
-    else {
+    } else {
       testAssignmentTasks = assignTestTasks(candidate, settings);
     }
 
@@ -135,14 +131,20 @@ public class CandidateTaskAssignmentService {
   @Transactional(readOnly = true)
   public List<AssignmentTestShortResponse> getAssignedTests(Long userId) {
     return testAssignmentRepository.findAllByAccountUserId(userId).stream()
-        .map(assignment -> testAssignmentMapper.toShortResponse(assignment))
+        .map(testAssignmentMapper::toShortResponse)
         .toList();
   }
 
   @Transactional
   public AssignmentTestResponse getAssignedTestAndStart(Long userId, Long testId) {
+    userRepository.acquireLock(userId);
     TestAssignment test = getTestByIdAndUserIdOrThrow(testId, userId);
-    test.start();
+    if (test.getStatus().equals(TestAssignmentStatus.FINISHED)) {
+      throw new TestIsFinishedException("Test has already ended for this user");
+    }
+    if (test.getStatus().equals(TestAssignmentStatus.ASSIGNED)) {
+      test.start();
+    }
     return testAssignmentMapper.toResponse(test);
   }
 
@@ -201,7 +203,7 @@ public class CandidateTaskAssignmentService {
     if (published.size() < settings.countTasksForTest()) {
       throw new CandidateTaskAssignmentConflictException("Not enough published test tasks: required "
           + settings.countTasksForTest() + ", available " + published.size());
-  }
+    }
 
     Collections.shuffle(published);
 
@@ -229,12 +231,6 @@ public class CandidateTaskAssignmentService {
         assignment.getId(),
         openTaskMapper.toResponseForCandidate(openTask, files)
     );
-  }
-
-  @Transactional(readOnly = true)
-  public CandidateTaskAssignment getByIdAndUserIdOrThrow(Long assignmentId, Long userId) {
-    return openTaskAssignmentRepository.findByIdAndAccountUserId(assignmentId, userId)
-        .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
   }
 
   @Transactional(readOnly = true)

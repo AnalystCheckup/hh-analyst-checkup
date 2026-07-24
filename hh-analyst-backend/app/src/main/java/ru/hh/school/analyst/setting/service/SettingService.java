@@ -111,6 +111,10 @@ public class SettingService {
     if (settings.countTasksForTest() == null) {
       throw new SettingNotFoundException(SettingKey.COUNT_TASKS_FOR_TEST);
     }
+    
+    if (settings.durationMinutesOfTest() == null) {
+      throw new SettingNotFoundException(SettingKey.DURATION_MINUTES_OF_TEST);
+    }
   }
 
   @Transactional
