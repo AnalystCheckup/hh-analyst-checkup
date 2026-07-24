@@ -3,31 +3,78 @@ import type {
   CreateOpenTaskRequest,
   DetailedTask,
   FileResponse,
+  OpenTaskFilters,
   OpenTaskSubmitValues,
   PublishOpenTaskResult,
-  Status,
   Task,
+  TestTaskFilters,
+  TestTasksResponse,
 } from '../types'
 
 import { uploadTaskFiles } from './taskFiles'
 
 import { apiRequest } from '@/shared/api'
+import type { OpenTaskId } from '@/shared/types/ids'
 
-export async function getTasks(status?: Status): Promise<Task[]> {
+export async function getTasks(filters: OpenTaskFilters = { type: 'OPEN' }): Promise<Task[]> {
   const searchParams = new URLSearchParams()
 
-  if (status) {
-    searchParams.append('status', status)
+  if (filters.title) {
+    searchParams.set('title', filters.title)
   }
+  if (filters.status) {
+    searchParams.set('status', filters.status)
+  }
+  if (filters.maxScoreFrom !== undefined) {
+    searchParams.set('maxScoreFrom', filters.maxScoreFrom.toString())
+  }
+  if (filters.withCoding !== undefined) {
+    searchParams.set('withCoding', filters.withCoding.toString())
+  }
+  if (filters.sortDirection) {
+    searchParams.set('sortDirection', filters.sortDirection)
+  }
+
+  const query = searchParams.toString()
 
   const data: Promise<Task[]> = apiRequest<Task[]>({
     method: 'GET',
-    url: `/admin/openTasks${status ? '?' : ''}${searchParams.toString()}`,
+    url: `/admin/openTasks${query ? `?${query}` : ''}`,
   })
   return data
 }
 
-export async function getDetailedTask(id: number): Promise<DetailedTask> {
+export async function getTestTasks(
+  filters: TestTaskFilters = { type: 'MCQ' },
+): Promise<TestTasksResponse['tasks']> {
+  const searchParams = new URLSearchParams()
+
+  if (filters.title) {
+    searchParams.set('title', filters.title)
+  }
+  if (filters.status) {
+    searchParams.set('status', filters.status)
+  }
+  if (filters.maxScoreFrom !== undefined) {
+    searchParams.set('scoreFrom', filters.maxScoreFrom.toString())
+  }
+  if (filters.isMultiple !== undefined) {
+    searchParams.set('isMultiple', filters.isMultiple.toString())
+  }
+  if (filters.sortDirection) {
+    searchParams.set('sortDirection', filters.sortDirection)
+  }
+
+  const query = searchParams.toString()
+  const response = await apiRequest<TestTasksResponse>({
+    method: 'GET',
+    url: `/admin/testTasks${query ? `?${query}` : ''}`,
+  })
+
+  return response.tasks
+}
+
+export async function getDetailedTask(id: OpenTaskId): Promise<DetailedTask> {
   const data: Promise<DetailedTask> = apiRequest<DetailedTask>({
     method: 'GET',
     url: `/admin/openTasks/${id.toString()}`,
@@ -43,14 +90,14 @@ export async function createOpenTask(task: CreateOpenTaskRequest): Promise<Detai
   })
 }
 
-export async function getTaskFiles(taskId: number): Promise<FileResponse[]> {
+export async function getTaskFiles(taskId: OpenTaskId): Promise<FileResponse[]> {
   return apiRequest<FileResponse[]>({
     method: 'GET',
     url: `/tasks/${taskId.toString()}/files`,
   })
 }
 
-export async function publishOpenTask(taskId: number): Promise<DetailedTask> {
+export async function publishOpenTask(taskId: OpenTaskId): Promise<DetailedTask> {
   return apiRequest<DetailedTask>({
     method: 'POST',
     url: `/admin/openTasks/${taskId.toString()}/publish`,
@@ -59,7 +106,7 @@ export async function publishOpenTask(taskId: number): Promise<DetailedTask> {
 
 export async function editOpenTask(
   body: CreateOpenTaskRequest,
-  taskId: number,
+  taskId: OpenTaskId,
 ): Promise<DetailedTask> {
   return apiRequest<DetailedTask>({
     method: 'PUT',
@@ -90,7 +137,7 @@ export async function saveOpenTaskWithFiles({
 }
 
 export async function editOpenTaskWithFiles(
-  taskId: number,
+  taskId: OpenTaskId,
   { task, files = [], onProgress }: OpenTaskSubmitValues & UploadTaskFilesOptions,
 ): Promise<{ task: DetailedTask; files: FileResponse[] }> {
   const updatedTask = await editOpenTask(task, taskId)
@@ -102,7 +149,7 @@ export async function editOpenTaskWithFiles(
   }
 }
 
-export async function archiveOpenTask(taskId: number): Promise<DetailedTask> {
+export async function archiveOpenTask(taskId: OpenTaskId): Promise<DetailedTask> {
   return apiRequest<DetailedTask>({
     method: 'POST',
     url: `/admin/openTasks/${taskId.toString()}/archive`,

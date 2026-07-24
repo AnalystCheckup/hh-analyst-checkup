@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
 import ru.hh.school.analyst.task.dto.openTask.CreateOpenTaskRequest;
 import ru.hh.school.analyst.task.dto.openTask.OpenTaskDetailsResponse;
 import ru.hh.school.analyst.task.dto.openTask.OpenTaskShortResponse;
@@ -16,6 +17,7 @@ import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
+import ru.hh.school.analyst.task.util.TaskSpecifications;
 import ru.hh.school.analyst.task.util.OpenTaskSpecifications;
 
 import java.util.List;
@@ -26,9 +28,11 @@ public class OpenTaskService {
   private static final Logger log = LoggerFactory.getLogger(OpenTaskService.class);
 
   private final OpenTaskRepository openTaskRepository;
+  private final CandidateTaskAssignmentRepository candidateTaskAssignmentRepository;
 
-  public OpenTaskService(OpenTaskRepository openTaskRepository) {
+  public OpenTaskService(OpenTaskRepository openTaskRepository, CandidateTaskAssignmentRepository candidateTaskAssignmentRepository) {
     this.openTaskRepository = openTaskRepository;
+    this.candidateTaskAssignmentRepository = candidateTaskAssignmentRepository;
   }
 
   @Transactional
@@ -45,7 +49,7 @@ public class OpenTaskService {
 
     log.info("Open task created: openTaskId={}, title={}", savedOpenTask.getId(), savedOpenTask.getTitle());
 
-    return OpenTaskDetailsResponse.from(savedOpenTask);
+    return OpenTaskDetailsResponse.from(savedOpenTask, false);
   }
 
   @Transactional(readOnly = true)
@@ -57,8 +61,8 @@ public class OpenTaskService {
     log.debug("Searching open tasks: title='{}', status={}, maxScoreFrom={}, withCoding={}, sortDirection={}", title, status, maxScoreFrom, withCoding, effectiveDirection);
 
     Specification<OpenTask> specification =
-        OpenTaskSpecifications.titleContains(title)
-            .and(OpenTaskSpecifications.hasStatus(status))
+        TaskSpecifications.<OpenTask>titleContains(title)
+            .and(TaskSpecifications.hasStatus(status))
             .and(OpenTaskSpecifications.hasMaxScoreFrom(maxScoreFrom))
             .and(OpenTaskSpecifications.hasCoding(withCoding));
 
@@ -86,7 +90,8 @@ public class OpenTaskService {
   @Transactional(readOnly = true)
   public OpenTaskDetailsResponse getOpenTaskById(Long openTaskId) {
     OpenTask openTask = findOpenTaskOrThrow(openTaskId);
-    return OpenTaskDetailsResponse.from(openTask);
+    boolean hasAssignments = candidateTaskAssignmentRepository.existsByOpenTaskId(openTaskId);
+    return OpenTaskDetailsResponse.from(openTask, hasAssignments);
   }
 
   public OpenTask getByIdOrThrow(Long openTaskId) {
@@ -112,7 +117,7 @@ public class OpenTaskService {
 
     log.info("Open task updated: openTaskId={}", openTask.getId());
 
-    return OpenTaskDetailsResponse.from(openTask);
+    return OpenTaskDetailsResponse.from(openTask, false);
   }
 
   @Transactional
@@ -128,7 +133,7 @@ public class OpenTaskService {
 
     log.info("Open task published: openTaskId={}", openTask.getId());
 
-    return OpenTaskDetailsResponse.from(openTask);
+    return OpenTaskDetailsResponse.from(openTask, false);
   }
 
   @Transactional
@@ -139,11 +144,15 @@ public class OpenTaskService {
       throw new TaskValidationException("Only open tasks in PUBLISHED status can be archived");
     }
 
+    if (candidateTaskAssignmentRepository.existsByOpenTaskId(openTaskId)) {
+      throw new TaskValidationException("Open task cannot be archived after it has been assigned to candidates");
+    }
+
     openTask.archive();
 
     log.info("Open task archived: openTaskId={}", openTask.getId());
 
-    return OpenTaskDetailsResponse.from(openTask);
+    return OpenTaskDetailsResponse.from(openTask, false);
   }
 
   @Transactional(readOnly = true)
@@ -156,12 +165,14 @@ public class OpenTaskService {
   }
 
   @Transactional(readOnly = true)
-  public void ensureOpenTaskIsPublished(Long openTaskId) {
+  public OpenTask getPublishedOpenTaskByIdOrThrow(Long openTaskId) {
     OpenTask openTask = findOpenTaskOrThrow(openTaskId);
 
     if (!openTask.isPublished()) {
       throw new TaskValidationException("Open task is not published");
     }
+
+    return openTask;
   }
 
   private OpenTask findOpenTaskOrThrow(Long openTaskId) {

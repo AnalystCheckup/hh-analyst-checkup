@@ -35,6 +35,8 @@ const defaultProps = {
   isOpen: true,
   onClose: vi.fn(),
   onApply: vi.fn(),
+  taskType: 'OPEN' as const,
+  filters: { type: 'OPEN' as const },
 }
 
 const mockUseBreakpoint = vi.spyOn(MagritteUI, 'useBreakpoint')
@@ -44,7 +46,6 @@ function renderFilterModal(props: Partial<typeof defaultProps> = {}) {
 }
 
 function expectCommonContent() {
-  expect(screen.getByText('Тип')).toBeInTheDocument()
   expect(screen.getByText('Статус')).toBeInTheDocument()
 
   expect(
@@ -98,6 +99,18 @@ describe('FilterModal', () => {
       await user.click(screen.getByLabelText('close-filters'))
 
       expect(onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it('применяет фильтры выбранного типа', async () => {
+      const user = userEvent.setup()
+      const onApply = vi.fn()
+
+      renderFilterModal({ onApply })
+
+      await user.click(screen.getByText('С кодингом'))
+      await user.click(screen.getByRole('button', { name: 'Показать задачи' }))
+
+      expect(onApply).toHaveBeenCalledWith({ type: 'OPEN', withCoding: true })
     })
   })
 

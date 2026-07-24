@@ -1,11 +1,13 @@
-import { Box, Flex, ProgressBar, Text } from '@hh.ru/magritte-ui'
-import { ArrowDownLineOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
+import { Flex, ProgressBar, Text } from '@hh.ru/magritte-ui'
 
 import type { OpenTaskStepProps } from '../../model/openTaskTypes'
 import { getTaskFileKey, useTaskFilesSelection } from '../../model/taskFilesSelection'
-import { PendingTaskFileItem, TaskFileItem } from '../TaskFiles'
 
 import './TaskFilesStep.scss'
+
+import { getFileAccept, TASK_MATERIAL_FILE_POLICY } from '@/shared/lib/files'
+import { FileItem } from '@/shared/ui/FileItem'
+import { FileUpload } from '@/shared/ui/FileUpload'
 
 export function TaskFilesStep({
   values,
@@ -18,42 +20,26 @@ export function TaskFilesStep({
   showFileEmptyStates = false,
   onChange,
 }: OpenTaskStepProps) {
-  const {
-    inputRef,
-    isDragging,
-    handleFileChange,
-    handleRemoveFile,
-    handleUploadClick,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-  } = useTaskFilesSelection({ values, onChange })
+  const { addFiles, error, handleRemoveFile } = useTaskFilesSelection({ values, onChange })
   const isUploadingFiles = fileUploadProgress !== null
 
   return (
     <Flex direction="column" gap={24} className="task-files-step">
       <Text typography="label-1-regular">Файлы</Text>
 
-      <input
-        ref={inputRef}
-        type="file"
+      <FileUpload
+        accept={getFileAccept(TASK_MATERIAL_FILE_POLICY)}
+        hint={TASK_MATERIAL_FILE_POLICY.hint}
+        label="Прикрепить файлы"
         multiple
-        className="task-files-step__input"
-        onChange={handleFileChange}
+        onFilesSelected={addFiles}
       />
 
-      <Box
-        className={`task-files-step__upload${isDragging ? ' task-files-step__upload_dragging' : ''}`}
-        onClick={handleUploadClick}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <Flex direction="column" align="center" gap={8}>
-          <ArrowDownLineOutlinedSize24 initialColor="secondary" />
-          <Text typography="label-1-regular">Прикрепить файлы</Text>
-        </Flex>
-      </Box>
+      {error ? (
+        <Text color="negative" typography="label-2-regular" aria-live="polite">
+          {error}
+        </Text>
+      ) : null}
 
       {values.files.length > 0 ? (
         <Flex direction="column" gap={12}>
@@ -77,12 +63,14 @@ export function TaskFilesStep({
             )}
           </Flex>
 
-          <Flex direction="column" gap={0} className="task-files-list">
+          <Flex direction="column" gap={0} className="file-list">
             {values.files.map((file) => (
-              <PendingTaskFileItem
+              <FileItem
                 key={getTaskFileKey(file)}
-                file={file}
-                onDelete={handleRemoveFile}
+                file={{ name: file.name, sizeBytes: file.size }}
+                onDelete={() => {
+                  handleRemoveFile(file)
+                }}
               />
             ))}
           </Flex>
@@ -118,13 +106,19 @@ export function TaskFilesStep({
           )}
 
           {!isAttachedFilesLoading && !attachedFilesError && attachedFiles.length > 0 && (
-            <Flex direction="column" gap={0} className="task-files-list">
+            <Flex direction="column" gap={0} className="file-list">
               {attachedFiles.map((file) => (
-                <TaskFileItem
+                <FileItem
                   key={file.id}
-                  file={file}
+                  file={{ name: file.originalName, sizeBytes: file.sizeBytes, url: file.url }}
                   isDeleting={deletingAttachedFileIds.includes(file.id)}
-                  onDelete={onDeleteAttachedFile}
+                  {...(onDeleteAttachedFile
+                    ? {
+                        onDelete: () => {
+                          onDeleteAttachedFile(file.id)
+                        },
+                      }
+                    : {})}
                 />
               ))}
             </Flex>

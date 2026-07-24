@@ -1,5 +1,5 @@
 import { type RefObject, useRef, useState } from 'react'
-import { ActionList, Button, Flex } from '@hh.ru/magritte-ui'
+import { ActionList, Button, Flex, Tag } from '@hh.ru/magritte-ui'
 import { AdjustmentsOutlinedSize16, PlusOutlinedSize16 } from '@hh.ru/magritte-ui/icon'
 
 import { createTaskOptions } from '../../model/constants'
@@ -8,9 +8,14 @@ import type { Type } from '../../types'
 type SearchActionsProps = {
   onOpenFilters: () => void
   openCreateTaskModal: (taskType: Type) => void
+  activeFiltersCount: number
 }
 
-export function SearchActions({ onOpenFilters, openCreateTaskModal }: SearchActionsProps) {
+export function SearchActions({
+  onOpenFilters,
+  openCreateTaskModal,
+  activeFiltersCount,
+}: SearchActionsProps) {
   const createActionRef = useRef<HTMLButtonElement>(null)
   const actionListActivatorRef = createActionRef as RefObject<HTMLElement>
   const [isCreateDropVisible, setCreateDropVisible] = useState(false)
@@ -68,14 +73,25 @@ export function SearchActions({ onOpenFilters, openCreateTaskModal }: SearchActi
         </ActionList>
       </div>
 
-      <Button
-        mode="secondary"
-        style="neutral"
-        postfix={<AdjustmentsOutlinedSize16 initialColor="primary" />}
-        onClick={onOpenFilters}
-      >
-        Фильтры
-      </Button>
+      <div className="search-panel__filter-action">
+        <Button
+          mode="secondary"
+          style="neutral"
+          aria-label="Фильтры"
+          postfix={<AdjustmentsOutlinedSize16 initialColor="primary" />}
+          onClick={onOpenFilters}
+        >
+          Фильтры
+        </Button>
+
+        {activeFiltersCount > 0 && (
+          <span className="search-panel__filter-count" aria-hidden="true">
+            <Tag size="medium" style="accent">
+              {activeFiltersCount.toString()}
+            </Tag>
+          </span>
+        )}
+      </div>
     </Flex>
   )
 }

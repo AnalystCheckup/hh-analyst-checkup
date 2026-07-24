@@ -1,7 +1,13 @@
-import type { CreateOpenTaskRequest, DetailedTask, FileResponse, Task } from '../types'
+import type { CreateOpenTaskRequest, DetailedTask, FileResponse, Task, TestTask } from '../types'
+
+import { toId } from '@/shared/types/ids'
+
+export const taskIdFixture = toId(1, 'OpenTask')
+export const secondTaskIdFixture = toId(2, 'OpenTask')
+export const taskFileIdFixture = toId(1, 'File')
 
 export const taskFixture: Task = {
-  id: 1,
+  id: taskIdFixture,
   title: 'SQL-анализ',
   withCoding: true,
   maxScore: 100,
@@ -14,7 +20,7 @@ export const taskFixture: Task = {
 export const tasksFixture: Task[] = [
   taskFixture,
   {
-    id: 2,
+    id: secondTaskIdFixture,
     title: 'JavaScript',
     withCoding: false,
     maxScore: 50,
@@ -24,6 +30,14 @@ export const tasksFixture: Task[] = [
     archivedAt: '2026-06-13T15:20:00Z',
   },
 ]
+
+export const testTaskFixture: TestTask = {
+  id: toId(101, 'TestTask'),
+  title: 'Основы SQL',
+  isMultiple: true,
+  score: 10,
+  status: 'PUBLISHED',
+}
 
 export const detailedTaskFixture: DetailedTask = {
   ...taskFixture,
@@ -41,7 +55,7 @@ export const createOpenTaskRequestFixture: CreateOpenTaskRequest = {
 }
 
 export const uploadedTaskFileFixture: FileResponse = {
-  id: 1,
+  id: taskFileIdFixture,
   originalName: 'dataset.csv',
   contentType: 'text/csv',
   sizeBytes: 128,

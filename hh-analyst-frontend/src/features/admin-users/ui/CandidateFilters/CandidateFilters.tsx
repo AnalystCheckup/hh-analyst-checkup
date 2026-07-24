@@ -4,7 +4,6 @@ import { sortOptions, statusOptions } from '../../lib/filters'
 import type {
   CandidateSortField,
   CandidateStatusFilter,
-  SortDirection,
   SortFilterValue,
   SortOptionValue,
 } from '../../types'
@@ -12,6 +11,8 @@ import type {
 import { FilterActionList } from './FilterActionList'
 
 import './CandidateFilters.scss'
+
+import type { SortDirection } from '@/shared/types/filters'
 
 export type CandidatesFiltersProps = {
   status: CandidateStatusFilter | undefined

@@ -1,14 +1,16 @@
 import { renderWithProviders, screen } from '@tests/render'
 import { vi } from 'vitest'
 
-import type { Task } from '../../types'
+import type { TaskListItem } from '../../types'
 import { mockTask } from '../TaskElement/TaskElement.test'
 
 import { TasksList } from './TasksList'
 
-const mockTasks: Task[] = [mockTask]
+import { toId } from '@/shared/types/ids'
 
-function renderTasksList(tasks: Task[] = []) {
+const mockTasks: TaskListItem[] = [mockTask]
+
+function renderTasksList(tasks: TaskListItem[] = []) {
   return renderWithProviders(<TasksList tasks={tasks} chooseTask={vi.fn()} isLoading={false} />)
 }
 
@@ -21,8 +23,8 @@ describe('TasksList', () => {
 
   it('отображает все задачи', () => {
     renderTasksList([
-      { ...mockTask, id: 1, title: 'Задача 1' },
-      { ...mockTask, id: 2, title: 'Задача 2' },
+      { ...mockTask, id: toId(1, 'OpenTask'), title: 'Задача 1' },
+      { ...mockTask, id: toId(2, 'OpenTask'), title: 'Задача 2' },
     ])
 
     expect(screen.getByText('Задача 1')).toBeInTheDocument()

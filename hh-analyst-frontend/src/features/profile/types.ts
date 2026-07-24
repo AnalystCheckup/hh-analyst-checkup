@@ -1,11 +1,6 @@
-export type CvFile = {
-  id: number
-  originalName: string
-  contentType: string
-  sizeBytes: number
-  uploadedAt: string
-  url: string
-}
+import type { StoredFile } from '@/shared/types/file'
+
+export type CvFile = StoredFile
 
 export type UpdateProfileRequest = {
   firstName: string

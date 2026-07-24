@@ -1,6 +1,6 @@
 import { Flex, Text } from '@hh.ru/magritte-ui'
 
-import type { Task } from '../../types'
+import type { Task, TaskListItem } from '../../types'
 import { TaskElement } from '../TaskElement/TaskElement'
 
 import { TasksListSkeleton } from './TasksListSkeleton'
@@ -8,7 +8,7 @@ import { TasksListSkeleton } from './TasksListSkeleton'
 import './TasksList.scss'
 
 type TasksListProps = {
-  tasks: Task[]
+  tasks: TaskListItem[]
   chooseTask: (task: Task) => void
   isLoading: boolean
 }
@@ -27,7 +27,13 @@ export function TasksList({ tasks, chooseTask, isLoading }: TasksListProps) {
       justify={tasks.length === 0 ? 'center' : 'flex-start'}
     >
       {tasks.length > 0 ? (
-        tasks.map((task) => <TaskElement key={task.id} task={task} chooseTask={chooseTask} />)
+        tasks.map((task) => (
+          <TaskElement
+            key={`${task.type}-${task.id.toString()}`}
+            task={task}
+            chooseTask={chooseTask}
+          />
+        ))
       ) : (
         <Text typography="subtitle-1-semibold">Задач пока нет</Text>
       )}

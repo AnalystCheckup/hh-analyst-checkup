@@ -2,6 +2,7 @@ import { BottomSheet, Flex, Modal, useBreakpoint } from '@hh.ru/magritte-ui'
 import { CrossOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import { useCreateAdminForm } from '../../model/useCreateAdminForm'
+import type { AdminUserResponse } from '../../types'
 
 import { CreateAdminContent } from './CreateAdminModalContent'
 import { CreateAdminFooter } from './CreateAdminModalFooter'
@@ -10,7 +11,7 @@ import { CreateAdminModalHeader } from './CreateAdminModalHeader'
 type CreateAdminModalProps = {
   isOpen: boolean
   onClose: () => void
-  onCreated: (adminEmails: string[]) => void
+  onCreated: (admin: AdminUserResponse) => void
 }
 
 export function CreateAdminModal({ isOpen, onClose, onCreated }: CreateAdminModalProps) {
@@ -18,26 +19,30 @@ export function CreateAdminModal({ isOpen, onClose, onCreated }: CreateAdminModa
 
   const {
     email,
-    emails,
+    firstName,
+    lastName,
+    password,
     error,
     isSubmitting,
     setEmail,
-    addEmail,
-    removeEmail,
-    onEmailKeyDown,
+    setFirstName,
+    setLastName,
+    setPassword,
     handleSubmit,
   } = useCreateAdminForm({ onClose, onSuccess: onCreated })
 
   const content = (
     <CreateAdminContent
       email={email}
-      emails={emails}
+      firstName={firstName}
+      lastName={lastName}
+      password={password}
       error={error}
       isSubmitting={isSubmitting}
-      onEmailKeyDown={onEmailKeyDown}
       setEmail={setEmail}
-      addEmail={addEmail}
-      removeEmail={removeEmail}
+      setFirstName={setFirstName}
+      setLastName={setLastName}
+      setPassword={setPassword}
     />
   )
 

@@ -17,8 +17,7 @@ import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
 import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDate;
 
 @Service
 public class UserService implements UserDetailsService {
@@ -65,11 +64,17 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public void updateProfile(String email, String firstName, String lastName, String password) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException(email));
+    public void updateProfile(String email, String firstName, String lastName, String middleName, String password, LocalDate birthDate, String university) {
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(email));
+
         user.setFirstName(firstName);
         user.setLastName(lastName);
+        user.setMiddleName(normalizeNullableText(middleName));
+
+        if (user.getRole() == Role.CANDIDATE) {
+            user.setBirthDate(birthDate);
+            user.setUniversity(normalizeNullableText(university));
+        }
 
         if (password != null && user.getRole() == Role.ADMIN) {
             user.setPassword(passwordEncoder.encode(password));
@@ -99,4 +104,11 @@ public class UserService implements UserDetailsService {
             .log("Updated candidate selection result");
     }
 
+    private String normalizeNullableText(String value) {
+        if (value == null) {
+            return null;
+        }
+        String normalized = value.trim();
+        return normalized.isEmpty() ? null : normalized;
+    }
 }

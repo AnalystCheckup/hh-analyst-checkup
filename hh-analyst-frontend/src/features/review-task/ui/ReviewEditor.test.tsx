@@ -5,7 +5,7 @@ import { codingAnswer, textAnswer } from '../testing/fixtures'
 
 import { ReviewEditor } from './ReviewEditor'
 
-import type { FileId } from '@/shared/types/ids'
+import { toId } from '@/shared/types/ids'
 
 const defaultProps = {
   score: '',
@@ -21,11 +21,39 @@ const defaultProps = {
 }
 
 describe('ReviewEditor', () => {
+  it('сохраняет переносы строк в условии задания', () => {
+    renderWithProviders(
+      <ReviewEditor
+        {...defaultProps}
+        answer={{ ...textAnswer, conditionText: 'Первая строка\n\nВторая строка' }}
+      />,
+    )
+
+    const condition = screen.getByLabelText('Текст условия задания')
+
+    expect(condition).toHaveClass('review-editor__condition')
+    expect(condition).toHaveTextContent('Первая строка Вторая строка')
+  })
+
+  it('показывает приложенные файлы, даже если текст условия отсутствует', () => {
+    renderWithProviders(
+      <ReviewEditor {...defaultProps} answer={{ ...codingAnswer, conditionText: '' }} />,
+    )
+
+    expect(screen.getByLabelText('Скачать файл dataset.csv')).toBeInTheDocument()
+    expect(screen.queryByText('Условие задания не указано')).not.toBeInTheDocument()
+  })
+
   it('показывает кодинговый ответ отдельным файловым блоком', () => {
     renderWithProviders(<ReviewEditor {...defaultProps} answer={codingAnswer} />)
 
     expect(screen.getByText('SQL с кодом')).toBeInTheDocument()
     expect(screen.getByText('С кодом')).toBeInTheDocument()
+    expect(screen.getByText('dataset.csv')).toBeInTheDocument()
+    expect(screen.getByLabelText('Скачать файл dataset.csv')).toHaveAttribute(
+      'href',
+      '/files/dataset.csv',
+    )
     expect(screen.getByText('Файлы ответа')).toBeInTheDocument()
     expect(screen.getByText('Объяснение решения')).toBeInTheDocument()
     expect(screen.getByText('Код решения')).toBeInTheDocument()
@@ -60,6 +88,12 @@ describe('ReviewEditor', () => {
     )
     expect(screen.getByDisplayValue('4')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Хорошая структура ответа')).toBeInTheDocument()
+    expect(screen.getByText('Последняя проверка')).toBeInTheDocument()
+    expect(screen.getByText('Мария Иванова')).toBeInTheDocument()
+    expect(screen.getByLabelText('Аватар Мария Иванова')).toBeInTheDocument()
+    expect(
+      screen.getByText('Последняя проверка').closest('.review-editor__reviewer'),
+    ).not.toHaveClass('review-editor__reviewer--disabled')
   })
 
   it('определяет объяснение по PDF, а остальные файлы считает кодом', () => {
@@ -79,7 +113,7 @@ describe('ReviewEditor', () => {
             code,
             { ...explanation, originalName: 'explanation.PDF' },
             {
-              id: 404 as FileId,
+              id: toId(404, 'File'),
               originalName: 'notebook.ipynb',
               uploadedAt: '2026-07-09T12:00:00Z',
               url: '/files/notebook.ipynb',
@@ -106,6 +140,7 @@ describe('ReviewEditor', () => {
           taskTitle: '',
           conditionText: '',
           markingScheme: '',
+          taskFiles: [],
           files: [],
         }}
       />,
@@ -116,6 +151,33 @@ describe('ReviewEditor', () => {
     expect(screen.getByText('Схема оценивания не указана')).toBeInTheDocument()
     expect(screen.getByText('Нет файла с объяснением')).toBeInTheDocument()
     expect(screen.getByText('Нет файла с кодом')).toBeInTheDocument()
+  })
+
+  it('показывает fallback для ревьюера без имени и некорректной даты', () => {
+    if (!textAnswer.review) {
+      throw new Error('Тестовое ревью не настроено')
+    }
+
+    renderWithProviders(
+      <ReviewEditor
+        {...defaultProps}
+        answer={{
+          ...textAnswer,
+          review: {
+            ...textAnswer.review,
+            reviewedAt: 'invalid-date',
+            reviewer: {
+              ...textAnswer.review.reviewer,
+              firstName: null,
+              lastName: null,
+            },
+          },
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Администратор')).toBeInTheDocument()
+    expect(screen.getByText('Время проверки не указано')).toBeInTheDocument()
   })
 
   it('не позволяет редактировать завершённое ревью', () => {
@@ -134,5 +196,8 @@ describe('ReviewEditor', () => {
     expect(screen.getByRole('textbox')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Сохранить изменения' })).not.toBeInTheDocument()
     expect(screen.getByText('Редактирование закрыто')).toBeInTheDocument()
+    expect(screen.getByText('Последняя проверка').closest('.review-editor__reviewer')).toHaveClass(
+      'review-editor__reviewer--disabled',
+    )
   })
 })

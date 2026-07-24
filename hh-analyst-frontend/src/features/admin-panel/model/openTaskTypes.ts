@@ -1,5 +1,7 @@
 import type { FileResponse, Type } from '../types'
 
+import type { FileId } from '@/shared/types/ids'
+
 export type OpenTaskFormValues = {
   taskType: Type
   title: string
@@ -25,10 +27,10 @@ export type OpenTaskStepProps = {
   errors: OpenTaskValidationErrors
   attachedFiles?: FileResponse[] | undefined
   isAttachedFilesLoading?: boolean | undefined
-  deletingAttachedFileIds?: number[] | undefined
+  deletingAttachedFileIds?: FileId[] | undefined
   attachedFilesError?: string | null | undefined
   fileUploadProgress?: number | null | undefined
-  onDeleteAttachedFile?: ((fileId: number) => void) | undefined
+  onDeleteAttachedFile?: ((fileId: FileId) => void) | undefined
   showFileEmptyStates?: boolean | undefined
   onChange: (values: OpenTaskFormValues) => void
 }

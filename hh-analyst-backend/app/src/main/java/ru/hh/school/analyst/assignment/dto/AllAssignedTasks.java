@@ -6,7 +6,7 @@ import java.util.List;
 
 public record AllAssignedTasks(
     @Schema(description = "Список назначенных открытых заданий")
-    List<AssignmentOpenTaskResponse> openTaskResponse,
+    List<AssignmentOpenTaskShortResponse> openTaskResponse,
 
     @Schema(description = "Список назначенных тестов")
     List<AssignmentTestShortResponse> testResponse

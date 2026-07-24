@@ -6,10 +6,12 @@ import { TaskDetailCard } from '@features/profile-open-tasks'
 
 import './TaskDetailPage.scss'
 
+import { parsePositiveId } from '@/shared/types/ids'
+
 export function TaskDetailPage() {
   const navigate = useNavigate()
   const { assignmentId } = useParams<{ assignmentId: string }>()
-  const parsedAssignmentId = Number(assignmentId)
+  const parsedAssignmentId = parsePositiveId(assignmentId, 'Assignment')
 
   const handleBackToTasks = () => {
     void navigate('/profile/tasks')
@@ -36,7 +38,7 @@ export function TaskDetailPage() {
           </Link>
         </Box>
 
-        {Number.isFinite(parsedAssignmentId) ? (
+        {parsedAssignmentId ? (
           <TaskDetailCard key={parsedAssignmentId} assignmentId={parsedAssignmentId} />
         ) : (
           <Text style="negative">Некорректный номер задания.</Text>

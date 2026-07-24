@@ -8,6 +8,7 @@ import ru.hh.school.analyst.assignment.dto.AllAssignedTasks;
 import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskResponse;
 import ru.hh.school.analyst.assignment.dto.AssignmentTestResponse;
 import ru.hh.school.analyst.assignment.dto.AssignmentTestShortResponse;
+import ru.hh.school.analyst.assignment.dto.AssignmentOpenTaskShortResponse;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
 import ru.hh.school.analyst.assignment.entity.TestAssignment;
 import ru.hh.school.analyst.assignment.entity.TestAssignmentStatus;
@@ -22,12 +23,17 @@ import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
 import ru.hh.school.analyst.setting.service.SettingService;
-import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskResponse;
+import ru.hh.school.analyst.storage.entity.File;
+import ru.hh.school.analyst.storage.entity.FileEntityType;
+import ru.hh.school.analyst.storage.service.FileService;
+import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskShortResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.entity.TestTask;
+import ru.hh.school.analyst.task.mapper.OpenTaskMapper;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
 import ru.hh.school.analyst.task.repository.TestTaskRepository;
+import ru.hh.school.analyst.task.service.OpenTaskService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,24 +54,38 @@ public class CandidateTaskAssignmentService {
   private final TestTaskRepository testTaskRepository;
   private final SettingService settingService;
   private final UserRepository userRepository;
+  private final FileService fileService;
+  private final OpenTaskService openTaskService;
+  private final OpenTaskMapper openTaskMapper;
 
   private final TestAssignmentMapper testAssignmentMapper;
 
   public CandidateTaskAssignmentService(
-      CandidateTaskAssignmentRepository assignmentRepository,
-      OpenTaskRepository openTaskRepository, TestTaskRepository testTaskRepository, TestAssignmentRepository testAssignmentRepository, TestAssignmentTaskRepository testAssignmentTaskRepository,
+      CandidateTaskAssignmentRepository openTaskAssignmentRepository,
+      TestAssignmentRepository testAssignmentRepository,
+      TestAssignmentTaskRepository testAssignmentTaskRepository,
+      OpenTaskRepository openTaskRepository,
+      TestTaskRepository testTaskRepository,
       SettingService settingService,
-      UserRepository userRepository, TestAssignmentMapper testAssignmentMapper
+      UserRepository userRepository,
+      FileService fileService,
+      OpenTaskService openTaskService,
+      OpenTaskMapper openTaskMapper,
+      TestAssignmentMapper testAssignmentMapper
   ) {
-    this.openTaskAssignmentRepository = assignmentRepository;
-    this.openTaskRepository = openTaskRepository;
-    this.testTaskRepository = testTaskRepository;
+    this.openTaskAssignmentRepository = openTaskAssignmentRepository;
     this.testAssignmentRepository = testAssignmentRepository;
     this.testAssignmentTaskRepository = testAssignmentTaskRepository;
+    this.openTaskRepository = openTaskRepository;
+    this.testTaskRepository = testTaskRepository;
     this.settingService = settingService;
     this.userRepository = userRepository;
+    this.fileService = fileService;
+    this.openTaskService = openTaskService;
+    this.openTaskMapper = openTaskMapper;
     this.testAssignmentMapper = testAssignmentMapper;
   }
+
 
   @Transactional
   public void assignTasksIfNeeded(User candidate) {
@@ -96,18 +116,18 @@ public class CandidateTaskAssignmentService {
 
   @Transactional(readOnly = true)
   public AllAssignedTasks getAssignedTasks(User candidate) {
-    List<AssignmentOpenTaskResponse> openTasks = getAssignedOpenTasks(candidate.getId());
+    List<AssignmentOpenTaskShortResponse> openTasks = getAssignedOpenTasks(candidate.getId());
     List<AssignmentTestShortResponse> tests = getAssignedTests(candidate.getId());
     return new AllAssignedTasks(openTasks, tests);
   }
 
   @Transactional(readOnly = true)
-  public List<AssignmentOpenTaskResponse> getAssignedOpenTasks(Long userId) {
+  public List<AssignmentOpenTaskShortResponse> getAssignedOpenTasks(Long userId) {
     return openTaskAssignmentRepository.findAllByAccountUserId(userId).stream()
         .filter(assignment -> assignment.getOpenTask().isPublished())
-        .map(assignment -> new AssignmentOpenTaskResponse(
+        .map(assignment -> new AssignmentOpenTaskShortResponse(
             assignment.getId(),
-            CandidateOpenTaskResponse.from(assignment.getOpenTask())
+            CandidateOpenTaskShortResponse.from(assignment.getOpenTask())
         ))
         .toList();
   }
@@ -135,13 +155,6 @@ public class CandidateTaskAssignmentService {
   private TestAssignment getTestByIdAndUserIdOrThrow(Long assignmentId, Long userId) {
     return testAssignmentRepository.findByIdAndAccountUserId(assignmentId, userId)
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
-  }
-
-  @Transactional(readOnly = true)
-  public void ensureAssignedToUser(Long taskId, Long userId) {
-    if (!openTaskAssignmentRepository.existsByAccountUserIdAndOpenTaskId(userId, taskId)) {
-      throw new CandidateTaskAssignmentNotFoundException(taskId, userId);
-    }
   }
 
   private List<CandidateTaskAssignment> assignOpenTasks(User candidate, SettingsSnapshot settings) {
@@ -188,7 +201,7 @@ public class CandidateTaskAssignmentService {
     if (published.size() < settings.countTasksForTest()) {
       throw new CandidateTaskAssignmentConflictException("Not enough published test tasks: required "
           + settings.countTasksForTest() + ", available " + published.size());
-    }
+  }
 
     Collections.shuffle(published);
 
@@ -204,5 +217,29 @@ public class CandidateTaskAssignmentService {
     testAssignmentTaskRepository.saveAll(assignments);
 
     return assignments;
+  }
+
+  @Transactional(readOnly = true)
+  public AssignmentOpenTaskResponse getAssignedOpenTask(Long userId, Long openTaskId) {
+    CandidateTaskAssignment assignment = getAssignmentByOpenTaskIdAndUserIdOrThrow(openTaskId, userId);
+    OpenTask openTask = openTaskService.getPublishedOpenTaskByIdOrThrow(openTaskId);
+    List<File> files = fileService.getFiles(FileEntityType.TASK, openTaskId);
+
+    return new AssignmentOpenTaskResponse(
+        assignment.getId(),
+        openTaskMapper.toResponseForCandidate(openTask, files)
+    );
+  }
+
+  @Transactional(readOnly = true)
+  public CandidateTaskAssignment getByIdAndUserIdOrThrow(Long assignmentId, Long userId) {
+    return openTaskAssignmentRepository.findByIdAndAccountUserId(assignmentId, userId)
+        .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
+  }
+
+  @Transactional(readOnly = true)
+  public CandidateTaskAssignment getAssignmentByOpenTaskIdAndUserIdOrThrow(Long openTaskId, Long userId) {
+    return openTaskAssignmentRepository.findByAccountUserIdAndOpenTaskId(userId, openTaskId)
+        .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(openTaskId, userId));
   }
 }

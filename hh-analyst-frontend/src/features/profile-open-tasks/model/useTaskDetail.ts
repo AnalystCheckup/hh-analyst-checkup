@@ -10,11 +10,13 @@ import { getAnswerFileValidationError } from '../lib/taskAnswerValidation'
 import { MOCK_TASK_DESCRIPTION, MOCK_TASK_META } from '../lib/taskView'
 import type { TaskDetail, TaskKind } from '../types'
 
-export function useTaskDetail(assignmentId: number) {
+import type { AssignmentId, FileId } from '@/shared/types/ids'
+
+export function useTaskDetail(assignmentId: AssignmentId) {
   const [detail, setDetail] = useState<TaskDetail | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isUploading, setIsUploading] = useState(false)
-  const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [deletingId, setDeletingId] = useState<FileId | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export function useTaskDetail(assignmentId: number) {
     }
   }
 
-  const handleDelete = async (fileId: number): Promise<void> => {
+  const handleDelete = async (fileId: FileId): Promise<void> => {
     if (!detail) {
       return
     }
@@ -105,7 +107,7 @@ export function useTaskDetail(assignmentId: number) {
     handleUpload: (file: File) => {
       void handleUpload(file)
     },
-    handleDelete: (fileId: number) => {
+    handleDelete: (fileId: FileId) => {
       void handleDelete(fileId)
     },
   }

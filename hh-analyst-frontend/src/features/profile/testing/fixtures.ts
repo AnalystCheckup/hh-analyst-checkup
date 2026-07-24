@@ -3,6 +3,7 @@ import type { CvFile } from '../types'
 
 import type { SessionUser } from '@/entities/session'
 import type { ApiErrorResponse } from '@/shared/api'
+import { toId } from '@/shared/types/ids'
 
 export const updateProfileRequestFixture: UpdateProfileRequest = {
   firstName: 'Иван',
@@ -10,7 +11,7 @@ export const updateProfileRequestFixture: UpdateProfileRequest = {
 }
 
 export const cvFileFixture: CvFile = {
-  id: 12,
+  id: toId(12, 'File'),
   originalName: 'resume.pdf',
   contentType: 'application/pdf',
   sizeBytes: 10240,
@@ -19,7 +20,7 @@ export const cvFileFixture: CvFile = {
 }
 
 export const secondCvFileFixture: CvFile = {
-  id: 13,
+  id: toId(13, 'File'),
   originalName: 'resume_v2.docx',
   contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   sizeBytes: 20480,

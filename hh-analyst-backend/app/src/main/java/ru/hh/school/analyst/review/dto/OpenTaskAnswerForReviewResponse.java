@@ -1,6 +1,5 @@
 package ru.hh.school.analyst.review.dto;
 
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import ru.hh.school.analyst.review.entity.OpenTaskReview;
 import ru.hh.school.analyst.storage.dto.FileShortResponse;
@@ -47,11 +46,14 @@ public record OpenTaskAnswerForReviewResponse(
     @Schema(description = "Текущая проверка; null, если ответ ещё не проверен")
     ReviewResponse review,
 
-    @Schema(description = "Файлы ответа")
+    @Schema(description = "Файлы, приложенные к заданию")
+    List<FileShortResponse> taskFiles,
+
+    @Schema(description = "Файлы ответа кандидата")
     List<FileShortResponse> files
 ) {
 
-  public static OpenTaskAnswerForReviewResponse from(OpenTaskAnswer answer, OpenTaskReview review, List<FileShortResponse> files) {
+  public static OpenTaskAnswerForReviewResponse from(OpenTaskAnswer answer, OpenTaskReview review, List<FileShortResponse> taskFiles, List<FileShortResponse> answerFiles) {
     OpenTask task = answer.getCandidateTaskAssignment().getOpenTask();
 
     return new OpenTaskAnswerForReviewResponse(
@@ -66,7 +68,8 @@ public record OpenTaskAnswerForReviewResponse(
         answer.getStatus(),
         answer.getSubmittedAt(),
         review == null ? null : ReviewResponse.from(review),
-        files
+        taskFiles,
+        answerFiles
     );
   }
 }

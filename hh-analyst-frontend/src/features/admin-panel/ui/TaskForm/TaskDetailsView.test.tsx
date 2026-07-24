@@ -66,4 +66,20 @@ describe('TaskDetailsView', () => {
 
     expect(screen.queryByText('Архивирована')).not.toBeInTheDocument()
   })
+
+  it('сохраняет переносы строк в условии задания', () => {
+    renderWithProviders(
+      <TaskDetailsView
+        task={{ ...publishedTask, conditionText: 'Первая строка\n\nВторая строка' }}
+        files={[]}
+        isFilesLoading={false}
+        filesError={null}
+      />,
+    )
+
+    const condition = screen.getByLabelText('Текст условия задания')
+
+    expect(condition).toHaveClass('task-details-view__text')
+    expect(condition).toHaveTextContent('Первая строка Вторая строка')
+  })
 })

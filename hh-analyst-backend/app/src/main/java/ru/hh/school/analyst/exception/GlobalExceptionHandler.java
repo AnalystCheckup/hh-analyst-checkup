@@ -23,6 +23,7 @@ import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFound
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
 import ru.hh.school.analyst.candidate.exception.CvValidationException;
+import ru.hh.school.analyst.candidate.exception.InvalidAgeRangeException;
 import ru.hh.school.analyst.candidate.exception.UserAlreadyExistsException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
@@ -726,6 +727,23 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(InvalidAgeRangeException.class)
+  public ResponseEntity<ErrorResponse> handleInvalidAgeRange(
+      InvalidAgeRangeException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
         .body(response);
   }
 

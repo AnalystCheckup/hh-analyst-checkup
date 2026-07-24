@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   ActionBar,
   BottomSheet,
@@ -11,7 +10,6 @@ import {
 } from '@hh.ru/magritte-ui'
 import { CrossOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
-import { archiveOpenTask } from '../../api/tasks'
 import { statusView } from '../../model/constants'
 import type { OpenTaskFormValues } from '../../model/openTaskTypes'
 import { useOpenTaskEditor } from '../../model/useOpenTaskEditor'
@@ -20,6 +18,8 @@ import { CreateTaskModalContent } from '../CreateTaskModal'
 
 import { TaskDetailsView } from './TaskDetailsView'
 
+import type { OpenTaskId } from '@/shared/types/ids'
+
 type TaskFormProps = {
   isOpen: boolean
   onClose: () => void
@@ -27,8 +27,8 @@ type TaskFormProps = {
   isSaving: boolean
   isPublishing: boolean
   fileUploadProgress?: number | null
-  onSave: (taskId: number, values: OpenTaskFormValues) => Promise<DetailedTask>
-  onPublish: (taskId: number, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onSave: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onPublish: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
   onTaskUpdated: (task: Task) => void
 }
 
@@ -44,7 +44,6 @@ export function TaskForm({
   onTaskUpdated,
 }: TaskFormProps) {
   const isMobile = useBreakpoint().isMobile
-  const [isArchiving, setIsArchiving] = useState(false)
   const editor = useOpenTaskEditor({ isOpen, task, onSave, onPublish })
 
   const handleSave = async () => {
@@ -52,20 +51,6 @@ export function TaskForm({
 
     if (isSaved) {
       onClose()
-    }
-  }
-
-  const handleArchive = async () => {
-    if (editor.detailedTask?.status !== 'PUBLISHED') {
-      return
-    }
-
-    try {
-      setIsArchiving(true)
-      onTaskUpdated(await archiveOpenTask(editor.detailedTask.id))
-      onClose()
-    } finally {
-      setIsArchiving(false)
     }
   }
 
@@ -120,7 +105,7 @@ export function TaskForm({
             <Button
               mode="primary"
               style="accent"
-              aria-label="Опубликовать задачу"
+              aria-label="Опубликовать"
               disabled={isDraftActionDisabled}
               loading={isPublishing}
               onClick={() => {
@@ -129,20 +114,7 @@ export function TaskForm({
             >
               Опубликовать
             </Button>
-          ) : (
-            <Button
-              mode="primary"
-              style="accent"
-              aria-label="Архивировать задачу"
-              disabled={isArchiving}
-              loading={isArchiving}
-              onClick={() => {
-                void handleArchive()
-              }}
-            >
-              Архивировать
-            </Button>
-          )
+          ) : null
         }
       />
     ) : null

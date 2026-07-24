@@ -27,9 +27,9 @@ describe('CandidatesTable', () => {
       <CandidatesTable candidates={candidatesFixture} onSelectionResultChange={vi.fn()} />,
     )
 
-    expect(screen.getByText('Иван Иванов')).toBeInTheDocument()
+    expect(screen.getByText('Иванов Иван')).toBeInTheDocument()
     expect(screen.getByText('candidate@example.com')).toBeInTheDocument()
-    expect(screen.getByText('Петр Петров')).toBeInTheDocument()
+    expect(screen.getByText('Петров Петр')).toBeInTheDocument()
     expect(screen.getByText('candidate2@example.com')).toBeInTheDocument()
   })
 })

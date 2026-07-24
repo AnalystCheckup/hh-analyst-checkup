@@ -1,3 +1,4 @@
+import type { SessionAdmin } from '@/entities/session/session-slice'
 import type {
   AnswerId,
   AssignmentId,
@@ -38,6 +39,7 @@ export type Answer = {
   answerStatus: 'DRAFT' | 'SUBMITTED' | 'DELETED'
   submittedAt: string
   review: Review | null
+  taskFiles: File[]
   files: File[]
 }
 
@@ -52,6 +54,7 @@ export type Review = {
   score: number
   comment: string
   reviewedAt: string
+  reviewer: SessionAdmin
 }
 
 export type File = {

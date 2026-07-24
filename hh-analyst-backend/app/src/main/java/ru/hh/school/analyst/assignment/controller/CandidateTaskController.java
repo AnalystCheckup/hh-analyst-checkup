@@ -18,7 +18,7 @@ import ru.hh.school.analyst.assignment.dto.AssignmentTestResponse;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
-import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskResponse;
+import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskShortResponse;
 
 import java.util.List;
 
@@ -33,6 +33,7 @@ public class CandidateTaskController {
     this.assignmentService = assignmentService;
   }
 
+  // TODO: добавить эндпоинт для MCQ заданий
   @Operation(
       summary = "Получить список назначенных заданий",
       description = "Возвращает список заданий, назначенных текущему кандидату"
@@ -72,5 +73,30 @@ public class CandidateTaskController {
   ) {
     AssignmentTestResponse test = assignmentService.getAssignedTestAndStart(user.getId(), testId);
     return ResponseEntity.ok(test);
+  }
+
+  @Operation(
+      summary = "Получить назначенное открытое задание по id задания"
+  )
+  @ApiResponse(
+      responseCode = "200",
+      content = @Content(schema = @Schema(implementation = AssignmentOpenTaskResponse.class))
+  )
+  @ApiResponse(
+      responseCode = "401",
+      description = "Не аутентифицирован",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+  )
+  @ApiResponse(
+      responseCode = "404",
+      description = "Не найдена задача",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+  )
+  @GetMapping("/assigned/openTasks/{openTaskId}")
+  public ResponseEntity<AssignmentOpenTaskResponse> getAssignedOpenTaskTask(
+      @AuthenticationPrincipal User user,
+      @PathVariable Long openTaskId
+  ) {
+    return ResponseEntity.ok(assignmentService.getAssignedOpenTask(user.getId(), openTaskId));
   }
 }

@@ -3,14 +3,18 @@ import {
   getDetailedTaskHandler,
   getTaskFilesHandler,
   getTasksHandler,
+  getTestTasksHandler,
   uploadTaskFileHandler,
 } from '@tests/msw/handlers'
 import { server } from '@tests/msw/server'
+import { http, HttpResponse } from 'msw'
 
 import {
   createOpenTaskRequestFixture,
   detailedTaskFixture,
+  taskIdFixture,
   tasksFixture,
+  testTaskFixture,
   uploadedTaskFileFixture,
 } from '../testing/fixtures'
 import {
@@ -29,6 +33,7 @@ import {
   getDetailedTask,
   getTaskFiles,
   getTasks,
+  getTestTasks,
   saveOpenTask,
   saveOpenTaskWithFiles,
 } from './tasks'
@@ -42,10 +47,74 @@ describe('tasks api', () => {
     expect(result).toEqual(tasksFixture)
   })
 
+  it('получает список тестовых задач', async () => {
+    server.use(getTestTasksHandler)
+
+    const result = await getTestTasks()
+
+    expect(result).toEqual([testTaskFixture])
+  })
+
+  it('передаёт фильтры тестовых задач в query-параметрах бэкенда', async () => {
+    let requestUrl = ''
+    server.use(
+      http.get('*/admin/testTasks', ({ request }) => {
+        requestUrl = request.url
+        return HttpResponse.json({ tasks: [testTaskFixture] })
+      }),
+    )
+
+    await getTestTasks({
+      type: 'MCQ',
+      title: 'SQL',
+      status: 'PUBLISHED',
+      maxScoreFrom: 10,
+      isMultiple: false,
+      sortDirection: 'ASC',
+    })
+
+    const searchParams = new URL(requestUrl).searchParams
+    expect(Object.fromEntries(searchParams)).toEqual({
+      title: 'SQL',
+      status: 'PUBLISHED',
+      scoreFrom: '10',
+      isMultiple: 'false',
+      sortDirection: 'ASC',
+    })
+  })
+
+  it('передаёт фильтры открытых задач в query-параметрах', async () => {
+    let requestUrl = ''
+    server.use(
+      http.get('*/admin/openTasks', ({ request }) => {
+        requestUrl = request.url
+        return HttpResponse.json(tasksFixture)
+      }),
+    )
+
+    await getTasks({
+      type: 'OPEN',
+      title: 'SQL',
+      status: 'PUBLISHED',
+      maxScoreFrom: 10,
+      withCoding: false,
+      sortDirection: 'ASC',
+    })
+
+    const searchParams = new URL(requestUrl).searchParams
+    expect(Object.fromEntries(searchParams)).toEqual({
+      title: 'SQL',
+      status: 'PUBLISHED',
+      maxScoreFrom: '10',
+      withCoding: 'false',
+      sortDirection: 'ASC',
+    })
+  })
+
   it('получает детальную задачу', async () => {
     server.use(getDetailedTaskHandler)
 
-    const result = await getDetailedTask(1)
+    const result = await getDetailedTask(taskIdFixture)
 
     expect(result).toEqual(detailedTaskFixture)
   })
@@ -62,7 +131,7 @@ describe('tasks api', () => {
     server.use(uploadTaskFileHandler)
 
     const file = new File(['id,value'], 'dataset.csv', { type: 'text/csv' })
-    const result = await uploadTaskFile(1, file)
+    const result = await uploadTaskFile(taskIdFixture, file)
 
     expect(result).toEqual(uploadedTaskFileFixture)
   })
@@ -70,7 +139,7 @@ describe('tasks api', () => {
   it('получает файлы задачи', async () => {
     server.use(getTaskFilesHandler)
 
-    const result = await getTaskFiles(1)
+    const result = await getTaskFiles(taskIdFixture)
 
     expect(result).toEqual([uploadedTaskFileFixture])
   })
@@ -110,7 +179,7 @@ describe('tasks api', () => {
     server.use(...createUpdateOpenTaskWithFilesFlowHandlers({ requests }))
 
     const file = new File(['id,value'], 'dataset.csv', { type: 'text/csv' })
-    const result = await editOpenTaskWithFiles(1, {
+    const result = await editOpenTaskWithFiles(taskIdFixture, {
       task: createOpenTaskRequestFixture,
       files: [file],
     })

@@ -3,6 +3,8 @@ package ru.hh.school.analyst.task.dto.testTask;
 import io.swagger.v3.oas.annotations.media.Schema;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 
+import java.time.Instant;
+
 public record TestTaskShortResponse(
     Long id,
 
@@ -16,6 +18,18 @@ public record TestTaskShortResponse(
     Integer score,
 
     @Schema(description = "Статус тестового задания", example = "DRAFT")
-    TaskStatus status
+    TaskStatus status,
+
+    @Schema(description = "Дата создания тестового задания", example = "2026-06-08T15:20:00Z")
+    Instant createdAt,
+
+    @Schema(description = "Дата обновления тестового задания", example = "2026-06-08T15:20:00Z")
+    Instant updatedAt,
+
+    @Schema(description = "Дата публикации тестового задания", example = "2026-06-08T15:30:00Z")
+    Instant publishedAt,
+
+    @Schema(description = "Дата архивации тестового задания", example = "2026-06-08T16:00:00Z")
+    Instant archivedAt
 ) {
 }

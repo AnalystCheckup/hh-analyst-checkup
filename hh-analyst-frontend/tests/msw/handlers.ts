@@ -9,6 +9,7 @@ import {
   getDetailedTaskHandler,
   getTaskFilesHandler,
   getTasksHandler,
+  getTestTasksHandler,
   publishOpenTaskHandler,
   uploadTaskFileHandler,
 } from '@features/admin-panel/testing/handlers'
@@ -18,6 +19,7 @@ import { adminUsersHandlers } from '@features/admin-users/testing/handlers'
 
 const adminPanelHandlers = [
   getTasksHandler,
+  getTestTasksHandler,
   getDetailedTaskHandler,
   createOpenTaskHandler,
   editOpenTaskHandler,
@@ -40,6 +42,7 @@ export {
   getDetailedTaskHandler,
   getTaskFilesHandler,
   getTasksHandler,
+  getTestTasksHandler,
   publishOpenTaskHandler,
   uploadTaskFileHandler,
 }

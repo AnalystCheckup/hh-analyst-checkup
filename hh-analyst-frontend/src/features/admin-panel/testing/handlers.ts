@@ -1,9 +1,32 @@
 import type { RequestHandler } from 'msw'
 import { http, HttpResponse } from 'msw'
 
-import { detailedTaskFixture, tasksFixture, uploadedTaskFileFixture } from './fixtures'
+import {
+  detailedTaskFixture,
+  tasksFixture,
+  testTaskFixture,
+  uploadedTaskFileFixture,
+} from './fixtures'
 
 export const getTasksHandler = http.get('*/admin/openTasks', () => HttpResponse.json(tasksFixture))
+
+export const getTestTasksHandler = http.get('*/admin/testTasks', ({ request }) => {
+  const searchParams = new URL(request.url).searchParams
+  const title = searchParams.get('title')?.toLocaleLowerCase()
+  const status = searchParams.get('status')
+  const scoreFrom = Number(searchParams.get('scoreFrom'))
+  const isMultiple = searchParams.get('isMultiple')
+
+  const tasks = [testTaskFixture].filter(
+    (task) =>
+      (!title || task.title.toLocaleLowerCase().includes(title)) &&
+      (!status || task.status === status) &&
+      (!Number.isFinite(scoreFrom) || task.score >= scoreFrom) &&
+      (isMultiple === null || task.isMultiple === (isMultiple === 'true')),
+  )
+
+  return HttpResponse.json({ tasks })
+})
 
 export const getDetailedTaskHandler = http.get('*/admin/openTasks/:id', () =>
   HttpResponse.json(detailedTaskFixture),

@@ -5,9 +5,12 @@ import type { Answer } from '../types'
 
 import { CodingAnswerView } from './CodingAnswerView'
 import { InlineEmpty } from './InlineEmpty'
+import { ReviewAuthor } from './ReviewAuthor'
 import { ReviewMarkdown } from './ReviewMarkdown'
 import { ReviewSection } from './ReviewSection'
 import { TextAnswerView } from './TextAnswerView'
+
+import { FileItem } from '@/shared/ui/FileItem'
 
 type Props = {
   answer: Answer
@@ -26,6 +29,8 @@ type Props = {
 export function ReviewEditor(props: Props) {
   const { answer } = props
   const files = Array.isArray(answer.files) ? answer.files : []
+  const taskFiles = Array.isArray(answer.taskFiles) ? answer.taskFiles : []
+  const conditionText = answer.conditionText.trim()
   const taskTitle = answer.taskTitle.trim() || 'Задание без названия'
 
   return (
@@ -50,11 +55,29 @@ export function ReviewEditor(props: Props) {
           </Flex>
 
           <ReviewSection title="Условие">
-            {answer.conditionText.trim() ? (
-              <Text>{answer.conditionText}</Text>
-            ) : (
-              <InlineEmpty text="Условие задания не указано" />
-            )}
+            <Flex direction="column" gap={14}>
+              {conditionText ? (
+                <div className="review-editor__condition" aria-label="Текст условия задания">
+                  <Text>{answer.conditionText}</Text>
+                </div>
+              ) : taskFiles.length === 0 ? (
+                <InlineEmpty text="Условие задания не указано" />
+              ) : null}
+
+              {taskFiles.length > 0 ? (
+                <Flex direction="column" gap={8} className="review-editor__task-files">
+                  {taskFiles.map((taskFile) => (
+                    <FileItem
+                      key={taskFile.id}
+                      file={{
+                        name: taskFile.originalName,
+                        url: taskFile.url,
+                      }}
+                    />
+                  ))}
+                </Flex>
+              ) : null}
+            </Flex>
           </ReviewSection>
 
           <ReviewSection title="Файлы ответа">
@@ -93,12 +116,17 @@ export function ReviewEditor(props: Props) {
                   </Flex>
                 ) : null}
               </Flex>
+              {answer.review ? (
+                <ReviewAuthor review={answer.review} disabled={props.readOnly} />
+              ) : null}
               <Flex direction="column" gap={6} className="review-editor__score">
-                <Text typography="label-1-regular">Оценка из {answer.maxScore}</Text>
                 <NumberInput
                   type="number"
                   min={0}
+                  placeholder={`Оценка из ${answer.maxScore.toString()}`}
+                  elevatePlaceholder
                   max={answer.maxScore}
+                  size="large"
                   value={props.score}
                   invalid={props.score !== '' && props.formError !== null}
                   errorMessage={props.score !== '' ? (props.formError ?? undefined) : undefined}

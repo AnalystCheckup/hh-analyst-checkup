@@ -2,7 +2,7 @@ import { BottomSheet, Flex, Modal, Text, useBreakpoint } from '@hh.ru/magritte-u
 import { CrossOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import { useFilterModal } from '../../model/useFilterModal'
-import type { TaskFilters } from '../../types'
+import type { TaskFilters, Type } from '../../types'
 
 import { FilterContent } from './FilterContent'
 
@@ -12,23 +12,35 @@ type FilterModalProps = {
   isOpen: boolean
   onClose: () => void
   onApply: (filters: TaskFilters) => void
+  taskType: Type
+  filters: TaskFilters
 }
 
-export function FilterModal({ isOpen, onClose }: FilterModalProps) {
+export function FilterModal({ isOpen, onClose, onApply, taskType, filters }: FilterModalProps) {
   const { isMobile } = useBreakpoint()
 
-  const filterState = useFilterModal({ onClose })
+  const filterState = useFilterModal({ taskType, filters, onApply, onClose })
 
   const content = (
     <FilterContent
       score={filterState.score}
       setScore={filterState.setScore}
-      setSelectedTypes={filterState.setSelectedTypes}
-      setSelectedStatuses={filterState.setSelectedStatuses}
+      status={filterState.status}
+      setStatus={filterState.setStatus}
+      sortDirection={filterState.sortDirection}
+      setSortDirection={filterState.setSortDirection}
+      taskType={taskType}
+      taskOption={filterState.taskOption}
+      setTaskOption={filterState.setTaskOption}
     />
   )
 
-  const footer = <FilterFooter handleResetAndClose={filterState.handleResetAndClose} />
+  const footer = (
+    <FilterFooter
+      onReset={filterState.handleResetAndClose}
+      onApply={filterState.handleApplyAndClose}
+    />
+  )
 
   if (isMobile) {
     return (

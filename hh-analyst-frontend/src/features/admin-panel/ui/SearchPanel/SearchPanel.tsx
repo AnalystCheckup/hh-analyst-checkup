@@ -12,6 +12,8 @@ export type SearchPanelProps = {
   onQueryChange: (value: string) => void
   openCreateTaskModal: (taskType: Type) => void
   onOpenFilters: () => void
+  activeFiltersCount: number
+  onSearch: () => void
 }
 
 export function SearchPanel({
@@ -19,6 +21,8 @@ export function SearchPanel({
   onQueryChange,
   openCreateTaskModal,
   onOpenFilters,
+  activeFiltersCount,
+  onSearch,
 }: SearchPanelProps) {
   const [isFocused, setIsFocused] = useState<boolean>(false)
   const isMobile = useBreakpoint().isMobile
@@ -42,16 +46,24 @@ export function SearchPanel({
         />
 
         {!isMobile && showActions && (
-          <SearchActions onOpenFilters={onOpenFilters} openCreateTaskModal={openCreateTaskModal} />
+          <SearchActions
+            onOpenFilters={onOpenFilters}
+            openCreateTaskModal={openCreateTaskModal}
+            activeFiltersCount={activeFiltersCount}
+          />
         )}
 
-        <Button mode="primary" style="accent">
+        <Button mode="primary" style="accent" onClick={onSearch}>
           Найти
         </Button>
       </Flex>
 
       {isMobile && showActions && (
-        <SearchActions onOpenFilters={onOpenFilters} openCreateTaskModal={openCreateTaskModal} />
+        <SearchActions
+          onOpenFilters={onOpenFilters}
+          openCreateTaskModal={openCreateTaskModal}
+          activeFiltersCount={activeFiltersCount}
+        />
       )}
     </Flex>
   )

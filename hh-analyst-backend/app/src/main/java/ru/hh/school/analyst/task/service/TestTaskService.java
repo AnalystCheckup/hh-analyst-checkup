@@ -3,17 +3,21 @@ package ru.hh.school.analyst.task.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskRequest;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskListResponse;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskResponse;
+import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.entity.TaskStatus;
 import ru.hh.school.analyst.task.entity.TestTask;
 import ru.hh.school.analyst.task.exception.TaskNotFoundException;
 import ru.hh.school.analyst.task.exception.TaskValidationException;
 import ru.hh.school.analyst.task.mapper.TestTaskMapper;
 import ru.hh.school.analyst.task.repository.TestTaskRepository;
+import ru.hh.school.analyst.task.util.TaskSpecifications;
+import ru.hh.school.analyst.task.util.TestTaskSpecifications;
 
 @Service
 public class TestTaskService {
@@ -30,13 +34,21 @@ public class TestTaskService {
   }
 
   @Transactional(readOnly = true)
-  public TestTaskListResponse getAllTestTasks() {
+  public TestTaskListResponse getAllTestTasks(String title, TaskStatus status, Integer scoreFrom, Boolean isMultiple, Sort.Direction sortDirection) {
     logger.debug("Getting all test tasks");
 
-    return testTaskMapper.toListResponse(testTaskRepository.findAll(
-        Sort.by(Sort.Order.desc("status"))
-            .and(Sort.by("title"))
-    ));
+    validateFilterParameters(scoreFrom);
+    Sort.Direction effectiveDirection = sortDirection != null ? sortDirection : Sort.Direction.DESC;
+
+    Specification<TestTask> specification =
+        TaskSpecifications.<TestTask>titleContains(title)
+            .and(TaskSpecifications.hasStatus(status))
+            .and(TestTaskSpecifications.hasScoreFrom(scoreFrom))
+            .and(TestTaskSpecifications.isMultiple(isMultiple));
+
+    Sort sort = Sort.by(effectiveDirection, "createdAt");
+
+    return testTaskMapper.toListResponse(testTaskRepository.findAll(specification, sort));
   }
 
   @Transactional(readOnly = true)
@@ -118,6 +130,16 @@ public class TestTaskService {
       throw new TaskValidationException("There is already a test task with that title");
     }
     testAnswerOptionService.validateBeforePublish(task);
+  }
+
+  private void validateFilterParameters(Integer scoreFrom) {
+    if (scoreFrom == null) {
+      return;
+    }
+
+    if (scoreFrom < 1) {
+      throw new TaskValidationException("Parameter 'scoreFrom' must be at least 1");
+    }
   }
 
   private TestTask getByIdOrThrow(Long taskId) {

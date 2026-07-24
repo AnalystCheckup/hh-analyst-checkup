@@ -43,7 +43,7 @@ describe('CandidateItem', () => {
       <CandidateItem candidate={candidateFixture} onSelectionResultChange={vi.fn()} />,
     )
 
-    expect(screen.getByText('Иван Иванов')).toBeInTheDocument()
+    expect(screen.getByText('Иванов Иван')).toBeInTheDocument()
     expect(screen.getByText('candidate@example.com')).toBeInTheDocument()
     expect(screen.getByText('Балл')).toBeInTheDocument()
     expect(screen.getByText('45')).toBeInTheDocument()
@@ -77,7 +77,7 @@ describe('CandidateItem', () => {
       </>,
     )
 
-    await user.click(screen.getByText('Иван Иванов'))
+    await user.click(screen.getByText('Иванов Иван'))
 
     expect(screen.getByTestId('location')).toHaveTextContent('/admin-panel/users/reviews/1')
   })

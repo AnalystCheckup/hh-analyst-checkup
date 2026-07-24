@@ -3,8 +3,8 @@ import { renderWithProviders, screen } from '@tests/render'
 
 import { FilterFooter } from './FilterFooter'
 
-function renderFilterFooter(func: () => void) {
-  return renderWithProviders(<FilterFooter handleResetAndClose={func} />)
+function renderFilterFooter(onReset: () => void, onApply: () => void = vi.fn()) {
+  return renderWithProviders(<FilterFooter onReset={onReset} onApply={onApply} />)
 }
 
 describe('FilterFooter', () => {
@@ -17,23 +17,23 @@ describe('FilterFooter', () => {
 
   it('вызывает handleResetAndClose при сбросе', async () => {
     const user = userEvent.setup()
-    const handleResetAndClose = vi.fn()
+    const onReset = vi.fn()
 
-    renderFilterFooter(handleResetAndClose)
+    renderFilterFooter(onReset)
 
     await user.click(screen.getByRole('button', { name: 'Сбросить' }))
 
-    expect(handleResetAndClose).toHaveBeenCalledTimes(1)
+    expect(onReset).toHaveBeenCalledTimes(1)
   })
 
   it('вызывает handleResetAndClose при применении', async () => {
     const user = userEvent.setup()
-    const handleResetAndClose = vi.fn()
+    const onApply = vi.fn()
 
-    renderFilterFooter(handleResetAndClose)
+    renderFilterFooter(vi.fn(), onApply)
 
     await user.click(screen.getByRole('button', { name: 'Показать задачи' }))
 
-    expect(handleResetAndClose).toHaveBeenCalledTimes(1)
+    expect(onApply).toHaveBeenCalledTimes(1)
   })
 })

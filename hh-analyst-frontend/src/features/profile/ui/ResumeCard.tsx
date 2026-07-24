@@ -1,33 +1,16 @@
-import { useRef } from 'react'
 import { Box, Flex, Loader, Text } from '@hh.ru/magritte-ui'
-import { ArrowDownLineOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import { useResumeCard } from '../model/useResumeCard'
 
-import { ResumeFileItem } from './ResumeFileItem'
-
 import './ResumeCard.scss'
 
-export function ResumeCard() {
-  const inputRef = useRef<HTMLInputElement>(null)
+import { CV_FILE_POLICY, getFileAccept } from '@/shared/lib/files'
+import { FileItem } from '@/shared/ui/FileItem'
+import { FileUpload } from '@/shared/ui/FileUpload'
 
+export function ResumeCard() {
   const { files, isListLoading, isUploading, deletingId, error, handleUpload, handleDelete } =
     useResumeCard()
-
-  const handleUploadClick = () => {
-    inputRef.current?.click()
-  }
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-
-    if (!file) {
-      return
-    }
-
-    handleUpload(file)
-  }
 
   return (
     <Flex direction="column" className="resume-card" gap={20}>
@@ -35,27 +18,17 @@ export function ResumeCard() {
         Резюме
       </Text>
 
-      <Box className="resume-card__upload" onClick={handleUploadClick}>
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".pdf,.docx"
-          className="resume-card__input"
-          onChange={handleFileChange}
-          disabled={isUploading}
-        />
-        <Flex direction="column" align="center" gap={8}>
-          {isUploading ? (
-            <Loader size={24} aria-label="Загрузка файла" />
-          ) : (
-            <ArrowDownLineOutlinedSize24 initialColor="secondary" />
-          )}
-          <Text typography="label-1-regular">Прикрепить файл</Text>
-          <Text typography="label-2-regular" style="secondary">
-            PDF/DOCX &nbsp; до 5 мб
-          </Text>
-        </Flex>
-      </Box>
+      <FileUpload
+        accept={getFileAccept(CV_FILE_POLICY)}
+        hint={CV_FILE_POLICY.hint}
+        isLoading={isUploading}
+        disabled={isUploading}
+        onFilesSelected={([file]) => {
+          if (file) {
+            handleUpload(file)
+          }
+        }}
+      />
 
       {error ? (
         <Box aria-live="polite">
@@ -70,11 +43,13 @@ export function ResumeCard() {
       ) : (
         <Flex direction="column" className="resume-card__list">
           {files.map((file) => (
-            <ResumeFileItem
+            <FileItem
               key={file.id}
-              file={file}
+              file={{ name: file.originalName, sizeBytes: file.sizeBytes, url: file.url }}
               isDeleting={deletingId === file.id}
-              onDelete={handleDelete}
+              onDelete={() => {
+                handleDelete(file.id)
+              }}
             />
           ))}
         </Flex>
