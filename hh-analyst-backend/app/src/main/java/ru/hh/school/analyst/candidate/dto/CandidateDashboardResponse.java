@@ -14,10 +14,13 @@ public record CandidateDashboardResponse(
     @Schema(description = "Фамилия абитуриента", example = "Циолковский")
     String lastName,
 
+    @Schema(description = "Отчество абитуриента. Может отсутствовать", example = "Эдуардович")
+    String middleName,
+
     @Schema(description = "Email абитуриента", example = "candidate@example.com")
     String email,
 
-    @Schema(description = "Возраст абитуриента", example = "24")
+    @Schema(description = "Возраст абитуриента. Может отсутствовать", example = "24")
     Integer age,
 
     @Schema(description = "ВУЗ абитуриента. Может отсутствовать", example = "МГУ имени М. В. Ломоносова")

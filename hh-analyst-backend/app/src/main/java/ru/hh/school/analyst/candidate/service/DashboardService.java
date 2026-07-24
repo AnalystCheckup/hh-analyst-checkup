@@ -103,7 +103,8 @@ public class DashboardService {
 
     return Comparator
         .comparing(CandidateDashboardResponse::lastName, nameComparator)
-        .thenComparing(CandidateDashboardResponse::firstName, nameComparator);
+        .thenComparing(CandidateDashboardResponse::firstName, nameComparator)
+        .thenComparing(CandidateDashboardResponse::middleName, nameComparator);
   }
 
   private Comparator<CandidateDashboardResponse> universityComparator(Sort.Direction sortDirection) {

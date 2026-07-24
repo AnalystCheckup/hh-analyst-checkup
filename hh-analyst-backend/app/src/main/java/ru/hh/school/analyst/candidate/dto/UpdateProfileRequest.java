@@ -14,6 +14,9 @@ public record UpdateProfileRequest(
         @NotBlank
         String lastName,
 
+        @Size(max = 255, message = "Middle name must not exceed 255 characters")
+        String middleName,
+
         @Size(min = 8, max = 64, message = "Password must be between 8 and 64 characters")
         @Pattern(
                 regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d]+$",

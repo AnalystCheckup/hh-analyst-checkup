@@ -8,6 +8,7 @@ public record CandidateDashboardRow(
     Long userId,
     String firstName,
     String lastName,
+    String middleName,
     String email,
     SelectionResult selectionResult,
     LocalDate birthDate,
