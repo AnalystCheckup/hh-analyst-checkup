@@ -26,6 +26,7 @@ import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.candidate.exception.InvalidAgeRangeException;
 import ru.hh.school.analyst.candidate.exception.UserAlreadyExistsException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
+import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.mail.exception.MailFormattingException;
 import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
@@ -38,6 +39,7 @@ import ru.hh.school.analyst.setting.exception.SelectionAlreadyStartedException;
 import ru.hh.school.analyst.setting.exception.SettingNotFoundException;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
+import ru.hh.school.analyst.submission.exception.AnswersAlreadySubmittedException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
 import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
@@ -201,6 +203,23 @@ public class GlobalExceptionHandler {
         .body(response);
   }
 
+  @ExceptionHandler(AnswersAlreadySubmittedException.class)
+  public ResponseEntity<ErrorResponse> handleAnswersAlreadySubmitted(
+      AnswersAlreadySubmittedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
   @ExceptionHandler(DraftAnswerNotFoundException.class)
   public ResponseEntity<ErrorResponse> handleDraftAnswerNotFound(
       DraftAnswerNotFoundException exception,
@@ -238,6 +257,23 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(CvValidationException.class)
   public ResponseEntity<ErrorResponse> handleCvValidation(
       CvValidationException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(ProfileIsNotCompletedException.class)
+  public ResponseEntity<ErrorResponse> handleProfileIsNotCompleted(
+      ProfileIsNotCompletedException exception,
       HttpServletRequest request
   ) {
     ErrorResponse response = ErrorResponse.of(

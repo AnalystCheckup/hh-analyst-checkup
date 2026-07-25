@@ -31,7 +31,7 @@ import java.util.List;
 @Service
 public class CandidateTaskAssignmentService {
 
-    private static final Logger logger = LoggerFactory.getLogger(CandidateTaskAssignmentService.class);
+  private static final Logger logger = LoggerFactory.getLogger(CandidateTaskAssignmentService.class);
 
     private final FileService fileService;
     private final OpenTaskService openTaskService;
@@ -50,61 +50,63 @@ public class CandidateTaskAssignmentService {
       this.fileService = fileService;
       this.openTaskService = openTaskService;
       this.assignmentRepository = assignmentRepository;
-        this.openTaskRepository = openTaskRepository;
-        this.settingService = settingService;
-        this.userRepository = userRepository;
+      this.openTaskRepository = openTaskRepository;
+      this.settingService = settingService;
+      this.userRepository = userRepository;
       this.openTaskMapper = openTaskMapper;
     }
 
-    @Transactional
-    public void assignTasksIfNeeded(User candidate) {
-        SettingsSnapshot settings = settingService.getSettings();
+  @Transactional
+  public boolean assignTasksIfNeeded(User candidate) {
+    SettingsSnapshot settings = settingService.getSettings();
 
-        userRepository.acquireLock(candidate.getId());
-        if (assignmentRepository.existsByAccountUserId(candidate.getId())) {
-            logger.atDebug().addKeyValue("userId", candidate.getId()).log("Tasks already assigned, skipping");
-            return;
-        }
-
-        List<OpenTask> published = openTaskRepository.findAllByStatus(TaskStatus.PUBLISHED);
-
-        List<OpenTask> codingPool = new ArrayList<>();
-        List<OpenTask> nonCodingPool = new ArrayList<>();
-        for (OpenTask task : published) {
-            if (task.getWithCoding()) {
-                codingPool.add(task);
-            } else {
-                nonCodingPool.add(task);
-            }
-        }
-
-        if (codingPool.size() < settings.countTasksWithCoding()) {
-            throw new CandidateTaskAssignmentConflictException("Not enough published coding tasks: required "
-                    + settings.countTasksWithCoding() + ", available " + codingPool.size());
-        }
-        if (nonCodingPool.size() < settings.countTasksWithoutCoding()) {
-            throw new CandidateTaskAssignmentConflictException("Not enough published non-coding tasks: required "
-                    + settings.countTasksWithoutCoding() + ", available " + nonCodingPool.size());
-        }
-
-        Collections.shuffle(codingPool);
-        Collections.shuffle(nonCodingPool);
-
-        List<OpenTask> selected = new ArrayList<>();
-        selected.addAll(codingPool.subList(0, settings.countTasksWithCoding()));
-        selected.addAll(nonCodingPool.subList(0, settings.countTasksWithoutCoding()));
-
-        List<CandidateTaskAssignment> assignments = selected.stream()
-                .map(task -> new CandidateTaskAssignment(candidate, task))
-                .toList();
-
-        assignmentRepository.saveAll(assignments);
-
-        logger.atInfo()
-                .addKeyValue("userId", candidate.getId())
-                .addKeyValue("total", assignments.size())
-                .log("Assigned tasks to candidate");
+    userRepository.acquireLock(candidate.getId());
+    if (assignmentRepository.existsByAccountUserId(candidate.getId())) {
+      logger.atDebug().addKeyValue("userId", candidate.getId()).log("Tasks already assigned, skipping");
+      return false;
     }
+
+    List<OpenTask> published = openTaskRepository.findAllByStatus(TaskStatus.PUBLISHED);
+
+    List<OpenTask> codingPool = new ArrayList<>();
+    List<OpenTask> nonCodingPool = new ArrayList<>();
+    for (OpenTask task : published) {
+      if (task.getWithCoding()) {
+        codingPool.add(task);
+      } else {
+        nonCodingPool.add(task);
+      }
+    }
+
+    if (codingPool.size() < settings.countTasksWithCoding()) {
+      throw new CandidateTaskAssignmentConflictException("Not enough published coding tasks: required "
+          + settings.countTasksWithCoding() + ", available " + codingPool.size());
+    }
+    if (nonCodingPool.size() < settings.countTasksWithoutCoding()) {
+      throw new CandidateTaskAssignmentConflictException("Not enough published non-coding tasks: required "
+          + settings.countTasksWithoutCoding() + ", available " + nonCodingPool.size());
+    }
+
+    Collections.shuffle(codingPool);
+    Collections.shuffle(nonCodingPool);
+
+    List<OpenTask> selected = new ArrayList<>();
+    selected.addAll(codingPool.subList(0, settings.countTasksWithCoding()));
+    selected.addAll(nonCodingPool.subList(0, settings.countTasksWithoutCoding()));
+
+    List<CandidateTaskAssignment> assignments = selected.stream()
+        .map(task -> new CandidateTaskAssignment(candidate, task))
+        .toList();
+
+    assignmentRepository.saveAll(assignments);
+
+    logger.atInfo()
+        .addKeyValue("userId", candidate.getId())
+        .addKeyValue("total", assignments.size())
+        .log("Assigned tasks to candidate");
+
+    return true;
+  }
 
   // TODO: добавить аналогичный метод для MCQ заданий
   @Transactional(readOnly = true)
@@ -128,12 +130,6 @@ public class CandidateTaskAssignmentService {
         assignment.getId(),
         openTaskMapper.toResponseForCandidate(openTask, files)
     );
-  }
-
-  @Transactional(readOnly = true)
-  public CandidateTaskAssignment getByIdAndUserIdOrThrow(Long assignmentId, Long userId) {
-    return assignmentRepository.findByIdAndAccountUserId(assignmentId, userId)
-        .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
   }
 
   @Transactional(readOnly = true)
