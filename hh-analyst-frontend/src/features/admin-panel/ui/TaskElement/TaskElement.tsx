@@ -1,14 +1,15 @@
+import type { KeyboardEvent } from 'react'
 import { Flex, Text, useBreakpoint } from '@hh.ru/magritte-ui'
 
 import { formatDate } from '../../lib/date'
 import { extractTextStatus } from '../../lib/tasksExtractor'
-import type { Task, TaskListItem } from '../../types'
+import type { TaskListItem } from '../../types'
 
 import { InfoItem } from './InfoItem'
 
 type TypeProps = {
   task: TaskListItem
-  chooseTask: (task: Task) => void
+  chooseTask: (task: TaskListItem) => void
 }
 
 export function TaskElement({ task, chooseTask }: TypeProps) {
@@ -20,14 +21,18 @@ export function TaskElement({ task, chooseTask }: TypeProps) {
       direction={isMobile ? 'column' : 'row'}
       justify="space-between"
       align={isMobile ? 'stretch' : 'center'}
-      className={`table-row${isOpenTask ? ' table-row--interactive' : ''}`}
-      onClick={
-        isOpenTask
-          ? () => {
-              chooseTask(task)
-            }
-          : undefined
-      }
+      className="table-row table-row--interactive"
+      role="button"
+      tabIndex={0}
+      onClick={() => {
+        chooseTask(task)
+      }}
+      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          chooseTask(task)
+        }
+      }}
       p={20}
       width="100%"
       gap={isMobile ? 16 : 0}
@@ -37,8 +42,6 @@ export function TaskElement({ task, chooseTask }: TypeProps) {
 
         <Flex direction={isMobile ? 'column' : 'row'} gap={8}>
           <Flex direction={'row'} gap={8}>
-            <Text style="secondary">{isOpenTask ? 'Открытая' : 'Тестовая'}</Text>
-            <Text style="secondary">•</Text>
             <Text style="secondary">{extractTextStatus(task.status)}</Text>
           </Flex>
           {!isMobile && <Text style="secondary">•</Text>}
@@ -60,12 +63,8 @@ export function TaskElement({ task, chooseTask }: TypeProps) {
         align={isMobile ? 'stretch' : 'center'}
       >
         <InfoItem label="Балл" value={String(isOpenTask ? task.maxScore : task.score)} />
-        {isOpenTask && (
-          <>
-            <InfoItem label="Создана" value={formatDate(task.createdAt)} />
-            <InfoItem label="Публикация" value={formatDate(task.publishedAt)} />
-          </>
-        )}
+        <InfoItem label="Создана" value={formatDate(task.createdAt)} />
+        <InfoItem label="Публикация" value={formatDate(task.publishedAt)} />
       </Flex>
     </Flex>
   )

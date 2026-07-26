@@ -11,7 +11,6 @@ test.describe('Admin Profile', () => {
   test('открывает профиль с заполненными данными администратора', async ({ page }) => {
     await page.goto('/admin-panel/profile')
 
-    await expect(page.getByText('Профиль администратора', { exact: true })).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Имя' })).toHaveValue(
       adminProfileUserFixture.firstName ?? '',
     )

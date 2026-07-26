@@ -1,6 +1,6 @@
 import { renderWithProviders, screen } from '@tests/render'
 
-import type { OpenTaskFormValues } from '../../model/openTaskTypes'
+import type { OpenTaskFormValues } from '../../../model/openTaskTypes'
 
 import { TaskFilesStep } from './TaskFilesStep'
 

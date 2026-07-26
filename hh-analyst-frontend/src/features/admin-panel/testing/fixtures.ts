@@ -1,9 +1,18 @@
-import type { CreateOpenTaskRequest, DetailedTask, FileResponse, Task, TestTask } from '../types'
+import type {
+  CreateOpenTaskRequest,
+  DetailedTask,
+  DetailedTestTask,
+  FileResponse,
+  Task,
+  TestTask,
+  TestTaskRequest,
+} from '../types'
 
 import { toId } from '@/shared/types/ids'
 
-export const taskIdFixture = toId(1, 'OpenTask')
-export const secondTaskIdFixture = toId(2, 'OpenTask')
+export const taskIdFixture = toId(1, 'Task')
+export const secondTaskIdFixture = toId(2, 'Task')
+export const testTaskIdFixture = toId(101, 'Task')
 export const taskFileIdFixture = toId(1, 'File')
 
 export const taskFixture: Task = {
@@ -32,11 +41,69 @@ export const tasksFixture: Task[] = [
 ]
 
 export const testTaskFixture: TestTask = {
-  id: toId(101, 'TestTask'),
+  id: testTaskIdFixture,
   title: 'Основы SQL',
   isMultiple: true,
   score: 10,
   status: 'PUBLISHED',
+  createdAt: '2026-06-08T15:20:00Z',
+  updatedAt: '2026-06-08T15:25:00Z',
+  publishedAt: '2026-06-08T15:30:00Z',
+  archivedAt: null,
+}
+
+export const testTaskRequestFixture: TestTaskRequest = {
+  title: 'Основы SQL',
+  isMultiple: true,
+  score: 10,
+  answerOptions: [
+    { text: 'INNER JOIN', isCorrect: true },
+    { text: 'GROUP BY', isCorrect: false },
+  ],
+}
+
+export const detailedTestTaskFixture: DetailedTestTask = {
+  ...testTaskFixture,
+  status: 'DRAFT',
+  publishedAt: null,
+  answerOptions: [
+    { id: 1, text: 'INNER JOIN', isCorrect: true },
+    { id: 2, text: 'GROUP BY', isCorrect: false },
+  ],
+}
+
+export const updatedTestTaskRequestFixture: TestTaskRequest = {
+  title: 'Продвинутый SQL',
+  isMultiple: false,
+  score: 15,
+  answerOptions: [
+    { id: 1, text: 'Оконные функции', isCorrect: true },
+    { text: 'Декартово произведение', isCorrect: false },
+  ],
+}
+
+export const updatedDetailedTestTaskFixture: DetailedTestTask = {
+  ...detailedTestTaskFixture,
+  title: updatedTestTaskRequestFixture.title,
+  isMultiple: updatedTestTaskRequestFixture.isMultiple,
+  score: updatedTestTaskRequestFixture.score,
+  updatedAt: '2026-06-08T16:00:00Z',
+  answerOptions: [
+    { id: 1, text: 'Оконные функции', isCorrect: true },
+    { id: 3, text: 'Декартово произведение', isCorrect: false },
+  ],
+}
+
+export const publishedDetailedTestTaskFixture: DetailedTestTask = {
+  ...detailedTestTaskFixture,
+  status: 'PUBLISHED',
+  publishedAt: '2026-06-08T16:30:00Z',
+}
+
+export const archivedDetailedTestTaskFixture: DetailedTestTask = {
+  ...publishedDetailedTestTaskFixture,
+  status: 'ARCHIVED',
+  archivedAt: '2026-06-08T17:00:00Z',
 }
 
 export const detailedTaskFixture: DetailedTask = {

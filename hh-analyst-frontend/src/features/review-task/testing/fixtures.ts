@@ -14,7 +14,7 @@ export const reviewerFixture: SessionAdmin = {
 export const codingAnswer: Answer = {
   answerId: toId(101, 'Answer'),
   assignmentId: toId(201, 'Assignment'),
-  openTaskId: toId(301, 'OpenTask'),
+  openTaskId: toId(301, 'Task'),
   taskTitle: 'SQL с кодом',
   conditionText: 'Найдите медианную зарплату.',
   withCoding: true,

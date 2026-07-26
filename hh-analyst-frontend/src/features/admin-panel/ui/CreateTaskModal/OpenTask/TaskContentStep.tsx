@@ -1,7 +1,7 @@
 import type { ChangeEvent } from 'react'
 import { Flex, TextArea } from '@hh.ru/magritte-ui'
 
-import type { OpenTaskStepProps } from '../../model/openTaskTypes'
+import type { OpenTaskStepProps } from '../../../model/openTaskTypes'
 
 import './TaskTextStep.scss'
 

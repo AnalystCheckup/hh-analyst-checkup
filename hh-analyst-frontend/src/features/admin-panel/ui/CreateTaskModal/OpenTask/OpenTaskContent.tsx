@@ -1,13 +1,24 @@
 import { Flex, Text } from '@hh.ru/magritte-ui'
 
-import { steps } from '../../model/constants'
-import type { OpenTaskStepProps } from '../../model/openTaskTypes'
+import type { OpenTaskStepProps } from '../../../model/openTaskTypes'
 
-type CreateTaskModalContentProps = OpenTaskStepProps & {
+import { TaskBasicInfoStep } from './TaskBasicInfoStep'
+import { TaskContentStep } from './TaskContentStep'
+import { TaskFilesStep } from './TaskFilesStep'
+import { TaskMarkingSchemeStep } from './TaskMarkingSchemeStep'
+
+const steps = [
+  { key: 'basicInfo', component: TaskBasicInfoStep },
+  { key: 'content', component: TaskContentStep },
+  { key: 'files', component: TaskFilesStep },
+  { key: 'markingScheme', component: TaskMarkingSchemeStep },
+]
+
+type OpenTaskContentProps = OpenTaskStepProps & {
   submitMessage: string | null
 }
 
-export function CreateTaskModalContent({
+export function OpenTaskContent({
   values,
   errors,
   attachedFiles,
@@ -19,7 +30,7 @@ export function CreateTaskModalContent({
   showFileEmptyStates,
   submitMessage,
   onChange,
-}: CreateTaskModalContentProps) {
+}: OpenTaskContentProps) {
   return (
     <Flex direction="column" gap={32}>
       {submitMessage && (

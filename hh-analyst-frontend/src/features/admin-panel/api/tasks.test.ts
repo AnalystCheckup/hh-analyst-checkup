@@ -10,11 +10,18 @@ import { server } from '@tests/msw/server'
 import { http, HttpResponse } from 'msw'
 
 import {
+  archivedDetailedTestTaskFixture,
   createOpenTaskRequestFixture,
   detailedTaskFixture,
+  detailedTestTaskFixture,
+  publishedDetailedTestTaskFixture,
   taskIdFixture,
   tasksFixture,
   testTaskFixture,
+  testTaskIdFixture,
+  testTaskRequestFixture,
+  updatedDetailedTestTaskFixture,
+  updatedTestTaskRequestFixture,
   uploadedTaskFileFixture,
 } from '../testing/fixtures'
 import {
@@ -27,15 +34,20 @@ import {
 
 import { uploadTaskFile } from './taskFiles'
 import {
+  archiveTestTask,
   createAndPublishOpenTask,
+  createDetailedTestTask,
   createOpenTask,
   editOpenTaskWithFiles,
   getDetailedTask,
+  getDetailedTestTask,
   getTaskFiles,
   getTasks,
   getTestTasks,
+  publishTestTask,
   saveOpenTask,
   saveOpenTaskWithFiles,
+  updateDetailedTestTask,
 } from './tasks'
 
 describe('tasks api', () => {
@@ -53,6 +65,36 @@ describe('tasks api', () => {
     const result = await getTestTasks()
 
     expect(result).toEqual([testTaskFixture])
+  })
+
+  it('получает детальную тестовую задачу', async () => {
+    const result = await getDetailedTestTask(testTaskIdFixture)
+
+    expect(result).toEqual(detailedTestTaskFixture)
+  })
+
+  it('создаёт тестовую задачу', async () => {
+    const result = await createDetailedTestTask(testTaskRequestFixture)
+
+    expect(result).toEqual(detailedTestTaskFixture)
+  })
+
+  it('обновляет тестовую задачу', async () => {
+    const result = await updateDetailedTestTask(testTaskIdFixture, updatedTestTaskRequestFixture)
+
+    expect(result).toEqual(updatedDetailedTestTaskFixture)
+  })
+
+  it('публикует тестовую задачу', async () => {
+    const result = await publishTestTask(testTaskIdFixture)
+
+    expect(result).toEqual(publishedDetailedTestTaskFixture)
+  })
+
+  it('архивирует тестовую задачу', async () => {
+    const result = await archiveTestTask(testTaskIdFixture)
+
+    expect(result).toEqual(archivedDetailedTestTaskFixture)
   })
 
   it('передаёт фильтры тестовых задач в query-параметрах бэкенда', async () => {

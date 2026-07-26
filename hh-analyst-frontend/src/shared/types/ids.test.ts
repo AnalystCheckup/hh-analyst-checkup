@@ -1,16 +1,16 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
-import type { CandidateId, OpenTaskId } from './ids'
+import type { CandidateId, TaskId } from './ids'
 import { parsePositiveId, toId } from './ids'
 
 describe('branded ids', () => {
   it('сохраняет разные доменные типы для одинаковых чисел', () => {
     const candidateId = toId(1, 'Candidate')
-    const taskId = toId(1, 'OpenTask')
+    const taskId = toId(1, 'Task')
 
     expectTypeOf(candidateId).toEqualTypeOf<CandidateId>()
-    expectTypeOf(taskId).toEqualTypeOf<OpenTaskId>()
-    expectTypeOf(candidateId).not.toEqualTypeOf<OpenTaskId>()
+    expectTypeOf(taskId).toEqualTypeOf<TaskId>()
+    expectTypeOf(candidateId).not.toEqualTypeOf<TaskId>()
     expect(candidateId).toBe(taskId)
   })
 
