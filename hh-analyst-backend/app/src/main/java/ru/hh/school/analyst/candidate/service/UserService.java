@@ -48,19 +48,16 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public boolean checkAndExpireIfNeeded(Long userId) {
-        return userRepository.findById(userId)
-            .map(user -> {
-                if (user.getRole() != Role.CANDIDATE) {
-                    return false;
-                }
-                if (user.getTokenExpiresAt() == null || user.getTokenExpiresAt().isBefore(Instant.now())) {
-                    user.setStatus(Status.EXPIRED);
-                    return true;
-                }
-                return false;
-            })
-            .orElse(false);
+    public User getByIdAndExpireIfNeeded(Long userId) {User user = getByIdOrThrow(userId);
+        if (user.getRole() == Role.CANDIDATE && user.getStatus() != Status.EXPIRED && isTokenExpired(user)) {
+            user.setStatus(Status.EXPIRED);
+            logger.atInfo().addKeyValue("userId", userId).log("Candidate token expired");
+        }
+        return user;
+    }
+
+    private boolean isTokenExpired(User user) {
+        return user.getTokenExpiresAt() == null || !user.getTokenExpiresAt().isAfter(Instant.now());
     }
 
     @Transactional

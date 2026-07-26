@@ -42,7 +42,11 @@ public class CvFileController {
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Список файлов получен"),
       @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
-          content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+      ),
+      @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+      )
   })
   @GetMapping
   public ResponseEntity<List<FileResponse>> getAll(@AuthenticationPrincipal User user) {
@@ -56,6 +60,8 @@ public class CvFileController {
   @ApiResponses({
       @ApiResponse(responseCode = "201", description = "Файл успешно загружен"),
       @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "400", description = "Невалидный формат или размер файла",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
@@ -78,6 +84,8 @@ public class CvFileController {
   @ApiResponses({
       @ApiResponse(responseCode = "204", description = "Файл успешно удалён"),
       @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "404", description = "Файл не найден",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
