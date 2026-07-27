@@ -47,6 +47,11 @@ public class CandidateTaskController {
       description = "Не аутентифицирован",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
+  @ApiResponse(
+      responseCode = "403",
+      description = "Регистрация кандидата не завершена",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+  )
   @GetMapping("/assigned")
   public ResponseEntity<List<AssignmentOpenTaskShortResponse>> getAssignedTasks(
       @AuthenticationPrincipal User user
@@ -70,6 +75,11 @@ public class CandidateTaskController {
   @ApiResponse(
       responseCode = "404",
       description = "Не найдена задача",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+  )
+  @ApiResponse(
+      responseCode = "403",
+      description = "Регистрация кандидата не завершена",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class))
   )
   @GetMapping("/assigned/openTasks/{openTaskId}")
