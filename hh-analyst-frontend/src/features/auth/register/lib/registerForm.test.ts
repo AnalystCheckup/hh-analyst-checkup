@@ -2,9 +2,24 @@ import { getRegisterValidationError, normalizeRegisterValues } from './registerF
 
 describe('registerForm', () => {
   it('обрезает пробелы в значениях формы', () => {
-    expect(normalizeRegisterValues({ name: ' Джон ', surname: ' Сина ' })).toEqual({
+    expect(
+      normalizeRegisterValues({
+        name: ' Джон ',
+        surname: ' Сина ',
+        middleName: ' Сергеевич ',
+      }),
+    ).toEqual({
       name: 'Джон',
       surname: 'Сина',
+      middleName: 'Сергеевич',
+    })
+  })
+
+  it('преобразует пустое отчество в null', () => {
+    expect(normalizeRegisterValues({ name: 'Джон', surname: 'Сина', middleName: '  ' })).toEqual({
+      name: 'Джон',
+      surname: 'Сина',
+      middleName: null,
     })
   })
 
@@ -14,8 +29,18 @@ describe('registerForm', () => {
 
   it('возвращает ошибку, если имя или фамилия содержат недопустимые символы', () => {
     expect(getRegisterValidationError({ name: 'Джон123', surname: 'Сина' })).toBe(
-      'Имя и фамилия должны содержать только буквы',
+      'Фамилия, имя и отчество должны содержать только буквы',
     )
+  })
+
+  it('возвращает ошибку, если отчество содержит недопустимые символы', () => {
+    expect(
+      getRegisterValidationError({
+        name: 'Джон',
+        surname: 'Сина',
+        middleName: 'Сергеевич123',
+      }),
+    ).toBe('Фамилия, имя и отчество должны содержать только буквы')
   })
 
   it('не возвращает ошибку для заполненных данных', () => {

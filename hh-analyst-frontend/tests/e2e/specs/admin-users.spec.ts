@@ -52,7 +52,7 @@ test.describe('Admin Users', () => {
     expect(requestParams.getAll('status')).toEqual(['PASS'])
   })
 
-  test('меняет query-параметры сортировки по имени', async ({ page, mockApi }) => {
+  test('меняет query-параметры сортировки по фамилии', async ({ page, mockApi }) => {
     await mockGetCandidates(page, mockApi, candidatesFixture)
 
     await page.goto('/admin-panel/users')
@@ -60,7 +60,7 @@ test.describe('Admin Users', () => {
 
     await page.getByRole('button', { name: /Сортировка/i }).click()
     const requestParams = await runAndWaitForCandidatesRequest(page, () =>
-      page.getByRole('button', { name: 'по имени, Я → А' }).click(),
+      page.getByRole('button', { name: 'по фамилии, Я → А' }).click(),
     )
 
     await expect(page).toHaveURL(/sortBy=FULL_NAME/)
@@ -77,7 +77,7 @@ test.describe('Admin Users', () => {
 
     await page.getByRole('button', { name: /Сортировка/i }).click()
     const requestParams = await runAndWaitForCandidatesRequest(page, () =>
-      page.getByRole('button', { name: 'по баллам, сначала больше' }).click(),
+      page.getByRole('button', { name: /по баллам\s*,\s*по убыванию/ }).click(),
     )
 
     await expect(page).toHaveURL(/sortBy=TOTAL_SCORE/)

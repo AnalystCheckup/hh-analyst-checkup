@@ -1,10 +1,18 @@
 import { type RefObject, useRef, useState } from 'react'
 import { ActionList, Box, Button, Flex, Link, Text } from '@hh.ru/magritte-ui'
-import { ChevronDownOutlinedSize16 } from '@hh.ru/magritte-ui/icon'
+import {
+  ArrowDownOutlinedSize16,
+  ArrowUpOutlinedSize16,
+  ChevronDownOutlinedSize16,
+} from '@hh.ru/magritte-ui/icon'
+
+import type { SortDirection } from '@/shared/types/filters'
 
 type FilterActionListOption<T extends string> = {
   value: T
   label: string
+  accessibleLabel?: string
+  directionIcon?: SortDirection
 }
 
 type FilterActionListProps<T extends string> = {
@@ -29,6 +37,20 @@ export function FilterActionList<T extends string>({
 
   const selectedOption = options.find((option) => option.value === value)
   const selectedLabel = selectedOption?.label ?? emptyLabel
+  const selectedAccessibleLabel = selectedOption?.accessibleLabel ?? selectedLabel
+
+  const getDirectionIcon = (direction: SortDirection | undefined) => {
+    if (direction === 'ASC') {
+      return <ArrowUpOutlinedSize16 initialColor="primary" />
+    }
+
+    if (direction === 'DESC') {
+      return <ArrowDownOutlinedSize16 initialColor="primary" />
+    }
+
+    return undefined
+  }
+  const selectedDirectionIcon = getDirectionIcon(selectedOption?.directionIcon)
 
   const close = () => {
     setVisible(false)
@@ -48,9 +70,10 @@ export function FilterActionList<T extends string>({
             style="accent"
             mode="primary"
             typography="label-1-regular"
+            {...(selectedDirectionIcon ? { iconLeft: selectedDirectionIcon } : {})}
             iconRight={<ChevronDownOutlinedSize16 initialColor="accent" />}
             aria-expanded={visible}
-            aria-label={`${label}: ${selectedLabel}`}
+            aria-label={`${label}: ${selectedAccessibleLabel}`}
             onClick={() => {
               setVisible((currentVisible) => !currentVisible)
             }}
@@ -71,22 +94,32 @@ export function FilterActionList<T extends string>({
         }}
       >
         <ul role="menu" aria-orientation="vertical" className="candidates-filters__list">
-          {options.map((option) => (
-            <li key={option.value} role="menuitem" className="candidates-filters__item">
-              <Button
-                stretched
-                size="medium"
-                style="neutral"
-                mode={option.value === value ? 'primary' : 'tertiary'}
-                onClick={() => {
-                  onChange(option.value)
-                  close()
-                }}
-              >
-                {option.label}
-              </Button>
-            </li>
-          ))}
+          {options.map((option) => {
+            const directionIcon = getDirectionIcon(option.directionIcon)
+            const accessibleSuffix = option.accessibleLabel?.slice(option.label.length)
+
+            return (
+              <li key={option.value} role="menuitem" className="candidates-filters__item">
+                <Button
+                  stretched
+                  size="medium"
+                  style="neutral"
+                  mode={option.value === value ? 'primary' : 'tertiary'}
+                  {...(directionIcon ? { icon: directionIcon } : {})}
+                  aria-label={option.accessibleLabel ?? option.label}
+                  onClick={() => {
+                    onChange(option.value)
+                    close()
+                  }}
+                >
+                  {option.label}
+                  {accessibleSuffix ? (
+                    <span className="candidates-filters__visually-hidden">{accessibleSuffix}</span>
+                  ) : null}
+                </Button>
+              </li>
+            )
+          })}
         </ul>
       </ActionList>
     </>

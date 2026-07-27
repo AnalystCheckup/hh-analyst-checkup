@@ -6,6 +6,10 @@ export type UserStatus = 'PENDING' | 'COMPLETED' | 'INVITED'
 type BaseSessionUser = {
   firstName: string | null
   lastName: string | null
+  middleName: string | null
+  birthDate: string | null
+  age: number | null
+  university: string | null
   tokenExpiresAt: string
 }
 

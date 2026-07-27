@@ -15,6 +15,9 @@ export function useProfileCard() {
 
   const [draftFirstName, setDraftFirstName] = useState('')
   const [draftLastName, setDraftLastName] = useState('')
+  const [draftMiddleName, setDraftMiddleName] = useState('')
+  const [draftBirthDate, setDraftBirthDate] = useState('')
+  const [draftUniversity, setDraftUniversity] = useState('')
 
   const [error, setError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -23,13 +26,22 @@ export function useProfileCard() {
   const handleEditClick = () => {
     setDraftFirstName(user?.firstName ?? '')
     setDraftLastName(user?.lastName ?? '')
+    setDraftMiddleName(user?.middleName ?? '')
+    setDraftBirthDate(user?.birthDate ?? '')
+    setDraftUniversity(user?.university ?? '')
     setError(null)
     setSaveError(null)
     setIsEditing(true)
   }
 
   const handleSave = async (): Promise<void> => {
-    const values = normalizeProfileValues({ firstName: draftFirstName, lastName: draftLastName })
+    const values = normalizeProfileValues({
+      firstName: draftFirstName,
+      lastName: draftLastName,
+      middleName: draftMiddleName,
+      birthDate: draftBirthDate,
+      university: draftUniversity,
+    })
     const validationError = getProfileValidationError(values)
 
     if (validationError) {
@@ -73,6 +85,12 @@ export function useProfileCard() {
     setDraftFirstName,
     draftLastName,
     setDraftLastName,
+    draftMiddleName,
+    setDraftMiddleName,
+    draftBirthDate,
+    setDraftBirthDate,
+    draftUniversity,
+    setDraftUniversity,
     error,
     saveError,
     isSaving,

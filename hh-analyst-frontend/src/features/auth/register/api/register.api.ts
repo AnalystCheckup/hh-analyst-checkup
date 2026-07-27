@@ -9,6 +9,7 @@ export async function completeRegister(data: RegisterFormValues): Promise<void> 
     data: {
       firstName: data.name,
       lastName: data.surname,
+      middleName: data.middleName ?? null,
     },
   })
 }

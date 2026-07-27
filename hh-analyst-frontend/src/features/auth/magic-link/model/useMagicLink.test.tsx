@@ -39,16 +39,24 @@ const mockApiRequest = vi.mocked(apiRequest)
 const adminUser = {
   firstName: 'Иван',
   lastName: 'Иванов',
+  middleName: null,
   role: 'ADMIN' as const,
   status: 'COMPLETED' as const,
+  birthDate: null,
+  age: null,
+  university: null,
   tokenExpiresAt: '2030-01-01T00:00:00.000Z',
 }
 
 const candidateUser = {
   firstName: 'Мария',
   lastName: 'Петрова',
+  middleName: 'Сергеевна',
   role: 'CANDIDATE' as const,
   status: 'COMPLETED' as const,
+  birthDate: '2002-04-12',
+  age: 24,
+  university: 'МГУ',
   tokenExpiresAt: '2030-01-01T00:00:00.000Z',
 }
 

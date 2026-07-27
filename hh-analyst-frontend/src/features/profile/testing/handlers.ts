@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { cvFileFixture, cvFilesFixture, cvUploadErrorFixture } from './fixtures'
 
 import type { SessionUser } from '@/entities/session'
+import type { UpdateProfileRequest } from '@/features/profile/types'
 
 const PROFILE_URL = '*/api/profile'
 const UPDATE_PROFILE_URL = '*/api/profile/update'
@@ -13,6 +14,12 @@ export const updateProfileSuccessHandler = http.patch(
   UPDATE_PROFILE_URL,
   () => new HttpResponse(null, { status: 200 }),
 )
+
+export const createUpdateProfileHandler = (onUpdate: (request: UpdateProfileRequest) => void) =>
+  http.patch(UPDATE_PROFILE_URL, async ({ request }) => {
+    onUpdate((await request.json()) as UpdateProfileRequest)
+    return new HttpResponse(null, { status: 200 })
+  })
 
 export const getCvListHandler = http.get(CV_URL, () => HttpResponse.json(cvFilesFixture))
 
