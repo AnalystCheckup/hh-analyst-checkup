@@ -1,4 +1,3 @@
-import ReactMarkdown from 'react-markdown'
 import { Flex, Tag, Text } from '@hh.ru/magritte-ui'
 
 import type { DetailedTask, FileResponse } from '../../types'
@@ -6,6 +5,7 @@ import type { DetailedTask, FileResponse } from '../../types'
 import './TaskDetailsView.scss'
 
 import { FileItem } from '@/shared/ui/FileItem'
+import { Markdown } from '@/shared/ui/Markdown'
 
 type TaskDetailsViewProps = {
   task: DetailedTask
@@ -68,9 +68,7 @@ export function TaskDetailsView({ task, files, isFilesLoading, filesError }: Tas
             Макс. {task.maxScore} баллов
           </Tag>
         </Flex>
-        <div className="task-details-view__markdown">
-          <ReactMarkdown>{task.markingScheme}</ReactMarkdown>
-        </div>
+        <Markdown className="task-details-view__markdown">{task.markingScheme}</Markdown>
       </Flex>
     </Flex>
   )
