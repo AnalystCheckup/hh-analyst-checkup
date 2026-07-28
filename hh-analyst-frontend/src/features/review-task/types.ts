@@ -4,8 +4,8 @@ import type {
   AssignmentId,
   CandidateId,
   FileId,
-  OpenTaskId,
   ReviewId,
+  TaskId,
 } from '@/shared/types/ids'
 import type { SelectionResult } from '@/shared/types/selectionResult'
 
@@ -30,7 +30,7 @@ export type CandidateSelectionResult = {
 export type Answer = {
   answerId: AnswerId
   assignmentId: AssignmentId
-  openTaskId: OpenTaskId
+  openTaskId: TaskId
   taskTitle: string
   conditionText: string
   withCoding: boolean

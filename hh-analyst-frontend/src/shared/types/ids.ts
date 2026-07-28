@@ -1,19 +1,10 @@
-export type IdBrand =
-  | 'User'
-  | 'Candidate'
-  | 'Assignment'
-  | 'OpenTask'
-  | 'Answer'
-  | 'Review'
-  | 'File'
-  | 'TestTask'
+export type IdBrand = 'User' | 'Candidate' | 'Assignment' | 'Task' | 'Answer' | 'Review' | 'File'
 export type Id<T extends IdBrand> = number & { readonly __brand: T }
 
 export type UserId = Id<'User'>
 export type CandidateId = Id<'Candidate'>
 export type AssignmentId = Id<'Assignment'>
-export type OpenTaskId = Id<'OpenTask'>
-export type TestTaskId = Id<'TestTask'>
+export type TaskId = Id<'Task'>
 export type AnswerId = Id<'Answer'>
 export type ReviewId = Id<'Review'>
 export type FileId = Id<'File'>
