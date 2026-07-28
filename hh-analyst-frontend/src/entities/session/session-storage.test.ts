@@ -17,8 +17,12 @@ import { getSessionUser, removeSessionUser, saveSessionUser } from './session-st
 const validUser = {
   firstName: 'Иван',
   lastName: 'Иванов',
+  middleName: null,
   role: 'ADMIN' as const,
   status: 'COMPLETED' as const,
+  birthDate: null,
+  age: null,
+  university: null,
   tokenExpiresAt: '2030-01-01T00:00:00.000Z',
 }
 

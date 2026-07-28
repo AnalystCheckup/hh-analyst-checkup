@@ -17,6 +17,26 @@
     margin-bottom: 40px;
   }
 
+  &__middle-name-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__middle-name-input {
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  &__without-middle-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
   &__error {
     height: 44px;
     margin-top: -18px;
@@ -47,5 +67,10 @@
   .main-form-register {
     width: 100%;
     margin: 0 30px;
+
+    &__middle-name-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
   }
 }

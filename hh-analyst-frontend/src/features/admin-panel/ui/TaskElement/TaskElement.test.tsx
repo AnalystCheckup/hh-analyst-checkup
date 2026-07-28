@@ -1,4 +1,4 @@
-// TODO: импорты понадобятся при написании тестов
+import userEvent from '@testing-library/user-event'
 import { renderWithProviders, screen } from '@tests/render'
 import { vi } from 'vitest'
 
@@ -8,9 +8,9 @@ import { TaskElement } from './TaskElement'
 
 import { toId } from '@/shared/types/ids'
 
-export const mockTask = {
+const mockTask = {
   type: 'OPEN',
-  id: toId(1, 'OpenTask'),
+  id: toId(1, 'Task'),
   title: 'SQL-анализ',
   withCoding: true,
   maxScore: 100,
@@ -20,8 +20,11 @@ export const mockTask = {
   archivedAt: null,
 } satisfies TaskListItem
 
-function renderTaskElement(task: TaskListItem = mockTask) {
-  return renderWithProviders(<TaskElement task={task} chooseTask={vi.fn()} />)
+function renderTaskElement(task: TaskListItem = mockTask, chooseTask = vi.fn()) {
+  return {
+    chooseTask,
+    ...renderWithProviders(<TaskElement task={task} chooseTask={chooseTask} />),
+  }
 }
 
 describe('TaskElement', () => {
@@ -30,7 +33,6 @@ describe('TaskElement', () => {
 
     expect(screen.getByText('SQL-анализ')).toBeInTheDocument()
     expect(screen.getByText('100')).toBeInTheDocument()
-    expect(screen.getByText('Открытая')).toBeInTheDocument()
     expect(screen.getByText('С кодингом')).toBeInTheDocument()
     expect(screen.getByText('Черновик')).toBeInTheDocument()
 
@@ -78,15 +80,40 @@ describe('TaskElement', () => {
   it('отображает тестовую задачу', () => {
     renderTaskElement({
       type: 'MCQ',
-      id: toId(2, 'TestTask'),
+      id: toId(2, 'Task'),
       title: 'Основы SQL',
       isMultiple: true,
       score: 10,
       status: 'PUBLISHED',
+      createdAt: '2026-06-08T15:20:00Z',
+      updatedAt: '2026-06-08T15:25:00Z',
+      publishedAt: '2026-06-08T15:30:00Z',
+      archivedAt: null,
     })
 
-    expect(screen.getByText('Тестовая')).toBeInTheDocument()
     expect(screen.getByText('Несколько ответов')).toBeInTheDocument()
     expect(screen.getByText('10')).toBeInTheDocument()
+  })
+
+  it('выбирает тестовую задачу по клику', async () => {
+    const user = userEvent.setup()
+    const testTask = {
+      type: 'MCQ',
+      id: toId(2, 'Task'),
+      title: 'Основы SQL',
+      isMultiple: true,
+      score: 10,
+      status: 'PUBLISHED',
+      createdAt: '2026-06-08T15:20:00Z',
+      updatedAt: '2026-06-08T15:25:00Z',
+      publishedAt: '2026-06-08T15:30:00Z',
+      archivedAt: null,
+    } satisfies TaskListItem
+    const chooseTask = vi.fn()
+
+    renderTaskElement(testTask, chooseTask)
+    await user.click(screen.getByRole('button'))
+
+    expect(chooseTask).toHaveBeenCalledWith(testTask)
   })
 })

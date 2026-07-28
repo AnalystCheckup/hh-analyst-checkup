@@ -3,6 +3,8 @@ import { PenSquareOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import { useProfileCard } from '../model/useProfileCard'
 
+import { BirthDateInput } from './BirthDateInput'
+
 import './ProfileCard.scss'
 
 export function ProfileCard() {
@@ -13,6 +15,12 @@ export function ProfileCard() {
     setDraftFirstName,
     draftLastName,
     setDraftLastName,
+    draftMiddleName,
+    setDraftMiddleName,
+    draftBirthDate,
+    setDraftBirthDate,
+    draftUniversity,
+    setDraftUniversity,
     error,
     saveError,
     isSaving,
@@ -26,7 +34,7 @@ export function ProfileCard() {
   }
 
   const initials = `${(user.lastName ?? '').charAt(0)}${(user.firstName ?? '').charAt(0)}`
-  const fullName = [user.lastName, user.firstName].filter(Boolean).join(' ')
+  const fullName = [user.lastName, user.firstName, user.middleName].filter(Boolean).join(' ')
 
   return (
     <Flex direction="column" gap={20} className="profile-card">
@@ -37,8 +45,8 @@ export function ProfileCard() {
         <Avatar style="color-8" mode="letters" letters={initials} size={120} aria-label="avatar" />
 
         {isEditing ? (
-          <Flex direction="column" gap={12} className="profile-card__fields">
-            <Box style={{ width: '230px' }}>
+          <div className="profile-card__fields">
+            <Box>
               <Input
                 value={draftLastName}
                 onChange={setDraftLastName}
@@ -48,7 +56,7 @@ export function ProfileCard() {
                 disabled={isSaving}
               />
             </Box>
-            <Box style={{ width: '230px' }}>
+            <Box>
               <Input
                 value={draftFirstName}
                 onChange={setDraftFirstName}
@@ -58,14 +66,51 @@ export function ProfileCard() {
                 disabled={isSaving}
               />
             </Box>
+            <Box>
+              <Input
+                value={draftMiddleName}
+                onChange={setDraftMiddleName}
+                placeholder="Отчество"
+                size="large"
+                elevatePlaceholder
+                clearable
+                disabled={isSaving}
+              />
+            </Box>
+            <Box>
+              <BirthDateInput
+                value={draftBirthDate}
+                onChange={setDraftBirthDate}
+                disabled={isSaving}
+              />
+            </Box>
+            <Box className="profile-card__university">
+              <Input
+                value={draftUniversity}
+                onChange={setDraftUniversity}
+                placeholder="Вуз"
+                size="large"
+                elevatePlaceholder
+                clearable
+                disabled={isSaving}
+              />
+            </Box>
             {(error ?? saveError) ? (
-              <Box aria-live="polite">
+              <Box aria-live="polite" className="profile-card__form-error">
                 <Text style="negative">{error ?? saveError}</Text>
               </Box>
             ) : null}
-          </Flex>
+          </div>
         ) : (
-          <Text typography="title-3-semibold">{fullName}</Text>
+          <Flex direction="column" gap={8}>
+            <Text typography="title-3-semibold">{fullName}</Text>
+            <Text typography="label-1-regular" style="secondary">
+              Возраст: {user.age ?? 'не указан'}
+            </Text>
+            <Text typography="label-1-regular" style="secondary">
+              Вуз: {user.university ?? 'не указан'}
+            </Text>
+          </Flex>
         )}
 
         {isEditing ? (

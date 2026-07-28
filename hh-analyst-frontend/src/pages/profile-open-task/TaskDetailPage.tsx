@@ -11,7 +11,7 @@ import { parsePositiveId } from '@/shared/types/ids'
 export function TaskDetailPage() {
   const navigate = useNavigate()
   const { openTaskId } = useParams<{ openTaskId: string }>()
-  const parsedOpenTaskId = parsePositiveId(openTaskId, 'OpenTask')
+  const parsedOpenTaskId = parsePositiveId(openTaskId, 'Task')
 
   const handleBackToTasks = () => {
     void navigate('/profile/tasks')

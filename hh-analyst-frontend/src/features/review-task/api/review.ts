@@ -7,7 +7,7 @@ import {
 } from '../types'
 
 import { apiRequest } from '@/shared/api'
-import type { AnswerId, CandidateId, OpenTaskId } from '@/shared/types/ids'
+import type { AnswerId, CandidateId, TaskId } from '@/shared/types/ids'
 import type { SelectionResult } from '@/shared/types/selectionResult'
 
 type CandidateStatusResponse = {
@@ -44,7 +44,7 @@ export async function getAllAnswersOfUser(candidateId: CandidateId): Promise<Ans
   return response
 }
 
-export async function getTaskFiles(taskId: OpenTaskId): Promise<File[]> {
+export async function getTaskFiles(taskId: TaskId): Promise<File[]> {
   return apiRequest<File[]>({
     method: 'GET',
     url: `/tasks/${taskId.toString()}/files`,

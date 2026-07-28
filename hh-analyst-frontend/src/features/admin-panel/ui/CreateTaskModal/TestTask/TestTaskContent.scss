@@ -1,0 +1,29 @@
+.test-task-content {
+  width: 100%;
+
+  &__main-fields {
+    width: 100%;
+  }
+
+  &__title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__score {
+    flex: 0 0 220px;
+    min-width: 0;
+  }
+}
+
+@media (width <= 700px) {
+  .test-task-content__main-fields {
+    flex-direction: column;
+  }
+
+  .test-task-content__title,
+  .test-task-content__score {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}

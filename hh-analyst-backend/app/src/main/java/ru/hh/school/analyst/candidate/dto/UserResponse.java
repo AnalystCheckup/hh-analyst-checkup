@@ -18,16 +18,19 @@ public record UserResponse(
     @Schema(description = "Фамилия пользователя", example = "Циолковский")
     String lastName,
 
+    @Schema(description = "Отчество пользователя. Может отсутствовать", example = "Эдуардович")
+    String middleName,
+
     @Schema(description = "Статус пользователя", example = "COMPLETED")
     Status status,
 
     @Schema(description = "Роль пользователя", example = "ADMIN")
     Role role,
 
-    @Schema(description = "Дата рождения", example = "2002-04-12")
+    @Schema(description = "Дата рождения. Может отсутствовать", example = "2002-04-12")
     LocalDate birthDate,
 
-    @Schema(description = "Возраст кандидата", example = "24")
+    @Schema(description = "Возраст кандидата. Может отсутствовать", example = "24")
     Integer age,
 
     @Schema(description = "ВУЗ пользователя. Может отсутствовать", example = "МГУ имени М.В. Ломоносова")
@@ -40,6 +43,7 @@ public record UserResponse(
         return new UserResponse(
             user.getFirstName(),
             user.getLastName(),
+            user.getMiddleName(),
             user.getStatus(),
             user.getRole(),
             user.getBirthDate(),

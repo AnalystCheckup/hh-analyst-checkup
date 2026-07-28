@@ -33,7 +33,7 @@ public class ProfileController {
 
   @Operation(
       summary = "Заполнить профиль",
-      description = "Сохраняет имя, фамилию и (для администратора) пароль после первого входа по Magic Link."
+      description = "Сохраняет имя, фамилию, необязательное отчество,дату рождения и ВУЗ кандидата. Для администратора также может сохранять пароль"
   )
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Профиль успешно заполнен"),
@@ -46,7 +46,7 @@ public class ProfileController {
   public ResponseEntity<Void> completeProfilePagePost(
       @RequestBody @Valid UpdateProfileRequest request,
       @AuthenticationPrincipal User user) {
-    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.password(), request.birthDate(), request.university());
+    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.middleName(), request.password(), request.birthDate(), request.university());
     return ResponseEntity.ok().build();
   }
 
@@ -58,6 +58,8 @@ public class ProfileController {
       @ApiResponse(responseCode = "200", description = "Профиль успешно обновлён"),
       @ApiResponse(responseCode = "400", description = "Ошибка валидации",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
@@ -65,7 +67,7 @@ public class ProfileController {
   public ResponseEntity<Void> updateProfile(
       @RequestBody @Valid UpdateProfileRequest request,
       @AuthenticationPrincipal User user) {
-    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.password(), request.birthDate(), request.university());
+    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.middleName(), request.password(), request.birthDate(), request.university());
     return ResponseEntity.ok().build();
   }
 

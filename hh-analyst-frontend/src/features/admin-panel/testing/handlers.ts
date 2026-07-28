@@ -2,9 +2,13 @@ import type { RequestHandler } from 'msw'
 import { http, HttpResponse } from 'msw'
 
 import {
+  archivedDetailedTestTaskFixture,
   detailedTaskFixture,
+  detailedTestTaskFixture,
+  publishedDetailedTestTaskFixture,
   tasksFixture,
   testTaskFixture,
+  updatedDetailedTestTaskFixture,
   uploadedTaskFileFixture,
 } from './fixtures'
 
@@ -27,6 +31,26 @@ export const getTestTasksHandler = http.get('*/admin/testTasks', ({ request }) =
 
   return HttpResponse.json({ tasks })
 })
+
+export const getDetailedTestTaskHandler = http.get('*/admin/testTasks/:taskId', () =>
+  HttpResponse.json(detailedTestTaskFixture),
+)
+
+export const createTestTaskHandler = http.post('*/admin/testTasks', () =>
+  HttpResponse.json(detailedTestTaskFixture, { status: 201 }),
+)
+
+export const updateTestTaskHandler = http.put('*/admin/testTasks/:taskId', () =>
+  HttpResponse.json(updatedDetailedTestTaskFixture),
+)
+
+export const publishTestTaskHandler = http.post('*/admin/testTasks/:taskId/publish', () =>
+  HttpResponse.json(publishedDetailedTestTaskFixture),
+)
+
+export const archiveTestTaskHandler = http.post('*/admin/testTasks/:taskId/archive', () =>
+  HttpResponse.json(archivedDetailedTestTaskFixture),
+)
 
 export const getDetailedTaskHandler = http.get('*/admin/openTasks/:id', () =>
   HttpResponse.json(detailedTaskFixture),

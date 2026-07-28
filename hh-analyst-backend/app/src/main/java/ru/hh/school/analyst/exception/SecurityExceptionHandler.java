@@ -44,6 +44,10 @@ public class SecurityExceptionHandler implements AuthenticationEntryPoint, Acces
             path);
     }
 
+    public void writeForbidden(HttpServletResponse response, String message, String path) throws IOException {
+        writeError(response, HttpServletResponse.SC_FORBIDDEN, "Forbidden", message, path);
+    }
+
     private void writeError(HttpServletResponse response, int status,
                             String error, String message, String path) throws IOException {
         response.setStatus(status);

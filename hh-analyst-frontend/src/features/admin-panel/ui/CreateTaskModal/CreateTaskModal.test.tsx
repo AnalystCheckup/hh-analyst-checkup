@@ -90,7 +90,7 @@ describe('CreateTaskModal', () => {
     expect(screen.getByRole('button', { name: 'Опубликовать' })).toBeInTheDocument()
   })
 
-  it('рендерит заглушку тестовой задачи без футера', () => {
+  it('рендерит форму тестовой задачи с футером', () => {
     mockUseBreakpoint.mockReturnValue({
       isMobile: false,
     } as ReturnType<typeof MagritteUI.useBreakpoint>)
@@ -98,7 +98,8 @@ describe('CreateTaskModal', () => {
     renderCreateTaskModal({ taskType: 'MCQ' })
 
     expect(screen.getByTestId('modal')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Сохранить как черновик' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Сохранить как черновик' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Опубликовать' })).toBeInTheDocument()
   })
 
   it('рендерит bottom sheet на mobile', () => {

@@ -20,9 +20,13 @@ export function CandidateItem({ candidate, onSelectionResultChange }: CandidateI
   const isMobile = useBreakpoint().isMobile
   const navigate = useNavigate()
 
-  const { userId, firstName, lastName, email, selectionResult, totalScore } = candidate
+  const { userId, firstName, lastName, email, age, university, selectionResult, totalScore } =
+    candidate
   const candidateName = getCandidateName(firstName, lastName)
   const initials = getInitials(firstName, lastName)
+  const trimmedUniversity = university?.trim()
+  const candidateUniversity =
+    trimmedUniversity !== undefined && trimmedUniversity.length > 0 ? trimmedUniversity : undefined
   const openAnswers = () => {
     void navigate(`/admin-panel/users/reviews/${userId.toString()}`)
   }
@@ -71,6 +75,15 @@ export function CandidateItem({ candidate, onSelectionResultChange }: CandidateI
                   {email}
                 </Text>
               </Box>
+
+              <Flex gap={12} wrap="wrap" className="candidate-item__details">
+                <Text typography="label-2-regular" style="secondary">
+                  Возраст: {age ?? 'не указан'}
+                </Text>
+                <Text typography="label-2-regular" style="secondary">
+                  Вуз: {candidateUniversity ?? 'не указан'}
+                </Text>
+              </Flex>
             </Flex>
           </Flex>
 

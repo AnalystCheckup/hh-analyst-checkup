@@ -1,5 +1,5 @@
 import type { StoredFile } from '@/shared/types/file'
-import type { AnswerId, AssignmentId, FileId, OpenTaskId } from '@/shared/types/ids'
+import type { AnswerId, AssignmentId, FileId, TaskId } from '@/shared/types/ids'
 
 export type TaskKind = 'WRITTEN' | 'CODE'
 
@@ -16,7 +16,7 @@ export type AnswerStatus = 'DRAFT' | 'SUBMITTED' | 'DELETED'
 
 export type TaskDetail = {
   assignmentId: AssignmentId
-  taskId: OpenTaskId
+  taskId: TaskId
   kind: TaskKind
   title: string
   maxScore: number

@@ -12,7 +12,6 @@ import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
-import ru.hh.school.analyst.candidate.exception.BirthDateRequiredException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
@@ -49,32 +48,29 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public boolean checkAndExpireIfNeeded(Long userId) {
-        return userRepository.findById(userId)
-            .map(user -> {
-                if (user.getRole() != Role.CANDIDATE) {
-                    return false;
-                }
-                if (user.getTokenExpiresAt() == null || user.getTokenExpiresAt().isBefore(Instant.now())) {
-                    user.setStatus(Status.EXPIRED);
-                    return true;
-                }
-                return false;
-            })
-            .orElse(false);
+    public User getByIdAndExpireIfNeeded(Long userId) {User user = getByIdOrThrow(userId);
+        if (user.getRole() == Role.CANDIDATE && user.getStatus() != Status.EXPIRED && isTokenExpired(user)) {
+            user.setStatus(Status.EXPIRED);
+            logger.atInfo().addKeyValue("userId", userId).log("Candidate token expired");
+        }
+        return user;
+    }
+
+    private boolean isTokenExpired(User user) {
+        return user.getTokenExpiresAt() == null || !user.getTokenExpiresAt().isAfter(Instant.now());
     }
 
     @Transactional
-    public void updateProfile(String email, String firstName, String lastName, String password, LocalDate birthDate, String university) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException(email));
+    public void updateProfile(String email, String firstName, String lastName, String middleName, String password, LocalDate birthDate, String university) {
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(email));
+
         user.setFirstName(firstName);
         user.setLastName(lastName);
+        user.setMiddleName(normalizeNullableText(middleName));
 
         if (user.getRole() == Role.CANDIDATE) {
-            validateCandidateProfile(birthDate);
             user.setBirthDate(birthDate);
-            user.setUniversity(normalizeUniversity(university));
+            user.setUniversity(normalizeNullableText(university));
         }
 
         if (password != null && user.getRole() == Role.ADMIN) {
@@ -105,17 +101,11 @@ public class UserService implements UserDetailsService {
             .log("Updated candidate selection result");
     }
 
-    private void validateCandidateProfile(LocalDate birthDate) {
-        if (birthDate == null) {
-            throw new BirthDateRequiredException("Birth date is required");
-        }
-    }
-
-    private String normalizeUniversity(String university) {
-        if (university == null) {
+    private String normalizeNullableText(String value) {
+        if (value == null) {
             return null;
         }
-        String normalized = university.trim();
+        String normalized = value.trim();
         return normalized.isEmpty() ? null : normalized;
     }
 }

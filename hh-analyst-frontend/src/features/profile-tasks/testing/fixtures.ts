@@ -4,8 +4,8 @@ import { toId } from '@/shared/types/ids'
 
 export const assignmentIdFixture = toId(201, 'Assignment')
 export const secondAssignmentIdFixture = toId(202, 'Assignment')
-export const openTaskIdFixture = toId(301, 'OpenTask')
-export const secondOpenTaskIdFixture = toId(302, 'OpenTask')
+export const openTaskIdFixture = toId(301, 'Task')
+export const secondOpenTaskIdFixture = toId(302, 'Task')
 
 export const assignedWrittenTaskFixture: AssignmentOpenTaskResponse = {
   assignmentId: assignmentIdFixture,

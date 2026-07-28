@@ -1,0 +1,46 @@
+.test-task-details {
+  width: 100%;
+
+  &__meta {
+    min-width: 150px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--magritte-color-background-secondary);
+  }
+
+  &__answer {
+    min-height: 56px;
+    padding: 10px 12px;
+    border: 1px solid var(--magritte-color-stroke-phantom-v24-7-0);
+    border-radius: 10px;
+    background: var(--magritte-color-background-primary);
+
+    &--correct {
+      border-color: var(--magritte-color-stroke-positive, #73b893);
+      background: var(--magritte-color-background-positive-secondary, #f3fbf6);
+    }
+  }
+
+  &__answer-number {
+    display: inline-flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--magritte-color-text-secondary);
+    border-radius: 50%;
+    background: var(--magritte-color-background-secondary);
+  }
+
+  &__answer-content {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__answer-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

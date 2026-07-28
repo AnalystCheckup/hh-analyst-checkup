@@ -10,7 +10,7 @@ import { toId } from '@/shared/types/ids'
 
 const baseTask: CandidateTask = {
   assignmentId: toId(201, 'Assignment'),
-  taskId: toId(301, 'OpenTask'),
+  taskId: toId(301, 'Task'),
   kind: 'WRITTEN',
   title: 'Отчёт по оттоку пользователей',
   maxScore: 50,

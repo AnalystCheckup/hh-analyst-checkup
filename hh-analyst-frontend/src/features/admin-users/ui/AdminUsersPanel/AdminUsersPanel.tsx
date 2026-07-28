@@ -17,7 +17,8 @@ export function AdminUsersPanel() {
   const { candidates, handleAdminsCreated, handleCandidatesCreated, handleSelectionResultChange } =
     useCandidates()
 
-  const { status, sortBy, sortDirection, updateParams } = useCandidatesSearchParams()
+  const { status, sortBy, sortDirection, ageFrom, ageTo, updateParams } =
+    useCandidatesSearchParams()
 
   return (
     <>
@@ -32,6 +33,8 @@ export function AdminUsersPanel() {
             status={status}
             sortBy={sortBy}
             sortDirection={sortDirection}
+            ageFrom={ageFrom}
+            ageTo={ageTo}
             onStatusChange={(status) => {
               updateParams({ status })
             }}
@@ -40,6 +43,9 @@ export function AdminUsersPanel() {
                 sortBy,
                 sortDirection: sortBy ? sortDirection : undefined,
               })
+            }}
+            onAgeChange={(ageFrom, ageTo) => {
+              updateParams({ ageFrom, ageTo })
             }}
           />
           <Flex className="button-add-candidate">

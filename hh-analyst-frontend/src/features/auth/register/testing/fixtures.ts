@@ -5,11 +5,13 @@ import type { ApiErrorResponse } from '@/shared/api'
 export const registerFormValuesFixture: RegisterFormValues = {
   name: 'Иван',
   surname: 'Иванов',
+  middleName: 'Иванович',
 }
 
 export const registerRequestFixture: RegisterRequest = {
   firstName: 'Иван',
   lastName: 'Иванов',
+  middleName: 'Иванович',
 }
 
 export const registerErrorFixture: ApiErrorResponse = {

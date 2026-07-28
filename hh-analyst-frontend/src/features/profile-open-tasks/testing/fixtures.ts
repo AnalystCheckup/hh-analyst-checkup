@@ -4,8 +4,8 @@ import type { AnswerFile, TaskMaterialFile } from '../types'
 import { toId } from '@/shared/types/ids'
 
 export const assignmentIdFixture = toId(201, 'Assignment')
-export const openTaskIdFixture = toId(301, 'OpenTask')
-export const codeOpenTaskIdFixture = toId(302, 'OpenTask')
+export const openTaskIdFixture = toId(301, 'Task')
+export const codeOpenTaskIdFixture = toId(302, 'Task')
 export const answerIdFixture = toId(401, 'Answer')
 export const materialFileIdFixture = toId(501, 'File')
 export const answerFileIdFixture = toId(601, 'File')

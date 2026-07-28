@@ -14,6 +14,9 @@ describe('RegisterForm', () => {
 
     expect(screen.getByLabelText('Имя')).toBeInTheDocument()
     expect(screen.getByLabelText('Фамилия')).toBeInTheDocument()
+    expect(screen.getByLabelText('Отчество')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Нет отчества' })).not.toBeChecked()
+    expect(screen.getByLabelText('Отчество')).toBeEnabled()
 
     expect(screen.getByRole('button', { name: 'Зарегистрироваться' })).toBeInTheDocument()
   })
@@ -23,9 +26,25 @@ describe('RegisterForm', () => {
 
     await user.type(screen.getByLabelText('Фамилия'), 'Сина')
     await user.type(screen.getByLabelText('Имя'), 'Джон')
+    await user.type(screen.getByLabelText('Отчество'), 'Сергеевич')
 
     expect(screen.getByLabelText('Фамилия')).toHaveValue('Сина')
     expect(screen.getByLabelText('Имя')).toHaveValue('Джон')
+    expect(screen.getByLabelText('Отчество')).toHaveValue('Сергеевич')
+  })
+
+  it('отключает и очищает отчество по выбору «Нет отчества»', async () => {
+    const { user } = renderRegisterForm()
+    const middleNameInput = screen.getByLabelText('Отчество')
+
+    await user.type(middleNameInput, 'Сергеевич')
+    await user.click(screen.getByRole('checkbox', { name: 'Нет отчества' }))
+
+    expect(middleNameInput).toBeDisabled()
+    expect(middleNameInput).toHaveValue('')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Нет отчества' }))
+    expect(middleNameInput).toBeEnabled()
   })
 
   it('показывает ошибку, если отправить пустую форму', async () => {
@@ -43,7 +62,7 @@ describe('RegisterForm', () => {
     await user.click(screen.getByRole('button', { name: 'Зарегистрироваться' }))
 
     expect(
-      await screen.findByText('Имя и фамилия должны содержать только буквы'),
+      await screen.findByText('Фамилия, имя и отчество должны содержать только буквы'),
     ).toBeInTheDocument()
   })
 })

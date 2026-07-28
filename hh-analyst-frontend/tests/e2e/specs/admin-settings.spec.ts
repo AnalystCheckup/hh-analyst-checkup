@@ -7,8 +7,6 @@ import { mockGetCandidates, waitForAdminUsersPageLoaded } from '../helpers/admin
 import { adminSettingsConfigurationFixture } from '@/features/admin-settings/testing/fixtures'
 
 async function replaceTextboxValue(textbox: Locator, value: string) {
-  await textbox.fill('')
-  await expect(textbox).toHaveValue('')
   await textbox.fill(value)
   await expect(textbox).toHaveValue(value)
 }

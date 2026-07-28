@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios'
 import type { AnswerFile, AnswerStatus } from '../types'
 
 import { apiRequest } from '@/shared/api'
-import type { AnswerId, AssignmentId, FileId, OpenTaskId } from '@/shared/types/ids'
+import type { AnswerId, AssignmentId, FileId, TaskId } from '@/shared/types/ids'
 
 type TaskMaterialFileDto = {
   id: FileId
@@ -17,7 +17,7 @@ type TaskMaterialFileDto = {
 export type AssignedOpenTaskDetailDto = {
   assignmentId: AssignmentId
   openTaskResponse: {
-    id: OpenTaskId
+    id: TaskId
     title: string
     conditionText: string
     withCoding: boolean
@@ -26,12 +26,10 @@ export type AssignedOpenTaskDetailDto = {
   }
 }
 
-export async function getAssignedOpenTask(
-  openTaskId: OpenTaskId,
-): Promise<AssignedOpenTaskDetailDto> {
+export async function getAssignedOpenTask(taskId: TaskId): Promise<AssignedOpenTaskDetailDto> {
   return apiRequest<AssignedOpenTaskDetailDto>({
     method: 'GET',
-    url: `/tasks/assigned/openTasks/${openTaskId.toString()}`,
+    url: `/tasks/assigned/openTasks/${taskId.toString()}`,
   })
 }
 

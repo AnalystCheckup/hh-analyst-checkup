@@ -12,9 +12,9 @@ import { getTaskAnswerErrorMessage } from '../lib/getTaskAnswerErrorMessage'
 import { getAnswerFilesValidationError } from '../lib/taskAnswerValidation'
 import type { TaskDetail, TaskKind } from '../types'
 
-import type { FileId, OpenTaskId } from '@/shared/types/ids'
+import type { FileId, TaskId } from '@/shared/types/ids'
 
-export function useTaskDetail(openTaskId: OpenTaskId) {
+export function useTaskDetail(taskId: TaskId) {
   const [detail, setDetail] = useState<TaskDetail | null>(null)
   const [removedFileIds, setRemovedFileIds] = useState<FileId[]>([])
   const [stagedFiles, setStagedFiles] = useState<File[]>([])
@@ -29,7 +29,7 @@ export function useTaskDetail(openTaskId: OpenTaskId) {
     setStagedFiles([])
 
     try {
-      const taskResponse = await getAssignedOpenTask(openTaskId)
+      const taskResponse = await getAssignedOpenTask(taskId)
       const kind: TaskKind = taskResponse.openTaskResponse.withCoding ? 'CODE' : 'WRITTEN'
       const answer = await getAnswerByAssignment(taskResponse.assignmentId)
 
@@ -51,7 +51,7 @@ export function useTaskDetail(openTaskId: OpenTaskId) {
     } finally {
       setIsLoading(false)
     }
-  }, [openTaskId])
+  }, [taskId])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect

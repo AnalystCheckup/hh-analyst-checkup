@@ -1,4 +1,5 @@
-import { Box, Button, Flex, Input, Text } from '@hh.ru/magritte-ui'
+import type { ChangeEvent } from 'react'
+import { Box, Button, Checkbox, Flex, Input, Text } from '@hh.ru/magritte-ui'
 
 import Logo from '@shared/assets/hh-logo-red.svg'
 
@@ -7,10 +8,31 @@ import { useRegisterForm } from '../model/useRegisterForm'
 import './RegisterForm.scss'
 
 export function RegisterForm() {
-  const { error, isSubmitting, name, setName, surname, setSurname, submit } = useRegisterForm()
+  const {
+    error,
+    isSubmitting,
+    name,
+    setName,
+    surname,
+    setSurname,
+    middleName,
+    setMiddleName,
+    submit,
+    withoutMiddleName,
+    setWithoutMiddleName,
+  } = useRegisterForm()
 
   const handleSubmit = () => {
     void submit()
+  }
+
+  const handleWithoutMiddleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const checked = event.target.checked
+    setWithoutMiddleName(checked)
+
+    if (checked) {
+      setMiddleName('')
+    }
   }
 
   return (
@@ -21,7 +43,7 @@ export function RegisterForm() {
       height="100vh"
       className="screen-auth-register"
     >
-      <Flex px={45} py={70} direction="column" width={650} className="main-form-register">
+      <Flex p={45} direction="column" width={650} className="main-form-register">
         <img src={Logo} alt="logo-hh" />
         <h1>
           <Text typography="title-2-semibold">Регистрация</Text>
@@ -37,7 +59,6 @@ export function RegisterForm() {
               clearable
               className="main-form-register__input"
             />
-
             <Input
               placeholder="Имя"
               value={name}
@@ -47,6 +68,30 @@ export function RegisterForm() {
               clearable
               className="main-form-register__input"
             />
+            <div className="main-form-register__middle-name-row">
+              <Input
+                placeholder="Отчество"
+                value={middleName}
+                onChange={setMiddleName}
+                disabled={withoutMiddleName}
+                size="large"
+                elevatePlaceholder
+                clearable
+                className="main-form-register__input main-form-register__middle-name-input"
+              />
+              <label
+                htmlFor="register-without-middle-name"
+                className="main-form-register__without-middle-name"
+              >
+                <Checkbox
+                  id="register-without-middle-name"
+                  type="checkbox"
+                  checked={withoutMiddleName}
+                  onChange={handleWithoutMiddleNameChange}
+                />
+                <Text typography="label-2-regular">Нет отчества</Text>
+              </label>
+            </div>
           </Flex>
 
           <Box className="main-form-register__error" aria-live="polite">

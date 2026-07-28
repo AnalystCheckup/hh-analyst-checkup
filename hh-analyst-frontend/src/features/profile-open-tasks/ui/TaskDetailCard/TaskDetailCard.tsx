@@ -9,10 +9,10 @@ import { TaskMaterialsList } from './TaskMaterialsList'
 
 import './TaskDetailCard.scss'
 
-import type { OpenTaskId } from '@/shared/types/ids'
+import type { TaskId } from '@/shared/types/ids'
 
 type TaskDetailCardProps = {
-  openTaskId: OpenTaskId
+  openTaskId: TaskId
 }
 
 export function TaskDetailCard({ openTaskId }: TaskDetailCardProps) {
