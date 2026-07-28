@@ -65,7 +65,7 @@ export function useTaskDetail(openTaskId: OpenTaskId) {
   const hasPendingChanges = stagedFiles.length > 0 || removedFileIds.length > 0
 
   const handleAddFiles = (files: File[]): void => {
-    if (!detail || isReadOnly || files.length === 0) {
+    if (!detail || isReadOnly || isSaving || files.length === 0) {
       return
     }
 
@@ -81,7 +81,7 @@ export function useTaskDetail(openTaskId: OpenTaskId) {
   }
 
   const handleRemoveExistingFile = (fileId: FileId): void => {
-    if (isReadOnly) {
+    if (isReadOnly || isSaving) {
       return
     }
 
@@ -90,6 +90,10 @@ export function useTaskDetail(openTaskId: OpenTaskId) {
   }
 
   const handleRemoveStagedFile = (file: File): void => {
+    if (isReadOnly || isSaving) {
+      return
+    }
+
     const removedKey = getStagedFileKey(file)
 
     setError(null)

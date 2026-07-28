@@ -5,7 +5,13 @@ import { getSubmitAllErrorMessage } from '../lib/getSubmitAllErrorMessage'
 import { mapAssignedTaskToCandidateTask } from '../lib/mapAssignedTask'
 import type { CandidateTask, SubmitTasksDialogStage } from '../types'
 
+import { useAppSelector } from '@/app/store'
+import { selectSessionUser } from '@/entities/session'
+
 export function useTasksBoard() {
+  const sessionUser = useAppSelector(selectSessionUser)
+  const deadline = sessionUser?.tokenExpiresAt ?? null
+
   const [tasks, setTasks] = useState<CandidateTask[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -42,7 +48,9 @@ export function useTasksBoard() {
 
   const totalCount = tasks.length
   const completedCount = tasks.filter((task) => task.status !== 'NOT_STARTED').length
-  const isAllSubmitted = totalCount > 0 && tasks.every((task) => task.status === 'SUBMITTED')
+  const hasDraftAnswers = tasks.some((task) => task.status === 'IN_PROGRESS')
+  const hasSubmittedAnswers = tasks.some((task) => task.status === 'SUBMITTED')
+  const canShowSubmitButton = hasDraftAnswers || !hasSubmittedAnswers
 
   const openSubmitDialog = () => {
     setSubmitError(null)
@@ -76,11 +84,12 @@ export function useTasksBoard() {
 
   return {
     tasks,
+    deadline,
     isLoading,
     error,
     totalCount,
     completedCount,
-    isAllSubmitted,
+    canShowSubmitButton,
     isSubmitting,
     submitError,
     dialogStage,

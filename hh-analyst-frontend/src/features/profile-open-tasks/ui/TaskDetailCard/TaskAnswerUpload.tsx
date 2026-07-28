@@ -29,6 +29,8 @@ export function TaskAnswerUpload({
   onRemoveExistingFile,
   onRemoveStagedFile,
 }: TaskAnswerUploadProps) {
+  const isEditingDisabled = isReadOnly || isSaving
+
   return (
     <Flex direction="column" gap={20}>
       <Text typography="title-4-semibold" style="secondary">
@@ -52,7 +54,7 @@ export function TaskAnswerUpload({
             <FileItem
               key={file.id}
               file={{ name: file.originalName, url: file.url }}
-              {...(isReadOnly
+              {...(isEditingDisabled
                 ? {}
                 : {
                     onDelete: () => {
@@ -65,7 +67,7 @@ export function TaskAnswerUpload({
             <FileItem
               key={getStagedFileKey(file)}
               file={{ name: file.name, sizeBytes: file.size }}
-              {...(isReadOnly
+              {...(isEditingDisabled
                 ? {}
                 : {
                     onDelete: () => {

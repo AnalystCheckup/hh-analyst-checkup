@@ -14,11 +14,12 @@ export function TasksBoard() {
   const navigate = useNavigate()
   const {
     tasks,
+    deadline,
     isLoading,
     error,
     totalCount,
     completedCount,
-    isAllSubmitted,
+    canShowSubmitButton,
     isSubmitting,
     submitError,
     dialogStage,
@@ -54,8 +55,7 @@ export function TasksBoard() {
   return (
     <Flex direction="column" gap={30} className="tasks-board">
       <TasksSummaryCard
-        programTitle={'Отбор в школу аналитиков 2026'}
-        deadline={'2026-07-11T23:59:00+03:00'}
+        deadline={deadline}
         completedCount={completedCount}
         totalCount={totalCount}
       />
@@ -76,13 +76,13 @@ export function TasksBoard() {
         )}
       </Flex>
 
-      {isAllSubmitted ? null : (
+      {canShowSubmitButton ? (
         <Flex className="tasks-board__submit">
           <Button mode="primary" size="large" stretched onClick={openSubmitDialog}>
             Отправить все задания
           </Button>
         </Flex>
-      )}
+      ) : null}
 
       <SubmitTasksDialog
         stage={dialogStage}
