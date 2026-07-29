@@ -97,6 +97,6 @@ public class AdminCandidateController {
   })
   @GetMapping("/{candidateId}/cv")
   public ResponseEntity<List<FileResponse>> getCv(@PathVariable Long candidateId) {
-    return ResponseEntity.ok(cvService.getAll(candidateId));
+    return ResponseEntity.ok(cvService.getAllForAdmin(candidateId));
   }
 }

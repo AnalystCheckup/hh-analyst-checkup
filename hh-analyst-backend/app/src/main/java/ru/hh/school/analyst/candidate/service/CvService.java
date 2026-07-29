@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
-import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
+import ru.hh.school.analyst.candidate.exception.CvAccessException;
 import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
 import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.storage.dto.FileResponse;
@@ -60,15 +60,20 @@ public class CvService {
   }
 
   @Transactional(readOnly = true)
-  public List<FileResponse> getAll(Long candidateId) {
+  public List<FileResponse> getAll(User user) {
+    return fileService.getFiles(FileEntityType.CV, user.getId()).stream()
+        .map(fileMapper::toResponse)
+        .toList();
+  }
+
+  @Transactional(readOnly = true)
+  public List<FileResponse> getAllForAdmin(Long candidateId) {
     User candidate = userService.getByIdOrThrow(candidateId);
 
     if (candidate.getRole() != Role.CANDIDATE) {
-      throw new CandidateSelectionResultException("CV can be viewed only for a candidate");
+      throw new CvAccessException("CV can be viewed only for a candidate");
     }
 
-    return fileService.getFiles(FileEntityType.CV, candidate.getId()).stream()
-        .map(fileMapper::toResponse)
-        .toList();
+    return getAll(candidate);
   }
 }
