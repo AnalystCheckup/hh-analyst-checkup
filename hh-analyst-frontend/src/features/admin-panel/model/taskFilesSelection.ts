@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { OpenTaskFormValues } from './openTaskTypes'
+import type { OpenTaskFormPatch, OpenTaskFormValues } from './openTaskTypes'
 
 import { TASK_MATERIAL_FILE_POLICY, validateFiles } from '@/shared/lib/files'
 
@@ -18,7 +18,7 @@ export const mergeTaskFiles = (currentFiles: File[], nextFiles: File[]) => {
 
 type UseTaskFilesSelectionParams = {
   values: OpenTaskFormValues
-  onChange: (values: OpenTaskFormValues) => void
+  onChange: (patch: OpenTaskFormPatch) => void
 }
 
 export function useTaskFilesSelection({ values, onChange }: UseTaskFilesSelectionParams) {
@@ -36,17 +36,13 @@ export function useTaskFilesSelection({ values, onChange }: UseTaskFilesSelectio
     }
 
     setError(null)
-    onChange({
-      ...values,
-      files: mergeTaskFiles(values.files, nextFiles),
-    })
+    onChange({ files: mergeTaskFiles(values.files, nextFiles) })
   }
 
   const handleRemoveFile = (removedFile: File) => {
     const removedFileKey = getTaskFileKey(removedFile)
 
     onChange({
-      ...values,
       files: values.files.filter((file) => getTaskFileKey(file) !== removedFileKey),
     })
   }

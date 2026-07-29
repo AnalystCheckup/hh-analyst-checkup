@@ -1,28 +1,23 @@
-import type { ChangeEvent } from 'react'
-import { Flex, TextArea } from '@hh.ru/magritte-ui'
-
 import type { OpenTaskStepProps } from '../../../model/openTaskTypes'
+
+import { TaskMarkdownEditor } from './TaskMarkdownEditor'
 
 import './TaskTextStep.scss'
 
 export function TaskContentStep({ values, errors, onChange }: OpenTaskStepProps) {
   return (
-    <Flex direction={'column'} gap={12} className="task-text-step">
-      <TextArea
-        placeholder="Условие задачи"
-        elevatePlaceholder
-        className="task-text-step__control"
+    <div className="task-text-step">
+      <TaskMarkdownEditor
         value={values.conditionText}
+        placeholder="Условие задачи"
         rows={8}
         invalid={Boolean(errors.conditionText)}
         errorMessage={errors.conditionText}
-        onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-          onChange({
-            ...values,
-            conditionText: event.target.value,
-          })
+        emptyPreviewMessage="Здесь появится отформатированное условие задачи"
+        onChange={(conditionText) => {
+          onChange({ conditionText })
         }}
       />
-    </Flex>
+    </div>
   )
 }

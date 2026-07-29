@@ -7,10 +7,7 @@ import './TaskBasicInfoStep.scss'
 
 export function TaskBasicInfoStep({ values, errors, onChange }: OpenTaskStepProps) {
   const updateField = (field: keyof typeof values, value: string | number | boolean) => {
-    onChange({
-      ...values,
-      [field]: value,
-    })
+    onChange({ [field]: value })
   }
 
   return (

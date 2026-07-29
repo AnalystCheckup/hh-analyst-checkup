@@ -24,7 +24,7 @@ export function TaskDetailsView({ task, files, isFilesLoading, filesError }: Tas
       <Flex direction="column" gap={12}>
         <Text typography="subtitle-2-semibold">Условие задания</Text>
         <div className="task-details-view__text" aria-label="Текст условия задания">
-          <Text>{task.conditionText}</Text>
+          <Markdown>{task.conditionText}</Markdown>
         </div>
       </Flex>
 
