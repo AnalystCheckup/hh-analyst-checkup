@@ -73,7 +73,7 @@ public class UserService implements UserDetailsService {
             user.setUniversity(normalizeNullableText(university));
         }
 
-        if (password != null && user.getRole() == Role.ADMIN) {
+        if (password != null && user.isAdmin()) {
             user.setPassword(passwordEncoder.encode(password));
         }
 

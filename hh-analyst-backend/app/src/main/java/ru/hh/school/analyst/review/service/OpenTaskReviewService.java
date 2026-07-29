@@ -175,7 +175,7 @@ public class OpenTaskReviewService {
   }
 
   private void validateReviewer(User reviewer) {
-    if (reviewer == null || reviewer.getRole() != Role.ADMIN) {
+    if (reviewer == null || !reviewer.isAdmin()) {
       throw new AccessDeniedException(
           "Only administrators can review answers"
       );

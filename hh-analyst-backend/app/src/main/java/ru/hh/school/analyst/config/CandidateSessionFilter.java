@@ -64,6 +64,19 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
 
     User currentUser = userService.getByIdAndExpireIfNeeded(principal.getId());
 
+    if (!currentUser.isEnabled()) {
+      invalidateSession(request);
+
+      log.info("Session terminated for disabled account: userId={}", currentUser.getId());
+
+      securityExceptionHandler.writeForbidden(
+          response,
+          "Account is disabled",
+          request.getRequestURI()
+      );
+      return;
+    }
+
     if (currentUser.getRole() != Role.CANDIDATE) {
       filterChain.doFilter(request, response);
       return;

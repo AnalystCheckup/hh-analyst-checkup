@@ -78,7 +78,15 @@ public class MagicLinkService {
                     .queryParam("token", token.getTokenValue())
                     .toUriString();
 
-            var mailMessage = new MailMessage(email, "Invite link", url);
+            String text = String.format("""
+                    Здравствуйте!
+
+                    Воспользуйтесь этой ссылкой для доступа к личному кабинету: %s
+
+                    Если вы не запрашивали это письмо, пожалуйста, проигнорируйте его!
+                    """, url);
+
+            var mailMessage = new MailMessage(email, "Invite link", text);
             eventPublisher.publishEvent(mailMessage);
             users.add(new UserShortResponse(user.getId(), email));
         }

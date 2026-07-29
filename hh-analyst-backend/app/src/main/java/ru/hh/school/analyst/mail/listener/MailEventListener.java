@@ -1,4 +1,4 @@
-package ru.hh.school.analyst.candidate.listener;
+package ru.hh.school.analyst.mail.listener;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,18 +9,18 @@ import ru.hh.school.analyst.mail.MailService;
 import ru.hh.school.analyst.mail.dto.MailMessage;
 
 @Component
-public class MagicLinkEventListener {
-  private static final Logger logger = LoggerFactory.getLogger(MagicLinkEventListener.class);
+public class MailEventListener {
+  private static final Logger logger = LoggerFactory.getLogger(MailEventListener.class);
   private final MailService mailService;
 
-  public MagicLinkEventListener(MailService mailService) {
+  public MailEventListener(MailService mailService) {
     this.mailService = mailService;
   }
 
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-  public void onMagicLink(MailMessage message) {
+  public void onMailMessage(MailMessage message) {
     mailService.send(message);
-    logger.atInfo().addKeyValue("email", message.to()).log("Magic link sent");
+    logger.atInfo().addKeyValue("email", message.to()).addKeyValue("subject", message.subject()).log("Email sent");
   }
 
 }

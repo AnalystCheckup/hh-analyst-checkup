@@ -89,7 +89,15 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (role == Role.SUPER_ADMIN) {
+            return List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("ROLE_SUPER_ADMIN"));
+        }
         return List.of(new SimpleGrantedAuthority("ROLE_" + role));
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return status != Status.DISABLED;
     }
 
     @Override
@@ -136,6 +144,10 @@ public class User implements UserDetails {
 
     public Role getRole() {
         return role;
+    }
+
+    public boolean isAdmin() {
+        return role == Role.ADMIN || role == Role.SUPER_ADMIN;
     }
 
     public Status getStatus() {

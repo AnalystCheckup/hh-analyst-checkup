@@ -33,7 +33,7 @@ public class MailServiceImpl implements MailService {
             helper.setFrom(from);
             helper.setTo(message.to());
             helper.setSubject(message.subject());
-            helper.setText(generateMessageText(message.url()), false);
+            helper.setText(message.text(), false);
 
             mailSender.send(mime);
         }  catch (MessagingException e) {
@@ -43,13 +43,5 @@ public class MailServiceImpl implements MailService {
             logger.atError().addKeyValue("email", message.to()).log("Failed to send email message");
             throw new MailSendException("Email service is temporarily unavailable. Please try again later");
         }
-    }
-
-    private String generateMessageText(String url) {
-        return String.format("""
-                Здравствуйте!\n 
-                Воспользуйтесь этой ссылкой для доступа к личному кабинету: %s\n 
-                Если вы не запрашивали это письмо, пожалуйста, проигнорируйте его!
-                """, url);
     }
 }
