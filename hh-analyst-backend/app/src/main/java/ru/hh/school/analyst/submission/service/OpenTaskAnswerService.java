@@ -51,7 +51,7 @@ public class OpenTaskAnswerService {
   @Transactional
   public OpenTaskAnswerShortResponse createOrRestore(OpenTaskAnswerRequest request, Long userId) {
     CandidateTaskAssignment assignment =
-        assignmentService.getByIdAndUserIdOrThrow(request.assignmentId(), userId);
+        assignmentService.getOpenTaskByIdAndUserIdOrThrow(request.assignmentId(), userId);
     User user = userService.getByIdOrThrow(userId);
 
     return answerRepository.findByCandidateTaskAssignmentId(assignment.getId())
@@ -61,7 +61,7 @@ public class OpenTaskAnswerService {
 
   @Transactional
   public OpenTaskAnswerShortResponse update(OpenTaskAnswerRequest request, Long userId) {
-    CandidateTaskAssignment assignment = assignmentService.getByIdAndUserIdOrThrow(request.assignmentId(), userId);
+    CandidateTaskAssignment assignment = assignmentService.getOpenTaskByIdAndUserIdOrThrow(request.assignmentId(), userId);
     User user = userService.getByIdOrThrow(userId);
 
     OpenTaskAnswer answer = answerRepository.findByCandidateTaskAssignmentId(assignment.getId())
@@ -77,7 +77,7 @@ public class OpenTaskAnswerService {
   @Transactional
   public void delete(Long answerId, Long userId) {
     OpenTaskAnswer answer = getByIdOrThrow(answerId);
-    assignmentService.getByIdAndUserIdOrThrow(answer.getCandidateTaskAssignment().getId(), userId);
+    assignmentService.getOpenTaskByIdAndUserIdOrThrow(answer.getCandidateTaskAssignment().getId(), userId);
 
     if (answer.getStatus() != AnswerStatus.DRAFT) {
       throw new BusinessRuleSubmissionViolationException("Only answers with DRAFT status can be deleted");
@@ -111,7 +111,7 @@ public class OpenTaskAnswerService {
 
   @Transactional(readOnly = true)
   public OpenTaskAnswerShortResponse getByAssignment(Long assignmentId, Long userId) {
-    assignmentService.getByIdAndUserIdOrThrow(assignmentId, userId);
+    assignmentService.getOpenTaskByIdAndUserIdOrThrow(assignmentId, userId);
 
     OpenTaskAnswer answer = answerRepository.findByCandidateTaskAssignmentIdAndStatusIn(assignmentId, List.of(AnswerStatus.DRAFT, AnswerStatus.SUBMITTED))
         .orElseThrow(() -> new SubmissionNotFoundException("Open task answer not found"));

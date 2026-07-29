@@ -1,6 +1,7 @@
 package ru.hh.school.analyst.task.mapper;
 
 import org.springframework.stereotype.Component;
+import ru.hh.school.analyst.task.dto.testTask.TestTaskForCandidateResponse;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskListResponse;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskResponse;
 import ru.hh.school.analyst.task.dto.testTask.TestTaskShortResponse;
@@ -42,6 +43,16 @@ public class TestTaskMapper {
         task.getPublishedAt(),
         task.getArchivedAt(),
         testAnswerOptionMapper.toList(task.getAnswerOptions())
+    );
+  }
+
+  public TestTaskForCandidateResponse toResponseForCandidate(TestTask task) {
+    return new TestTaskForCandidateResponse(
+        task.getId(),
+        task.getTitle(),
+        task.isMultiple(),
+        task.getScore(),
+        testAnswerOptionMapper.toListForCandidate(task.getAnswerOptions())
     );
   }
 

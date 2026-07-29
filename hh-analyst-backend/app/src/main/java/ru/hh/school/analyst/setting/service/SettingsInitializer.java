@@ -38,6 +38,16 @@ public class SettingsInitializer implements ApplicationRunner {
     );
 
     createIfAbsent(
+        SettingKey.COUNT_TASKS_FOR_TEST,
+        String.valueOf(properties.countForTest())
+    );
+
+    createIfAbsent(
+        SettingKey.DURATION_MINUTES_OF_TEST,
+        String.valueOf(properties.durationMinutesOfTest())
+    );
+
+    createIfAbsent(
         SettingKey.SELECTION_STATUS,
         SelectionStatus.SETUP.name()
     );
