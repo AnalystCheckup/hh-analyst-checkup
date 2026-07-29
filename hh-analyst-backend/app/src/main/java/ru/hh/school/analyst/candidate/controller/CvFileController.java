@@ -50,7 +50,7 @@ public class CvFileController {
   })
   @GetMapping
   public ResponseEntity<List<FileResponse>> getAll(@AuthenticationPrincipal User user) {
-    return ResponseEntity.ok(cvService.getAll(user));
+    return ResponseEntity.ok(cvService.getAll(user.getId()));
   }
 
   @Operation(

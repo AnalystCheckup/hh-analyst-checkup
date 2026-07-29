@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,8 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.hh.school.analyst.candidate.dto.CandidateSelectionResultResponse;
 import ru.hh.school.analyst.candidate.dto.UpdateSelectionResultRequest;
 import ru.hh.school.analyst.candidate.service.CandidateSelectionResultService;
+import ru.hh.school.analyst.candidate.service.CvService;
 import ru.hh.school.analyst.candidate.service.UserService;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
+import ru.hh.school.analyst.storage.dto.FileResponse;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/candidates")
@@ -27,10 +32,15 @@ public class AdminCandidateController {
 
   private final UserService userService;
   private final CandidateSelectionResultService selectionResultService;
+  private final CvService cvService;
 
-  public AdminCandidateController(UserService userService, CandidateSelectionResultService selectionResultService) {
+  public AdminCandidateController(
+      UserService userService,
+      CandidateSelectionResultService selectionResultService,
+      CvService cvService) {
     this.userService = userService;
     this.selectionResultService = selectionResultService;
+    this.cvService = cvService;
   }
 
   @Operation(summary = "Установить результат прохождения кандидата вручную")
@@ -71,5 +81,22 @@ public class AdminCandidateController {
   public ResponseEntity<CandidateSelectionResultResponse> completeReview(@PathVariable Long candidateId) {
     CandidateSelectionResultResponse response = selectionResultService.completeReview(candidateId);
     return ResponseEntity.ok(response);
+  }
+
+  @Operation(summary = "Получить список CV кандидата")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Список файлов получен"),
+      @ApiResponse(responseCode = "400", description = "Пользователь не является кандидатом",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Недостаточно прав",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Пользователь не найден",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @GetMapping("/{candidateId}/cv")
+  public ResponseEntity<List<FileResponse>> getCv(@PathVariable Long candidateId) {
+    return ResponseEntity.ok(cvService.getAll(candidateId));
   }
 }

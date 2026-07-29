@@ -4,7 +4,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
 import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.storage.dto.FileResponse;
@@ -20,16 +22,19 @@ public class CvService {
 
   private final FileService fileService;
   private final FileMapper fileMapper;
+  private final UserService userService;
   private final int maxFiles;
   private final long maxSizeBytes;
 
   public CvService(
       FileService fileService,
       FileMapper fileMapper,
+      UserService userService,
       @Value("${app.cv.max-files:5}") int maxFiles,
       @Value("${app.cv.max-size-mb:5}") int maxSizeMb) {
     this.fileService = fileService;
     this.fileMapper = fileMapper;
+    this.userService = userService;
     this.maxFiles = maxFiles;
     this.maxSizeBytes = maxSizeMb * 1024L * 1024;
   }
@@ -55,8 +60,14 @@ public class CvService {
   }
 
   @Transactional(readOnly = true)
-  public List<FileResponse> getAll(User user) {
-    return fileService.getFiles(FileEntityType.CV, user.getId()).stream()
+  public List<FileResponse> getAll(Long candidateId) {
+    User candidate = userService.getByIdOrThrow(candidateId);
+
+    if (candidate.getRole() != Role.CANDIDATE) {
+      throw new CandidateSelectionResultException("CV can be viewed only for a candidate");
+    }
+
+    return fileService.getFiles(FileEntityType.CV, candidate.getId()).stream()
         .map(fileMapper::toResponse)
         .toList();
   }
