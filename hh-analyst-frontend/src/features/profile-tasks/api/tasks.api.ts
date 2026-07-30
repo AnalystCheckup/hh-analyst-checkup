@@ -5,8 +5,18 @@ import type { AssignmentOpenTaskResponse } from '../types'
 import { apiRequest } from '@/shared/api'
 import type { AssignmentId } from '@/shared/types/ids'
 
+type AllAssignedTasksDto = {
+  openTasks: AssignmentOpenTaskResponse[]
+  tests: unknown[]
+}
+
 export async function getAssignedTasks(): Promise<AssignmentOpenTaskResponse[]> {
-  return apiRequest<AssignmentOpenTaskResponse[]>({ method: 'GET', url: '/tasks/assigned' })
+  const response = await apiRequest<AllAssignedTasksDto>({
+    method: 'GET',
+    url: '/tasks/assigned',
+  })
+
+  return response.openTasks
 }
 
 export type AnswerStatus = 'DRAFT' | 'SUBMITTED' | 'DELETED'

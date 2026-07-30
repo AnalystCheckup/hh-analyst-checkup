@@ -5,7 +5,7 @@ import type { AnswerStatus } from '../api/tasks.api'
 import { assignedTasksFixture } from './fixtures'
 
 export const getAssignedTasksHandler = http.get('*/tasks/assigned', () =>
-  HttpResponse.json(assignedTasksFixture),
+  HttpResponse.json({ openTasks: assignedTasksFixture, tests: [] }),
 )
 
 export const getAnswerStatusNotFoundHandler = http.get(
@@ -23,7 +23,6 @@ export const submitAllAnswersHandler = http.patch('*/openTasksAnswers/submit', (
 
 type AnswerStatusByAssignmentId = Record<string, AnswerStatus>
 
-/** Позволяет задать статус ответа отдельно по каждому assignmentId в конкретном тесте. */
 export const createAnswerStatusHandler = (statusByAssignmentId: AnswerStatusByAssignmentId) =>
   http.get('*/openTasksAnswers/assignment/:assignmentId', ({ params }) => {
     const status = statusByAssignmentId[String(params.assignmentId)]

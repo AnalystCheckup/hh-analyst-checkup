@@ -31,3 +31,8 @@ export const assignedTasksFixture: AssignmentOpenTaskResponse[] = [
   assignedWrittenTaskFixture,
   assignedCodeTaskFixture,
 ]
+
+export const allAssignedTasksFixture = {
+  openTasks: assignedTasksFixture,
+  tests: [],
+}
