@@ -41,4 +41,19 @@ describe('TaskDetailHeader', () => {
     expect(screen.getByText('Анализ датасета')).toBeInTheDocument()
     expect(screen.getByText('Python/SQL')).toBeInTheDocument()
   })
+
+  it('выводит описание задания как Markdown и LaTeX', () => {
+    const detail: TaskDetail = {
+      ...toDetail('WRITTEN'),
+      description: '## Условие\n\nФормула: $x^2 + y^2 = z^2$',
+    }
+
+    renderWithProviders(<TaskDetailHeader detail={detail} />)
+
+    expect(screen.getByRole('heading', { name: 'Условие' })).toBeInTheDocument()
+    expect(screen.getByText('x^2 + y^2 = z^2', { selector: '.katex annotation' })).toHaveProperty(
+      'textContent',
+      'x^2 + y^2 = z^2',
+    )
+  })
 })

@@ -41,6 +41,7 @@ describe('useCandidates', () => {
       userId: 99,
       firstName: null,
       lastName: null,
+      middleName: null,
       age: null,
       university: null,
       selectionResult: 'PENDING',

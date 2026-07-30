@@ -13,6 +13,7 @@ function isBlank(value: string): boolean {
 
 function validateRequiredOpenTaskFields(values: OpenTaskFormValues): OpenTaskValidationErrors {
   const errors: OpenTaskValidationErrors = {}
+  const maxScore = Number(values.maxScore)
 
   if (isBlank(values.title)) {
     errors.title = REQUIRED_FIELD_MESSAGE
@@ -22,9 +23,9 @@ function validateRequiredOpenTaskFields(values: OpenTaskFormValues): OpenTaskVal
     errors.conditionText = REQUIRED_FIELD_MESSAGE
   }
 
-  if (!Number.isFinite(values.maxScore) || values.maxScore <= 0) {
+  if (isBlank(values.maxScore) || !Number.isFinite(maxScore) || maxScore <= 0) {
     errors.maxScore = 'Укажите число больше 0'
-  } else if (values.maxScore > MAX_SCORE_LIMIT) {
+  } else if (maxScore > MAX_SCORE_LIMIT) {
     errors.maxScore = `Максимальный балл не может быть больше ${MAX_SCORE_LIMIT.toString()}`
   }
 

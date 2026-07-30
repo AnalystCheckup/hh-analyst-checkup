@@ -1,4 +1,5 @@
 import type { SessionAdmin } from '@/entities/session/session-slice'
+import type { StoredFile } from '@/shared/types/file'
 import type {
   AnswerId,
   AssignmentId,
@@ -17,7 +18,14 @@ export type AnswersOfUser = {
   answers: Answer[]
 }
 
-export type ReviewCandidate = AnswersOfUser & { selectionResult: SelectionResult }
+export type ReviewCandidate = AnswersOfUser & {
+  selectionResult: SelectionResult
+  middleName: string | null
+  age: number | null
+  university: string | null
+  cvFiles: StoredFile[]
+  cvLoadFailed: boolean
+}
 
 export type CandidateSelectionResult = {
   candidateId: CandidateId

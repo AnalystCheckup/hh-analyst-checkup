@@ -8,10 +8,11 @@ describe('getCandidatePresentation', () => {
       getCandidatePresentation({
         firstName: ' Анна ',
         lastName: 'Алексеева',
+        middleName: 'Сергеевна',
         email: 'anna@example.test',
         fallback: 'Кандидат #1',
       }),
-    ).toEqual({ displayName: 'Анна Алексеева', initials: 'АА' })
+    ).toEqual({ displayName: 'Алексеева Анна Сергеевна', initials: 'АА' })
   })
 
   it('не падает на null и использует email', () => {

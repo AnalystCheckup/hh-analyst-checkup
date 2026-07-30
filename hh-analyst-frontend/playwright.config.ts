@@ -42,17 +42,19 @@ export default defineConfig({
     navigationTimeout: 10000,
   },
 
-  // Настройка веб-сервера для тестов
-  // Сначала собираем приложение (vite build), затем запускаем preview-сервер
-  webServer: {
-    command: isDocker
-      ? 'sleep infinity' // В Docker фронтенд уже запущен, просто ждём
-      : 'pnpm build && pnpm preview --host 127.0.0.1',
-    url: baseURL,
-    reuseExistingServer: !isCi && !isDocker,
-    stdout: 'pipe',
-    timeout: 120 * 1000, // 2 минуты на сборку
-  },
+  // В Docker фронтенд запускается compose-сервисом, Playwright только подключается к нему.
+  // Для обычного запуска сначала собираем приложение, затем поднимаем preview-сервер.
+  ...(isDocker
+    ? {}
+    : {
+        webServer: {
+          command: 'pnpm build && pnpm preview --host 127.0.0.1',
+          url: baseURL,
+          reuseExistingServer: !isCi,
+          stdout: 'pipe' as const,
+          timeout: 120 * 1000, // 2 минуты на сборку
+        },
+      }),
 
   // Проекты для разных браузеров (опционально)
   projects: [

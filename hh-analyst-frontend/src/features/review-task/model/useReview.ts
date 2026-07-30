@@ -5,7 +5,8 @@ import {
   completeReview as completeReviewRequest,
   createReview,
   getAllAnswersOfUser,
-  getCandidateSelectionResult,
+  getCandidateCv,
+  getCandidateReviewDetails,
   getTaskFiles,
 } from '../api/review'
 import { getReviewErrorMessage } from '../lib/getReviewErrorMessage'
@@ -37,9 +38,12 @@ export function useReview(candidateId: CandidateId | null) {
     setIsLoading(true)
     setError(null)
     try {
-      const [data, selectionResult] = await Promise.all([
+      const [data, candidateDetails, cvResult] = await Promise.all([
         getAllAnswersOfUser(candidateId),
-        getCandidateSelectionResult(candidateId),
+        getCandidateReviewDetails(candidateId),
+        getCandidateCv(candidateId)
+          .then((cvFiles) => ({ cvFiles, cvLoadFailed: false }))
+          .catch(() => ({ cvFiles: [], cvLoadFailed: true })),
       ])
       const answers = Array.isArray(data.answers) ? data.answers : []
       const answersWithTaskFiles = await Promise.all(
@@ -51,7 +55,8 @@ export function useReview(candidateId: CandidateId | null) {
       )
       const normalizedCandidate = {
         ...data,
-        selectionResult,
+        ...candidateDetails,
+        ...cvResult,
         answers: answersWithTaskFiles,
       }
       setCandidate(normalizedCandidate)

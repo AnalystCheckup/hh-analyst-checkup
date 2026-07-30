@@ -62,7 +62,10 @@ describe('useReview', () => {
     }
     mockApiRequest
       .mockResolvedValueOnce(candidateFixture)
-      .mockResolvedValueOnce([{ userId: 21, selectionResult: 'PENDING' }])
+      .mockResolvedValueOnce([
+        { userId: 21, selectionResult: 'PENDING', age: 23, university: 'МГУ' },
+      ])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce(savedReview)
 
     const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
@@ -103,7 +106,10 @@ describe('useReview', () => {
 
     mockApiRequest
       .mockResolvedValueOnce(legacyCandidate)
-      .mockResolvedValueOnce([{ userId: 21, selectionResult: 'PENDING' }])
+      .mockResolvedValueOnce([
+        { userId: 21, selectionResult: 'PENDING', age: 23, university: 'МГУ' },
+      ])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([taskFile])
 
     const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
@@ -140,7 +146,10 @@ describe('useReview', () => {
     }
     mockApiRequest
       .mockResolvedValueOnce(completedCandidate)
-      .mockResolvedValueOnce([{ userId: 21, selectionResult: 'PENDING' }])
+      .mockResolvedValueOnce([
+        { userId: 21, selectionResult: 'PENDING', age: 23, university: 'МГУ' },
+      ])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce(completionResult)
 
     const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
@@ -164,13 +173,16 @@ describe('useReview', () => {
       await result.current.saveReview()
     })
 
-    expect(mockApiRequest).toHaveBeenCalledTimes(3)
+    expect(mockApiRequest).toHaveBeenCalledTimes(4)
   })
 
   it('восстанавливает завершённое состояние из статуса кандидата', async () => {
     mockApiRequest
       .mockResolvedValueOnce(candidateFixture)
-      .mockResolvedValueOnce([{ userId: 21, selectionResult: 'REJECT' }])
+      .mockResolvedValueOnce([
+        { userId: 21, selectionResult: 'REJECT', age: 23, university: 'МГУ' },
+      ])
+      .mockResolvedValueOnce([])
 
     const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
 
@@ -179,5 +191,11 @@ describe('useReview', () => {
     })
 
     expect(result.current.isReviewCompleted).toBe(true)
+    expect(result.current.candidate).toMatchObject({
+      age: 23,
+      university: 'МГУ',
+      cvFiles: [],
+      cvLoadFailed: false,
+    })
   })
 })

@@ -14,7 +14,7 @@ const values: OpenTaskFormValues = {
   title: '',
   conditionText: '',
   withCoding: false,
-  maxScore: 0,
+  maxScore: '',
   markingScheme: '',
   files: [file],
 }

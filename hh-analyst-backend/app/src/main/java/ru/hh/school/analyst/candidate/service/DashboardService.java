@@ -78,11 +78,26 @@ public class DashboardService {
   }
 
   private Comparator<CandidateDashboardResponse> comparatorFor(CandidateSortField sortBy, Sort.Direction sortDirection) {
-    return switch (sortBy) {
-      case FULL_NAME -> fullNameComparator(sortDirection);
-      case TOTAL_SCORE -> applyDirection(Comparator.comparingLong(CandidateDashboardResponse::totalScore), sortDirection);
+    Comparator<CandidateDashboardResponse> fieldComparator = switch (sortBy) {
+      case FULL_NAME -> fullNameComparator(sortDirection).thenComparing(totalScoreComparator(sortDirection));
+      case TOTAL_SCORE -> totalScoreComparator(sortDirection);
       case UNIVERSITY -> universityComparator(sortDirection);
     };
+
+    // Заполненные (есть и имя, и фамилия) кандидаты всегда выше незаполненных,
+    // независимо от выбранного поля сортировки - сортировка по sortBy применяется
+    // уже внутри каждой из двух групп.
+    return Comparator
+        .comparing((CandidateDashboardResponse candidate) -> !isNameFilled(candidate))
+        .thenComparing(fieldComparator);
+  }
+
+  private boolean isNameFilled(CandidateDashboardResponse candidate) {
+    return candidate.firstName() != null && candidate.lastName() != null;
+  }
+
+  private Comparator<CandidateDashboardResponse> totalScoreComparator(Sort.Direction sortDirection) {
+    return applyDirection(Comparator.comparingLong(CandidateDashboardResponse::totalScore), sortDirection);
   }
 
   private Comparator<CandidateDashboardResponse> fullNameComparator(Sort.Direction sortDirection) {

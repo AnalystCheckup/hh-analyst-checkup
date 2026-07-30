@@ -8,7 +8,6 @@ import ru.hh.school.analyst.storage.service.FileTypeValidator;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 @Component
 public class SubmissionFilesValidator {

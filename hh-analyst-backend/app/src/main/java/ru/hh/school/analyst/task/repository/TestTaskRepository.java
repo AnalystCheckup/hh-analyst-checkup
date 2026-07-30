@@ -12,4 +12,6 @@ import java.util.List;
 public interface TestTaskRepository extends JpaRepository<TestTask, Long>, JpaSpecificationExecutor<TestTask> {
 
   boolean existsByTitleAndStatus(String title, TaskStatus status);
+
+  List<TestTask> findAllByStatus(TaskStatus status);
 }
