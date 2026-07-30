@@ -50,7 +50,7 @@ export function useTasksBoard() {
   const completedCount = tasks.filter((task) => task.status !== 'NOT_STARTED').length
   const hasDraftAnswers = tasks.some((task) => task.status === 'IN_PROGRESS')
   const hasSubmittedAnswers = tasks.some((task) => task.status === 'SUBMITTED')
-  const canShowSubmitButton = hasDraftAnswers || !hasSubmittedAnswers
+  const canShowSubmitButton = totalCount > 0 && (hasDraftAnswers || !hasSubmittedAnswers)
 
   const openSubmitDialog = () => {
     setSubmitError(null)

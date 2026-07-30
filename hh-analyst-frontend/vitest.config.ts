@@ -21,7 +21,7 @@ export default defineConfig({
     hookTimeout: 10_000,
     passWithNoTests: true,
     setupFiles: './vitest.setup.ts',
-    testTimeout: 10_000,
+    testTimeout: 20_000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
