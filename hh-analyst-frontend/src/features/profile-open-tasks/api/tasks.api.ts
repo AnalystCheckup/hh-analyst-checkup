@@ -1,22 +1,9 @@
-import type { TaskDetailFile } from '../types'
+import { isAxiosError } from 'axios'
+
+import type { AnswerFile, AnswerStatus } from '../types'
 
 import { apiRequest } from '@/shared/api'
-import type { AssignmentId, FileId, TaskId } from '@/shared/types/ids'
-import { toId } from '@/shared/types/ids'
-
-export type AssignedTaskDto = {
-  assignmentId: AssignmentId
-  openTaskResponse: {
-    id: TaskId
-    title: string
-    withCoding: boolean
-    maxScore: number
-  }
-}
-
-export async function getAssignedTasks(): Promise<AssignedTaskDto[]> {
-  return apiRequest<AssignedTaskDto[]>({ method: 'GET', url: '/tasks/assigned' })
-}
+import type { AnswerId, AssignmentId, FileId, TaskId } from '@/shared/types/ids'
 
 type TaskMaterialFileDto = {
   id: FileId
@@ -27,36 +14,83 @@ type TaskMaterialFileDto = {
   url: string
 }
 
-export async function getTaskMaterials(taskId: TaskId): Promise<TaskDetailFile[]> {
-  const files = await apiRequest<TaskMaterialFileDto[]>({
+export type AssignedOpenTaskDetailDto = {
+  assignmentId: AssignmentId
+  openTaskResponse: {
+    id: TaskId
+    title: string
+    conditionText: string
+    withCoding: boolean
+    maxScore: number
+    files: TaskMaterialFileDto[]
+  }
+}
+
+export async function getAssignedOpenTask(taskId: TaskId): Promise<AssignedOpenTaskDetailDto> {
+  return apiRequest<AssignedOpenTaskDetailDto>({
     method: 'GET',
-    url: `/tasks/${taskId.toString()}/files`,
+    url: `/tasks/assigned/openTasks/${taskId.toString()}`,
   })
-
-  return files.map((file) => ({
-    ...file,
-  }))
 }
 
-export async function uploadAnswerFile(
+export type OpenTaskAnswerDto = {
+  id: AnswerId
+  assignmentId: AssignmentId
+  files: AnswerFile[]
+  status: AnswerStatus
+  createdAt: string
+  updatedAt: string
+}
+
+function buildAnswerFormData(assignmentId: AssignmentId, files: readonly File[]): FormData {
+  const formData = new FormData()
+  formData.append('assignmentId', assignmentId.toString())
+  files.forEach((file) => {
+    formData.append('files', file)
+  })
+
+  return formData
+}
+
+export async function getAnswerByAssignment(
   assignmentId: AssignmentId,
-  file: File,
-): Promise<TaskDetailFile> {
-  void assignmentId
+): Promise<OpenTaskAnswerDto | null> {
+  try {
+    return await apiRequest<OpenTaskAnswerDto>({
+      method: 'GET',
+      url: `/openTasksAnswers/assignment/${assignmentId.toString()}`,
+    })
+  } catch (requestError) {
+    if (isAxiosError(requestError) && requestError.response?.status === 404) {
+      return null
+    }
 
-  return Promise.resolve({
-    id: toId(Date.now(), 'File'),
-    originalName: file.name,
-    contentType: file.type,
-    sizeBytes: file.size,
-    uploadedAt: new Date().toISOString(),
-    url: URL.createObjectURL(file),
+    throw requestError
+  }
+}
+
+export async function createAnswer(
+  assignmentId: AssignmentId,
+  files: readonly File[],
+): Promise<OpenTaskAnswerDto> {
+  return apiRequest<OpenTaskAnswerDto, FormData>({
+    method: 'POST',
+    url: '/openTasksAnswers',
+    data: buildAnswerFormData(assignmentId, files),
   })
 }
 
-export async function deleteAnswerFile(assignmentId: AssignmentId, fileId: FileId): Promise<void> {
-  void assignmentId
-  void fileId
+export async function updateAnswer(
+  assignmentId: AssignmentId,
+  files: readonly File[],
+): Promise<OpenTaskAnswerDto> {
+  return apiRequest<OpenTaskAnswerDto, FormData>({
+    method: 'PUT',
+    url: '/openTasksAnswers',
+    data: buildAnswerFormData(assignmentId, files),
+  })
+}
 
-  return Promise.resolve()
+export async function deleteAnswer(answerId: AnswerId): Promise<void> {
+  await apiRequest({ method: 'DELETE', url: `/openTasksAnswers/${answerId.toString()}` })
 }

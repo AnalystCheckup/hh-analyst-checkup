@@ -14,7 +14,9 @@ export type AssignmentOpenTaskResponse = {
 
 export type TaskKind = 'WRITTEN' | 'CODE'
 
-export type TaskStatus = 'NOT_STARTED' | 'IN_PROGRESS'
+export type TaskStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'SUBMITTED'
+
+export type SubmitTasksDialogStage = 'confirm' | 'incomplete' | 'success'
 
 export type CandidateTask = {
   assignmentId: AssignmentId
@@ -22,7 +24,5 @@ export type CandidateTask = {
   kind: TaskKind
   title: string
   maxScore: number
-  meta: string
-  description: string
   status: TaskStatus
 }

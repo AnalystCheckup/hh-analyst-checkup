@@ -1,12 +1,29 @@
-import { Avatar, Button, Flex, Tag, Text } from '@hh.ru/magritte-ui'
+import type { AvatarIconStyle } from '@hh.ru/magritte-ui'
+import { Avatar, Box, Button, Flex, Tag, Text } from '@hh.ru/magritte-ui'
 import { ArrowRightOutlinedSize16, PenSquareOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
-import { TASK_KIND_META, TASK_STATUS_ACTION_LABEL } from '../../lib/taskView'
-import type { CandidateTask } from '../../types'
+import type { CandidateTask, TaskKind, TaskStatus } from '../../types'
 
 import { TASK_KIND_ICON } from './taskKindIcon'
 
 import './TaskListItem.scss'
+
+type TaskKindDisplay = {
+  label: string
+  avatarStyle: AvatarIconStyle
+  tag: string
+}
+
+const TASK_KIND_DISPLAY: Record<TaskKind, TaskKindDisplay> = {
+  WRITTEN: { label: 'Логика и статистика', avatarStyle: 'tertiary', tag: '1 задание' },
+  CODE: { label: 'Анализ датасета', avatarStyle: 'constant', tag: 'Python/SQL' },
+}
+
+const TASK_STATUS_ACTION_LABEL: Record<TaskStatus, string> = {
+  NOT_STARTED: 'Начать',
+  IN_PROGRESS: 'Редактировать',
+  SUBMITTED: 'Просмотреть',
+}
 
 type TaskListItemProps = {
   task: CandidateTask
@@ -14,8 +31,9 @@ type TaskListItemProps = {
 }
 
 export function TaskListItem({ task, onAction }: TaskListItemProps) {
-  const kindMeta = TASK_KIND_META[task.kind]
+  const kindDisplay = TASK_KIND_DISPLAY[task.kind]
   const isInProgress = task.status === 'IN_PROGRESS'
+  const isSubmitted = task.status === 'SUBMITTED'
 
   const handleClick = () => {
     onAction(task)
@@ -33,48 +51,52 @@ export function TaskListItem({ task, onAction }: TaskListItemProps) {
         <Avatar
           mode="icon"
           icon={TASK_KIND_ICON[task.kind]}
-          style={kindMeta.avatarStyle}
+          style={kindDisplay.avatarStyle}
           shapeCircle
           size={48}
-          aria-label={kindMeta.label}
+          aria-label={kindDisplay.label}
         />
 
-        <Flex direction="column" gap={8}>
+        <Flex direction="column" gap={8} justify="center" minHeight={80}>
           <Flex align="center" gap={8} wrap="wrap">
             <span className="task-list-item__type-badge">
               <Text typography="label-3-regular" style="constant">
-                {kindMeta.label}
+                {kindDisplay.label}
               </Text>
             </span>
             <Tag size="medium" style="neutral">
-              {task.meta}
+              {kindDisplay.tag}
             </Tag>
           </Flex>
 
           <Text typography="title-4-semibold">{task.title}</Text>
-          <Text typography="label-2-regular" style="secondary">
-            {task.description}
-          </Text>
         </Flex>
       </Flex>
 
-      {isInProgress ? (
-        <Button
-          mode="primary"
-          size="medium"
-          icon={<PenSquareOutlinedSize24 initialColor="contrast" />}
-          onClick={handleClick}
-        >
-          {TASK_STATUS_ACTION_LABEL[task.status]}
-        </Button>
-      ) : (
-        <Button mode="primary" size="medium" style="accent" onClick={handleClick}>
-          <Flex align="center" gap={6}>
+      <Box width={200}>
+        {isInProgress ? (
+          <Button
+            mode="primary"
+            size="medium"
+            stretched
+            icon={<PenSquareOutlinedSize24 initialColor="contrast" />}
+            onClick={handleClick}
+          >
             {TASK_STATUS_ACTION_LABEL[task.status]}
-            <ArrowRightOutlinedSize16 initialColor="contrast" />
-          </Flex>
-        </Button>
-      )}
+          </Button>
+        ) : isSubmitted ? (
+          <Button mode="secondary" size="medium" stretched onClick={handleClick}>
+            {TASK_STATUS_ACTION_LABEL[task.status]}
+          </Button>
+        ) : (
+          <Button mode="primary" size="medium" style="accent" stretched onClick={handleClick}>
+            <Flex align="center" justify="center" gap={6}>
+              {TASK_STATUS_ACTION_LABEL[task.status]}
+              <ArrowRightOutlinedSize16 initialColor="contrast" />
+            </Flex>
+          </Button>
+        )}
+      </Box>
     </Flex>
   )
 }

@@ -53,7 +53,7 @@ function AppRoutes() {
         }
       />
       <Route
-        path="/profile/tasks/:assignmentId"
+        path="/profile/tasks/:openTaskId"
         element={
           <PrivateRoute requiredRole="CANDIDATE">
             <TaskDetailPage />

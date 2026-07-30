@@ -1,11 +1,11 @@
 import { Flex, Text } from '@hh.ru/magritte-ui'
 
-import type { TaskDetailFile } from '../../types'
+import type { TaskMaterialFile } from '../../types'
 
 import { FileItem } from '@/shared/ui/FileItem'
 
 type TaskMaterialsListProps = {
-  files: TaskDetailFile[]
+  files: TaskMaterialFile[]
 }
 
 export function TaskMaterialsList({ files }: TaskMaterialsListProps) {
