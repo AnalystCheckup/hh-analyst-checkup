@@ -58,6 +58,8 @@ public class ProfileController {
       @ApiResponse(responseCode = "200", description = "Профиль успешно обновлён"),
       @ApiResponse(responseCode = "400", description = "Ошибка валидации",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })

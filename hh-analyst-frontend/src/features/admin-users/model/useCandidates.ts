@@ -12,6 +12,8 @@ const createCandidateFromShort = (candidate: ShortCandidate): Candidate => ({
   userId: candidate.userId,
   firstName: null,
   lastName: null,
+  age: null,
+  university: null,
   selectionResult: 'PENDING',
   totalScore: 0,
 })
@@ -73,7 +75,7 @@ export function useCandidates() {
 
   useEffect(() => {
     void getCandidates(params).then(setCandidates)
-  }, [params.sortBy, params.sortDirection, params.status, params])
+  }, [params.ageFrom, params.ageTo, params.sortBy, params.sortDirection, params.status, params])
 
   return {
     candidates,

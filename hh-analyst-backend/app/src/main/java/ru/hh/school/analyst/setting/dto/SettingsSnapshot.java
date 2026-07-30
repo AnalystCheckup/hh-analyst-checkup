@@ -11,6 +11,10 @@ public record SettingsSnapshot(
 
     Integer countTasksWithCoding,
 
-    Integer countTasksWithoutCoding
+    Integer countTasksWithoutCoding,
+
+    Integer countTasksForTest,
+
+    Integer durationMinutesOfTest
 ) {
 }

@@ -51,6 +51,35 @@ describe('AdminPanel', () => {
     expect(await screen.findByText(testTaskFixture.title)).toBeInTheDocument()
   })
 
+  it('открывает черновик тестового задания в режиме редактирования', async () => {
+    const user = userEvent.setup()
+
+    renderAdminPanel('/?type=mcq')
+
+    await user.click(await screen.findByText(testTaskFixture.title))
+
+    expect(await screen.findByDisplayValue('INNER JOIN')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('GROUP BY')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Сохранить изменения' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Опубликовать' })).toBeInTheDocument()
+  })
+
+  it('сохраняет тестовый черновик и обновляет его в списке', async () => {
+    const user = userEvent.setup()
+
+    renderAdminPanel('/?type=mcq')
+
+    await user.click(await screen.findByText(testTaskFixture.title))
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Сохранить изменения',
+      }),
+    )
+
+    expect(await screen.findByText('Продвинутый SQL')).toBeInTheDocument()
+    expect(screen.queryByLabelText('close-test-task-details')).not.toBeInTheDocument()
+  })
+
   it('отображает поисковую панель', () => {
     renderAdminPanel()
 

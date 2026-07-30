@@ -22,7 +22,8 @@ test.describe('Admin Panel', () => {
 
     await expect(page.getByText('SQL-анализ')).toBeVisible()
     await expect(page.getByText('JavaScript')).toBeVisible()
-    await expect(page.getByText('Открытая')).toHaveCount(2)
+    await expect(page.getByText('С кодингом')).toBeVisible()
+    await expect(page.getByText('Без кодинга')).toBeVisible()
     await expect(page.getByText('Опубликована')).toBeVisible()
   })
 

@@ -1,13 +1,13 @@
 import type { TaskDetailFile } from '../types'
 
 import { apiRequest } from '@/shared/api'
-import type { AssignmentId, FileId, OpenTaskId } from '@/shared/types/ids'
+import type { AssignmentId, FileId, TaskId } from '@/shared/types/ids'
 import { toId } from '@/shared/types/ids'
 
 export type AssignedTaskDto = {
   assignmentId: AssignmentId
   openTaskResponse: {
-    id: OpenTaskId
+    id: TaskId
     title: string
     withCoding: boolean
     maxScore: number
@@ -27,7 +27,7 @@ type TaskMaterialFileDto = {
   url: string
 }
 
-export async function getTaskMaterials(taskId: OpenTaskId): Promise<TaskDetailFile[]> {
+export async function getTaskMaterials(taskId: TaskId): Promise<TaskDetailFile[]> {
   const files = await apiRequest<TaskMaterialFileDto[]>({
     method: 'GET',
     url: `/tasks/${taskId.toString()}/files`,

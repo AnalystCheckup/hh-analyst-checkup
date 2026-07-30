@@ -45,6 +45,8 @@ describe('CandidateItem', () => {
 
     expect(screen.getByText('Иванов Иван')).toBeInTheDocument()
     expect(screen.getByText('candidate@example.com')).toBeInTheDocument()
+    expect(screen.getByText('Возраст: 22')).toBeInTheDocument()
+    expect(screen.getByText('Вуз: МГУ')).toBeInTheDocument()
     expect(screen.getByText('Балл')).toBeInTheDocument()
     expect(screen.getByText('45')).toBeInTheDocument()
   })

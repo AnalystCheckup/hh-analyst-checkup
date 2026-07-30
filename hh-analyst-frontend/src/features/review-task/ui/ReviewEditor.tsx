@@ -6,11 +6,11 @@ import type { Answer } from '../types'
 import { CodingAnswerView } from './CodingAnswerView'
 import { InlineEmpty } from './InlineEmpty'
 import { ReviewAuthor } from './ReviewAuthor'
-import { ReviewMarkdown } from './ReviewMarkdown'
 import { ReviewSection } from './ReviewSection'
 import { TextAnswerView } from './TextAnswerView'
 
 import { FileItem } from '@/shared/ui/FileItem'
+import { Markdown } from '@/shared/ui/Markdown'
 
 type Props = {
   answer: Answer
@@ -90,7 +90,7 @@ export function ReviewEditor(props: Props) {
 
           <ReviewSection title="Схема оценивания">
             {answer.markingScheme.trim() ? (
-              <ReviewMarkdown>{answer.markingScheme}</ReviewMarkdown>
+              <Markdown className="review-editor__content">{answer.markingScheme}</Markdown>
             ) : (
               <InlineEmpty text="Схема оценивания не указана" />
             )}

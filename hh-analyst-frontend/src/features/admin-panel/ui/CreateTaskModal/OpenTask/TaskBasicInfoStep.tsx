@@ -1,7 +1,7 @@
 import type { ChangeEvent } from 'react'
 import { Checkbox, Flex, Input, Text } from '@hh.ru/magritte-ui'
 
-import type { OpenTaskStepProps } from '../../model/openTaskTypes'
+import type { OpenTaskStepProps } from '../../../model/openTaskTypes'
 
 import './TaskBasicInfoStep.scss'
 

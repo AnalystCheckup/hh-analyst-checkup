@@ -6,15 +6,19 @@ import { toId } from '@/shared/types/ids'
 export const reviewerFixture: SessionAdmin = {
   firstName: 'Мария',
   lastName: 'Иванова',
+  middleName: null,
   role: 'ADMIN',
   status: 'COMPLETED',
+  birthDate: null,
+  age: null,
+  university: null,
   tokenExpiresAt: '2026-07-10T14:00:00Z',
 }
 
 export const codingAnswer: Answer = {
   answerId: toId(101, 'Answer'),
   assignmentId: toId(201, 'Assignment'),
-  openTaskId: toId(301, 'OpenTask'),
+  openTaskId: toId(301, 'Task'),
   taskTitle: 'SQL с кодом',
   conditionText: 'Найдите медианную зарплату.',
   withCoding: true,

@@ -12,15 +12,23 @@ import { profileApi } from '@/features/auth/magic-link/api/profile-api'
 export function useRegisterForm() {
   const dispatch = useAppDispatch()
 
-  const [surname, setSurname] = useState('')
-  const [name, setName] = useState('')
+  const [surname, setSurname] = useState<string>('')
+  const [middleName, setMiddleName] = useState<string>('')
+  const [name, setName] = useState<string>('')
+
+  const [withoutMiddleName, setWithoutMiddleName] = useState<boolean>(false)
+
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const navigate = useNavigate()
 
   const submit = async (): Promise<void> => {
-    const values: RegisterFormValues = normalizeRegisterValues({ name, surname })
+    const values: RegisterFormValues = normalizeRegisterValues({
+      name,
+      surname,
+      middleName: withoutMiddleName ? null : middleName,
+    })
     const validationError: string | null = getRegisterValidationError(values)
 
     if (validationError) {
@@ -52,7 +60,11 @@ export function useRegisterForm() {
     name,
     setName,
     setSurname,
+    middleName,
+    setMiddleName,
     submit,
     surname,
+    withoutMiddleName,
+    setWithoutMiddleName,
   }
 }

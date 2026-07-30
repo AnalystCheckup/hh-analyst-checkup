@@ -1,7 +1,7 @@
-import type { AssignmentId, OpenTaskId } from '@/shared/types/ids'
+import type { AssignmentId, TaskId } from '@/shared/types/ids'
 
 export type CandidateOpenTaskResponse = {
-  id: OpenTaskId
+  id: TaskId
   title: string
   withCoding: boolean
   maxScore: number
@@ -18,7 +18,7 @@ export type TaskStatus = 'NOT_STARTED' | 'IN_PROGRESS'
 
 export type CandidateTask = {
   assignmentId: AssignmentId
-  taskId: OpenTaskId
+  taskId: TaskId
   kind: TaskKind
   title: string
   maxScore: number

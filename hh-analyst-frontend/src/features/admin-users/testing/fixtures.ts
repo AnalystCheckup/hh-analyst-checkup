@@ -11,6 +11,8 @@ export const candidateFixture: Candidate = {
   userId: candidateIdFixture,
   firstName: 'Иван',
   lastName: 'Иванов',
+  age: 22,
+  university: 'МГУ',
   selectionResult: 'PASS',
   totalScore: 45,
 }
@@ -24,6 +26,8 @@ export const candidatesFixture: [Candidate, Candidate] = [
     totalScore: 55,
     firstName: 'Петр',
     lastName: 'Петров',
+    age: 24,
+    university: 'СПбГУ',
   },
 ]
 

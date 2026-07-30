@@ -10,10 +10,6 @@ export function AdminProfile() {
 
   return (
     <main className="admin-profile">
-      <Flex direction="column" gap={8} className="admin-profile__heading">
-        <Text typography="title-2-semibold">Профиль администратора</Text>
-      </Flex>
-
       <div className="admin-profile__content">
         <Flex direction="column" gap={20} className="admin-profile__identity" grow={0}>
           <Avatar

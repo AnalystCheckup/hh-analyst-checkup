@@ -112,50 +112,6 @@
     padding: 14px;
     border-radius: 12px;
     background: var(--magritte-color-background-secondary-v24-7-0);
-
-    :first-child {
-      margin-top: 0;
-    }
-
-    :last-child {
-      margin-bottom: 0;
-    }
-
-    ul,
-    ol,
-    blockquote,
-    pre {
-      margin: 0 0 10px;
-    }
-
-    ul,
-    ol {
-      padding-left: 20px;
-    }
-
-    li + li {
-      margin-top: 4px;
-    }
-
-    code {
-      padding: 2px 4px;
-      border-radius: 4px;
-      font-family: inherit;
-      background: var(--magritte-color-background-tertiary-v24-7-0);
-    }
-
-    pre {
-      overflow-x: auto;
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--magritte-color-background-tertiary-v24-7-0);
-      white-space: pre-wrap;
-
-      code {
-        padding: 0;
-        background: transparent;
-      }
-    }
   }
 
   &__score {

@@ -11,5 +11,11 @@ public record SettingUpdateRequest(
     Integer countTasksWithCoding,
 
     @Min(0)
-    Integer countTasksWithoutCoding
+    Integer countTasksWithoutCoding,
+
+    @Min(0)
+    Integer countTasksForTest,
+
+    @Min(1)
+    Integer durationMinutesOfTest
 ) {}

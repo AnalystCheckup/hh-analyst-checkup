@@ -10,6 +10,8 @@ export type Candidate = {
   firstName: string | null
   lastName: string | null
   email: string
+  age: number | null
+  university: string | null
   selectionResult: SelectionResult
   totalScore: number
 }
@@ -34,10 +36,12 @@ export type SortOptionValue = `${CandidateSortField}:${SortDirection}`
 export type SortFilterValue = SortOptionValue | 'NONE'
 
 export type CandidateStatusFilter = SelectionResult
-export type CandidateSortField = 'FULL_NAME' | 'TOTAL_SCORE'
+export type CandidateSortField = 'FULL_NAME' | 'TOTAL_SCORE' | 'UNIVERSITY'
 
 export type GetCandidatesParams = {
   status?: CandidateStatusFilter | undefined
   sortBy?: CandidateSortField | undefined
   sortDirection?: SortDirection | undefined
+  ageFrom?: number | undefined
+  ageTo?: number | undefined
 }

@@ -1,7 +1,7 @@
 import { Flex, ProgressBar, Text } from '@hh.ru/magritte-ui'
 
-import type { OpenTaskStepProps } from '../../model/openTaskTypes'
-import { getTaskFileKey, useTaskFilesSelection } from '../../model/taskFilesSelection'
+import type { OpenTaskStepProps } from '../../../model/openTaskTypes'
+import { getTaskFileKey, useTaskFilesSelection } from '../../../model/taskFilesSelection'
 
 import './TaskFilesStep.scss'
 

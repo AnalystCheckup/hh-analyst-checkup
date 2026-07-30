@@ -3,14 +3,19 @@ import { http, HttpResponse } from 'msw'
 import { getProfileUnauthorizedHandler } from '@app/providers/router/testing/handlers'
 import {
   archiveOpenTaskHandler,
+  archiveTestTaskHandler,
   createOpenTaskHandler,
+  createTestTaskHandler,
   deleteTaskFileHandler,
   editOpenTaskHandler,
   getDetailedTaskHandler,
+  getDetailedTestTaskHandler,
   getTaskFilesHandler,
   getTasksHandler,
   getTestTasksHandler,
   publishOpenTaskHandler,
+  publishTestTaskHandler,
+  updateTestTaskHandler,
   uploadTaskFileHandler,
 } from '@features/admin-panel/testing/handlers'
 import { adminProfileHandlers } from '@features/admin-profile/testing/handlers'
@@ -20,6 +25,11 @@ import { adminUsersHandlers } from '@features/admin-users/testing/handlers'
 const adminPanelHandlers = [
   getTasksHandler,
   getTestTasksHandler,
+  getDetailedTestTaskHandler,
+  createTestTaskHandler,
+  updateTestTaskHandler,
+  publishTestTaskHandler,
+  archiveTestTaskHandler,
   getDetailedTaskHandler,
   createOpenTaskHandler,
   editOpenTaskHandler,
@@ -36,14 +46,19 @@ const adminPanelHandlers = [
 
 export {
   archiveOpenTaskHandler,
+  archiveTestTaskHandler,
   createOpenTaskHandler,
+  createTestTaskHandler,
   deleteTaskFileHandler,
   editOpenTaskHandler,
   getDetailedTaskHandler,
+  getDetailedTestTaskHandler,
   getTaskFilesHandler,
   getTasksHandler,
   getTestTasksHandler,
   publishOpenTaskHandler,
+  publishTestTaskHandler,
+  updateTestTaskHandler,
   uploadTaskFileHandler,
 }
 

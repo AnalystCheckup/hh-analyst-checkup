@@ -1,8 +1,12 @@
+export type { CreateTaskModalProps } from './CreateTaskModal'
 export { CreateTaskModal } from './CreateTaskModal'
-export { CreateTaskModalContent } from './CreateTaskModalContent'
 export { CreateTaskModalFooter } from './CreateTaskModalFooter'
-export { TaskBasicInfoStep } from './TaskBasicInfoStep'
-export { TaskContentStep } from './TaskContentStep'
-export { TaskFilesStep } from './TaskFilesStep'
-export { TaskMarkingSchemeStep } from './TaskMarkingSchemeStep'
-export { TestTaskPlaceholder } from './TestTaskPlaceholder'
+export {
+  OpenTaskContent,
+  OpenTaskModal,
+  TaskBasicInfoStep,
+  TaskContentStep,
+  TaskFilesStep,
+  TaskMarkingSchemeStep,
+} from './OpenTask'
+export { TestTaskAnswerOptions, TestTaskContent, TestTaskModal } from './TestTask'

@@ -41,6 +41,8 @@ public class OpenTaskAnswerController {
       content = @Content(schema = @Schema(implementation = OpenTaskAnswerShortResponse.class)))
   @ApiResponse(responseCode = "400", description = "Некорректный запрос",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(responseCode = "404", description = "Назначение не найдено",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -63,6 +65,8 @@ public class OpenTaskAnswerController {
       content = @Content(schema = @Schema(implementation = OpenTaskAnswerShortResponse.class)))
   @ApiResponse(responseCode = "400", description = "Некорректный запрос или ответ нельзя обновить",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(responseCode = "404", description = "Назначение или ответ не найдены",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -76,6 +80,8 @@ public class OpenTaskAnswerController {
   @Operation(summary = "Удалить ответ")
   @ApiResponse(responseCode = "204", description = "Ответ удалён")
   @ApiResponse(responseCode = "400", description = "Ответ нельзя удалить",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(responseCode = "404", description = "Ответ не найден",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
@@ -109,6 +115,8 @@ public class OpenTaskAnswerController {
   @Operation(summary = "Получить ответ по назначению")
   @ApiResponse(responseCode = "200", description = "Ответ получен",
       content = @Content(schema = @Schema(implementation = OpenTaskAnswerShortResponse.class)))
+  @ApiResponse(responseCode = "403", description = "Регистрация кандидата не завершена",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(responseCode = "404", description = "Назначение или ответ не найдены", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @GetMapping("/assignment/{assignmentId}")
   public ResponseEntity<OpenTaskAnswerShortResponse>

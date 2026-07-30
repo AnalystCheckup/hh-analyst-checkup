@@ -1,12 +1,4 @@
-import type { ComponentType } from 'react'
-
 import type { Option, Status, Type } from '../types'
-import { TaskBasicInfoStep } from '../ui/CreateTaskModal/TaskBasicInfoStep'
-import { TaskContentStep } from '../ui/CreateTaskModal/TaskContentStep'
-import { TaskFilesStep } from '../ui/CreateTaskModal/TaskFilesStep'
-import { TaskMarkingSchemeStep } from '../ui/CreateTaskModal/TaskMarkingSchemeStep'
-
-import type { OpenTaskStepProps } from './openTaskTypes'
 
 export const TASK_TYPES: Array<Option<Type>> = [
   {
@@ -56,15 +48,3 @@ export const statusView: Record<
     style: 'neutral',
   },
 }
-
-type CreateTaskStep = {
-  key: string
-  component: ComponentType<OpenTaskStepProps>
-}
-
-export const steps: CreateTaskStep[] = [
-  { key: 'basicInfo', component: TaskBasicInfoStep },
-  { key: 'content', component: TaskContentStep },
-  { key: 'files', component: TaskFilesStep },
-  { key: 'markingScheme', component: TaskMarkingSchemeStep },
-]

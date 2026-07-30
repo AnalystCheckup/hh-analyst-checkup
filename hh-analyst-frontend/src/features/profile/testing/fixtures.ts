@@ -8,6 +8,9 @@ import { toId } from '@/shared/types/ids'
 export const updateProfileRequestFixture: UpdateProfileRequest = {
   firstName: 'Иван',
   lastName: 'Иванов',
+  middleName: 'Иванович',
+  birthDate: '2002-04-12',
+  university: 'МГУ',
 }
 
 export const cvFileFixture: CvFile = {
@@ -41,7 +44,21 @@ export const cvUploadErrorFixture: ApiErrorResponse = {
 export const sessionUserFixture: SessionUser = {
   firstName: 'Иван',
   lastName: 'Иванов',
+  middleName: 'Иванович',
   role: 'CANDIDATE',
   status: 'COMPLETED',
+  birthDate: '2002-04-12',
+  age: 24,
+  university: 'МГУ',
   tokenExpiresAt: '2026-07-03T00:00:00Z',
+}
+
+export const updatedSessionUserFixture: SessionUser = {
+  ...sessionUserFixture,
+  firstName: 'Пётр',
+  lastName: 'Петров',
+  middleName: null,
+  birthDate: '2000-05-20',
+  age: 26,
+  university: 'СПбГУ',
 }
