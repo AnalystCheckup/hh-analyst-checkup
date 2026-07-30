@@ -9,6 +9,7 @@ export type Candidate = {
   userId: CandidateId
   firstName: string | null
   lastName: string | null
+  middleName: string | null
   email: string
   age: number | null
   university: string | null
