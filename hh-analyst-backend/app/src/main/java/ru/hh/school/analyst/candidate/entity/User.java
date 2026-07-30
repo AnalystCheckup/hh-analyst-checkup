@@ -42,6 +42,9 @@ public class User implements UserDetails {
     @Column(name = "password", nullable = true)
     private String password;
 
+    @Column(name = "password_change_required", nullable = false)
+    private boolean passwordChangeRequired = false;
+
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
@@ -140,6 +143,14 @@ public class User implements UserDetails {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public boolean isPasswordChangeRequired() {
+        return passwordChangeRequired;
+    }
+
+    public void setPasswordChangeRequired(boolean passwordChangeRequired) {
+        this.passwordChangeRequired = passwordChangeRequired;
     }
 
     public Role getRole() {

@@ -28,6 +28,7 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
 
   private static final String PROFILE_PATH = "/api/profile";
   private static final String COMPLETE_PROFILE_PATH = "/api/profile/complete";
+  private static final String UPDATE_PROFILE_PATH = "/api/profile/update";
   private static final String LOGOUT_PATH = "/logout";
   private static final Set<String> PUBLIC_PATH_PREFIXES = Set.of(
       "/swagger-ui", "/v3/api-docs", "/api/auth"
@@ -77,6 +78,18 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
       return;
     }
 
+    if (currentUser.isAdmin() && currentUser.isPasswordChangeRequired() && !isPasswordChangeRequest(request)) {
+
+      log.info("Access denied for admin with pending password change: userId={}", currentUser.getId());
+
+      securityExceptionHandler.writeForbidden(
+          response,
+          "Password change is required",
+          request.getRequestURI()
+      );
+      return;
+    }
+
     if (currentUser.getRole() != Role.CANDIDATE) {
       filterChain.doFilter(request, response);
       return;
@@ -121,12 +134,23 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
     return isGetProfile(method, path) || isCompleteProfile(method, path) || isLogout(method, path);
   }
 
+  private boolean isPasswordChangeRequest(HttpServletRequest request) {
+    String path = request.getServletPath();
+    String method = request.getMethod();
+
+    return isGetProfile(method, path) || isCompleteProfile(method, path) || isUpdateProfile(method, path) || isLogout(method, path);
+  }
+
   private boolean isGetProfile(String method, String path) {
     return HttpMethod.GET.matches(method) && PROFILE_PATH.equals(path);
   }
 
   private boolean isCompleteProfile(String method, String path) {
     return HttpMethod.POST.matches(method) && COMPLETE_PROFILE_PATH.equals(path);
+  }
+
+  private boolean isUpdateProfile(String method, String path) {
+    return HttpMethod.PATCH.matches(method) && UPDATE_PROFILE_PATH.equals(path);
   }
 
   private boolean isLogout(String method, String path) {

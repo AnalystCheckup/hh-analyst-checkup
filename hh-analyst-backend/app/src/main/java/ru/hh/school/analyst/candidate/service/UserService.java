@@ -75,6 +75,7 @@ public class UserService implements UserDetailsService {
 
         if (password != null && user.isAdmin()) {
             user.setPassword(passwordEncoder.encode(password));
+            user.setPasswordChangeRequired(false);
         }
 
         user.setStatus(Status.COMPLETED);
