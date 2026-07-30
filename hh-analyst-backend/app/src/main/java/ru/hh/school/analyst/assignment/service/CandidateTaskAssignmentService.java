@@ -85,7 +85,7 @@ public class CandidateTaskAssignmentService {
   }
 
   @Transactional
-  public void assignTasksIfNeeded(User candidate) {
+  public boolean assignTasksIfNeeded(User candidate) {
     SettingsSnapshot settings = settingService.getSettings();
 
     userRepository.acquireLock(candidate.getId());
@@ -94,12 +94,14 @@ public class CandidateTaskAssignmentService {
 
     if (openTaskAssignmentRepository.existsByAccountUserId(candidate.getId())) {
       logger.atDebug().addKeyValue("userId", candidate.getId()).log("Open tasks already assigned, skipping");
+      return false;
     } else {
       openTasksAssignments = assignOpenTasks(candidate, settings);
     }
 
     if (testAssignmentRepository.existsByAccountUserId(candidate.getId())) {
       logger.atDebug().addKeyValue("userId", candidate.getId()).log("Test already assigned, skipping");
+      return false;
     } else {
       testAssignmentTasks = assignTestTasks(candidate, settings);
     }
@@ -108,6 +110,7 @@ public class CandidateTaskAssignmentService {
         .addKeyValue("userId", candidate.getId())
         .addKeyValue("total", openTasksAssignments.size() + testAssignmentTasks.size())
         .log("Assigned tasks to candidate");
+    return true;
   }
 
   @Transactional(readOnly = true)
