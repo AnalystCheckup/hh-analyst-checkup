@@ -2,9 +2,12 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import type { Components } from 'react-markdown'
 import ReactMarkdown from 'react-markdown'
+import rehypeKatex from 'rehype-katex'
 import remarkBreaks from 'remark-breaks'
 import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
 
+import 'katex/dist/katex.min.css'
 import './Markdown.scss'
 
 const components: Components = {
@@ -25,7 +28,11 @@ export function Markdown({ children, className, ...props }: MarkdownProps) {
 
   return (
     <div className={rootClassName} {...props}>
-      <ReactMarkdown components={components} remarkPlugins={[remarkGfm, remarkBreaks]}>
+      <ReactMarkdown
+        components={components}
+        remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
+        rehypePlugins={[rehypeKatex]}
+      >
         {children}
       </ReactMarkdown>
     </div>

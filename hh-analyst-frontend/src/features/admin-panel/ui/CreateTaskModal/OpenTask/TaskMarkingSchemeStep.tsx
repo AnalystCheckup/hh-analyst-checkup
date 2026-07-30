@@ -1,7 +1,8 @@
-import type { ChangeEvent } from 'react'
-import { Flex, NumberInput, Text, TextArea } from '@hh.ru/magritte-ui'
+import { Flex, NumberInput } from '@hh.ru/magritte-ui'
 
 import type { OpenTaskStepProps } from '../../../model/openTaskTypes'
+
+import { TaskMarkdownEditor } from './TaskMarkdownEditor'
 
 import './TaskTextStep.scss'
 
@@ -9,38 +10,31 @@ export function TaskMarkingSchemeStep({ values, errors, onChange }: OpenTaskStep
   return (
     <Flex direction={'column'} gap={24} className="task-text-step">
       <Flex direction="column" gap={12} className="task-text-step__field">
-        <Text noWrap typography="label-1-regular">
-          Максимальный балл
-        </Text>
         <NumberInput
           className="task-text-step__number-control"
-          type="number"
+          placeholder="Максимальный балл"
+          elevatePlaceholder
+          min={1}
           max={100}
-          value={values.maxScore.toString()}
+          size="large"
+          value={values.maxScore}
           invalid={Boolean(errors.maxScore)}
           errorMessage={errors.maxScore}
           onChange={(value: string) => {
-            onChange({
-              ...values,
-              maxScore: Number(value),
-            })
+            onChange({ maxScore: value })
           }}
         />
       </Flex>
 
-      <TextArea
-        elevatePlaceholder
-        placeholder="Схема оценки"
-        className="task-text-step__control"
+      <TaskMarkdownEditor
         value={values.markingScheme}
+        placeholder="Схема оценки"
         rows={6}
         invalid={Boolean(errors.markingScheme)}
         errorMessage={errors.markingScheme}
-        onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-          onChange({
-            ...values,
-            markingScheme: event.target.value,
-          })
+        emptyPreviewMessage="Здесь появится отформатированная схема оценки"
+        onChange={(markingScheme) => {
+          onChange({ markingScheme })
         }}
       />
     </Flex>

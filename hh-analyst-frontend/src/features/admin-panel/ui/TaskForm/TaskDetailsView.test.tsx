@@ -82,4 +82,24 @@ describe('TaskDetailsView', () => {
     expect(condition).toHaveClass('task-details-view__text')
     expect(condition).toHaveTextContent('Первая строка Вторая строка')
   })
+
+  it('выводит условие задания как Markdown и LaTeX', () => {
+    renderWithProviders(
+      <TaskDetailsView
+        task={{
+          ...publishedTask,
+          conditionText: '## Условие\n\nФормула: $x^2 + y^2 = z^2$',
+        }}
+        files={[]}
+        isFilesLoading={false}
+        filesError={null}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Условие' })).toBeInTheDocument()
+    expect(screen.getByText('x^2 + y^2 = z^2', { selector: '.katex annotation' })).toHaveProperty(
+      'textContent',
+      'x^2 + y^2 = z^2',
+    )
+  })
 })

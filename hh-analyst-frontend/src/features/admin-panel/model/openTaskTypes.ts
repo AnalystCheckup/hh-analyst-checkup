@@ -7,7 +7,7 @@ export type OpenTaskFormValues = {
   title: string
   conditionText: string
   withCoding: boolean
-  maxScore: number
+  maxScore: string
   markingScheme: string
   files: File[]
 }
@@ -22,6 +22,8 @@ export type OpenTaskValidationResult = {
   message: string | null
 }
 
+export type OpenTaskFormPatch = Partial<OpenTaskFormValues>
+
 export type OpenTaskStepProps = {
   values: OpenTaskFormValues
   errors: OpenTaskValidationErrors
@@ -32,5 +34,5 @@ export type OpenTaskStepProps = {
   fileUploadProgress?: number | null | undefined
   onDeleteAttachedFile?: ((fileId: FileId) => void) | undefined
   showFileEmptyStates?: boolean | undefined
-  onChange: (values: OpenTaskFormValues) => void
+  onChange: (patch: OpenTaskFormPatch) => void
 }

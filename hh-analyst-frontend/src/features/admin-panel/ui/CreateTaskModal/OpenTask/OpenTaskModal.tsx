@@ -1,7 +1,11 @@
 import { useState } from 'react'
 
 import { OPEN_TASK_FORM_INITIAL_VALUES } from '../../../model/openTaskForm'
-import type { OpenTaskFormValues, OpenTaskValidationErrors } from '../../../model/openTaskTypes'
+import type {
+  OpenTaskFormPatch,
+  OpenTaskFormValues,
+  OpenTaskValidationErrors,
+} from '../../../model/openTaskTypes'
 import {
   validateOpenTaskForPublish,
   validateOpenTaskForSave,
@@ -49,8 +53,8 @@ export function OpenTaskModal({
     onClose()
   }
 
-  const handleChange = (nextValues: OpenTaskFormValues) => {
-    setValues(nextValues)
+  const handleChange = (patch: OpenTaskFormPatch) => {
+    setValues((currentValues) => ({ ...currentValues, ...patch }))
     setSubmitMessage(null)
     setErrors({})
   }

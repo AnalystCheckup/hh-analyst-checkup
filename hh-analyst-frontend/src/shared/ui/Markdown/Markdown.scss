@@ -129,6 +129,11 @@
     }
   }
 
+  .katex-display {
+    max-width: 100%;
+    overflow: auto hidden;
+  }
+
   hr {
     border: 0;
     border-top: 1px solid var(--magritte-color-stroke-phantom-v24-7-0);

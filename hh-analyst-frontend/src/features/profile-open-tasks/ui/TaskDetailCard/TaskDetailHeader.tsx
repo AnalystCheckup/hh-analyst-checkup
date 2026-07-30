@@ -7,6 +7,8 @@ import { TASK_KIND_ICON } from './taskKindIcon'
 
 import './TaskDetailHeader.scss'
 
+import { Markdown } from '@/shared/ui/Markdown'
+
 type TaskDetailHeaderProps = {
   detail: TaskDetail
 }
@@ -38,9 +40,7 @@ export function TaskDetailHeader({ detail }: TaskDetailHeaderProps) {
         </Flex>
 
         <Text typography="title-4-semibold">{detail.title}</Text>
-        <Text typography="label-2-regular" style="secondary">
-          {detail.description}
-        </Text>
+        <Markdown className="task-detail-header__description">{detail.description}</Markdown>
       </Flex>
     </Flex>
   )

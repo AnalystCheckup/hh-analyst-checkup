@@ -52,6 +52,34 @@ describe('Markdown', () => {
     expect(screen.getByTestId('markdown-break')).toBeInTheDocument()
   })
 
+  it('рендерит inline-формулу через KaTeX', () => {
+    render(<Markdown>{'Формула: $x^2 + y^2 = z^2$.'}</Markdown>)
+
+    expect(screen.getByText('x^2 + y^2 = z^2', { selector: '.katex annotation' })).toHaveProperty(
+      'textContent',
+      'x^2 + y^2 = z^2',
+    )
+  })
+
+  it('рендерит блочную формулу через KaTeX', () => {
+    render(<Markdown>{'$$\n\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}\n$$'}</Markdown>)
+
+    expect(
+      screen.getByText('\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}', {
+        selector: '.katex-display annotation',
+      }),
+    ).toHaveProperty('textContent', '\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}')
+  })
+
+  it('показывает ошибочную формулу как текст и не роняет рендер', () => {
+    render(<Markdown>{'$\\unknownCommand{x}$'}</Markdown>)
+
+    expect(screen.getByText('\\unknownCommand', { selector: 'mtext' })).toHaveProperty(
+      'textContent',
+      '\\unknownCommand',
+    )
+  })
+
   it('не исполняет HTML из markdown', () => {
     render(<Markdown>{'<script>alert("xss")</script>\n\n<strong>HTML</strong>'}</Markdown>)
 

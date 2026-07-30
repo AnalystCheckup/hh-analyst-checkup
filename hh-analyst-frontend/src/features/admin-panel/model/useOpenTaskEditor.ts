@@ -8,7 +8,11 @@ import {
   getOpenTaskFormValuesFromDetailedTask,
   OPEN_TASK_FORM_INITIAL_VALUES,
 } from './openTaskForm'
-import type { OpenTaskFormValues, OpenTaskValidationErrors } from './openTaskTypes'
+import type {
+  OpenTaskFormPatch,
+  OpenTaskFormValues,
+  OpenTaskValidationErrors,
+} from './openTaskTypes'
 import { validateOpenTaskForPublish, validateOpenTaskForSave } from './openTaskValidation'
 
 import type { FileId, TaskId } from '@/shared/types/ids'
@@ -103,8 +107,8 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
     }
   }, [isOpen, task])
 
-  const handleChange = (nextValues: OpenTaskFormValues) => {
-    setValues(nextValues)
+  const handleChange = (patch: OpenTaskFormPatch) => {
+    setValues((currentValues) => ({ ...currentValues, ...patch }))
     setErrors({})
     setSubmitMessage(null)
   }

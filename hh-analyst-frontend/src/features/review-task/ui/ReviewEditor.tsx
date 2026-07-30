@@ -58,7 +58,7 @@ export function ReviewEditor(props: Props) {
             <Flex direction="column" gap={14}>
               {conditionText ? (
                 <div className="review-editor__condition" aria-label="Текст условия задания">
-                  <Text>{answer.conditionText}</Text>
+                  <Markdown>{answer.conditionText}</Markdown>
                 </div>
               ) : taskFiles.length === 0 ? (
                 <InlineEmpty text="Условие задания не указано" />

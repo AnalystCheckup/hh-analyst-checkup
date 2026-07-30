@@ -193,6 +193,8 @@ export function TaskForm({
     <Modal
       onClose={onClose}
       visible={isOpen}
+      size="large"
+      height="full-screen"
       actions={[
         <CrossOutlinedSize24
           key="close"

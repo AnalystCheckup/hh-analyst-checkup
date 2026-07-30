@@ -8,4 +8,10 @@
     border-radius: 8px;
     background-color: #0070ff;
   }
+
+  &__description {
+    color: var(--magritte-color-text-secondary);
+    font-size: 14px;
+    line-height: 20px;
+  }
 }

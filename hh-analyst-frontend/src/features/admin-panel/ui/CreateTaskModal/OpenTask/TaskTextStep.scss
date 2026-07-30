@@ -1,15 +1,96 @@
 .task-text-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
   &__field {
     width: 100%;
   }
 
-  &__control {
-    max-width: 520px;
+  &__markdown-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    min-width: 520px;
+  }
+
+  &__mode-switcher {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding: 8px 0;
+    background: var(--magritte-color-background-primary-v24-7-0);
+  }
+
+  &__auto-textarea-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+  }
+
+  &__auto-textarea {
+    padding: 14px 16px 16px;
+    border: 1px solid var(--magritte-color-component-input-stroke-field-v24-7-0);
+    border-radius: 12px;
+    background: var(--magritte-color-component-input-background-field-v24-7-0);
+  }
+
+  &__auto-textarea:focus-within {
+    border-color: var(--magritte-color-component-input-stroke-state-field-focused-v24-7-0);
+    box-shadow: 0 0 0 1px var(--magritte-color-component-input-stroke-state-field-focused-v24-7-0);
+  }
+
+  &__auto-textarea--invalid {
+    border-color: var(--magritte-color-component-input-stroke-state-field-invalid-v24-7-0);
+  }
+
+  &__auto-textarea-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--magritte-color-component-input-text-label-v24-7-0);
     font-size: 14px;
+    line-height: 18px;
+  }
+
+  &__auto-textarea-control {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--magritte-color-component-input-text-content-v24-7-0);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    resize: none;
   }
 
   &__number-control {
     max-width: 240px;
     font-size: 14px;
+  }
+
+  &__preview-content {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 180px;
+    padding: 16px;
+    overflow: auto;
+    border: 1px solid var(--magritte-color-stroke-phantom-v24-7-0);
+    border-radius: 8px;
+    background: var(--magritte-color-background-primary-v24-7-0);
+  }
+}
+
+@media (width <= 767px) {
+  .task-text-step {
+    &__markdown-editor {
+      min-width: 0;
+    }
   }
 }
