@@ -11,7 +11,32 @@
   }
 
   &__candidate {
+    flex: 1 1 480px;
     min-width: 0;
+  }
+
+  &__candidate-content {
+    width: 0;
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__candidate-email {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    word-break: break-all;
+  }
+
+  &__candidate-heading {
+    min-width: 0;
+  }
+
+  &__candidate-details {
+    min-width: 0;
+    margin-top: 2px;
   }
 
   &__progress {
@@ -143,6 +168,65 @@
   right: 0;
 }
 
+.review-resume-menu {
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 64px));
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  list-style: none;
+
+  > li {
+    min-width: 0;
+  }
+
+  &__link {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 8px;
+
+    &:hover {
+      background: var(--magritte-color-background-secondary-v24-7-0);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--magritte-color-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  &__document,
+  &__download {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  &__download {
+    margin-left: auto;
+  }
+
+  &__file {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  &__name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
 @media (width <= 900px) {
   .review-task {
     &__workspace {
@@ -157,13 +241,28 @@
 }
 
 @media (width <= 767px) {
+  .review-resume-menu {
+    width: calc(100vw - 32px);
+    max-width: none;
+  }
+
   .review-task {
     &__candidate {
       width: 100%;
+      flex-basis: 100%;
+      align-items: flex-start;
     }
 
     &__controls {
       width: 100%;
+    }
+
+    &__actions {
+      width: 100%;
+    }
+
+    &__candidate-details {
+      gap: 4px 12px;
     }
   }
 

@@ -1,6 +1,7 @@
 type CandidateIdentity = {
   firstName: string | null
   lastName: string | null
+  middleName?: string | null
   email: string
   fallback: string
 }
@@ -8,12 +9,16 @@ type CandidateIdentity = {
 export function getCandidatePresentation({
   firstName,
   lastName,
+  middleName,
   email,
   fallback,
 }: CandidateIdentity): { displayName: string; initials: string } {
   const normalizedFirstName = firstName?.trim() ?? ''
   const normalizedLastName = lastName?.trim() ?? ''
-  const candidateName = [normalizedFirstName, normalizedLastName].filter(Boolean).join(' ')
+  const normalizedMiddleName = middleName?.trim() ?? ''
+  const candidateName = [normalizedLastName, normalizedFirstName, normalizedMiddleName]
+    .filter(Boolean)
+    .join(' ')
   const initials = `${normalizedFirstName.charAt(0)}${normalizedLastName.charAt(0)}`.toUpperCase()
 
   return {
