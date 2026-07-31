@@ -6,12 +6,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
-import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
+import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
+import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
+import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
+import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.candidate.service.UserService;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.service.FileService;
+import ru.hh.school.analyst.submission.exception.AnswersAlreadySubmittedException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
 import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
@@ -29,19 +34,22 @@ import java.util.List;
 public class OpenTaskAnswerService {
   private static final Logger log = LoggerFactory.getLogger(OpenTaskAnswerService.class);
   private final OpenTaskAnswerRepository answerRepository;
-  private final CandidateTaskAssignmentService assignmentService;
+  private final CandidateTaskAssignmentRepository assignmentRepository;
+  private final UserRepository userRepository;
   private final FileService fileService;
   private final SubmissionFilesValidator submissionFilesValidator;
   private final UserService userService;
   private final AnswerMapper answerMapper;
 
   public OpenTaskAnswerService(
-      OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentService assignmentService,
-      FileService fileService, SubmissionFilesValidator submissionFilesValidator,
-      UserService userService, AnswerMapper answerMapper
+      OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentRepository assignmentRepository,
+      UserRepository userRepository, FileService fileService,
+      SubmissionFilesValidator submissionFilesValidator, UserService userService,
+      AnswerMapper answerMapper
   ) {
     this.answerRepository = answerRepository;
-    this.assignmentService = assignmentService;
+    this.assignmentRepository = assignmentRepository;
+    this.userRepository = userRepository;
     this.fileService = fileService;
     this.submissionFilesValidator = submissionFilesValidator;
     this.userService = userService;
@@ -51,7 +59,7 @@ public class OpenTaskAnswerService {
   @Transactional
   public OpenTaskAnswerShortResponse createOrRestore(OpenTaskAnswerRequest request, Long userId) {
     CandidateTaskAssignment assignment =
-        assignmentService.getByIdAndUserIdOrThrow(request.assignmentId(), userId);
+        getOpenTaskAssignmentByIdAndUserIdOrThrow(request.assignmentId(), userId);
     User user = userService.getByIdOrThrow(userId);
 
     return answerRepository.findByCandidateTaskAssignmentId(assignment.getId())
@@ -61,7 +69,7 @@ public class OpenTaskAnswerService {
 
   @Transactional
   public OpenTaskAnswerShortResponse update(OpenTaskAnswerRequest request, Long userId) {
-    CandidateTaskAssignment assignment = assignmentService.getByIdAndUserIdOrThrow(request.assignmentId(), userId);
+    CandidateTaskAssignment assignment = getOpenTaskAssignmentByIdAndUserIdOrThrow(request.assignmentId(), userId);
     User user = userService.getByIdOrThrow(userId);
 
     OpenTaskAnswer answer = answerRepository.findByCandidateTaskAssignmentId(assignment.getId())
@@ -77,7 +85,7 @@ public class OpenTaskAnswerService {
   @Transactional
   public void delete(Long answerId, Long userId) {
     OpenTaskAnswer answer = getByIdOrThrow(answerId);
-    assignmentService.getByIdAndUserIdOrThrow(answer.getCandidateTaskAssignment().getId(), userId);
+    getOpenTaskAssignmentByIdAndUserIdOrThrow(answer.getCandidateTaskAssignment().getId(), userId);
 
     if (answer.getStatus() != AnswerStatus.DRAFT) {
       throw new BusinessRuleSubmissionViolationException("Only answers with DRAFT status can be deleted");
@@ -91,7 +99,18 @@ public class OpenTaskAnswerService {
 
   @Transactional
   public void submitAllAnswers(Long userId) {
-    userService.getByIdOrThrow(userId);
+    User candidate = userService.getByIdOrThrow(userId);
+    userRepository.acquireLock(userId);
+
+    List<OpenTaskAnswer> submittedAnswers = answerRepository.findAllByUserIdAndStatus(candidate.getId(), AnswerStatus.SUBMITTED);
+
+    if (candidate.getStatus().equals(Status.INVITED)) {
+      throw new ProfileIsNotCompletedException("Profile is not completed");
+    }
+
+    if (!submittedAnswers.isEmpty()) {
+      throw new AnswersAlreadySubmittedException("Answers already submitted");
+    }
 
     List<OpenTaskAnswer> answers = answerRepository
         .findAllByUserIdAndStatus(userId, AnswerStatus.DRAFT);
@@ -111,7 +130,7 @@ public class OpenTaskAnswerService {
 
   @Transactional(readOnly = true)
   public OpenTaskAnswerShortResponse getByAssignment(Long assignmentId, Long userId) {
-    assignmentService.getByIdAndUserIdOrThrow(assignmentId, userId);
+    getOpenTaskAssignmentByIdAndUserIdOrThrow(assignmentId, userId);
 
     OpenTaskAnswer answer = answerRepository.findByCandidateTaskAssignmentIdAndStatusIn(assignmentId, List.of(AnswerStatus.DRAFT, AnswerStatus.SUBMITTED))
         .orElseThrow(() -> new SubmissionNotFoundException("Open task answer not found"));
@@ -166,6 +185,11 @@ public class OpenTaskAnswerService {
     );
 
     return answerMapper.toShortResponse(answer, newFiles);
+  }
+
+  private CandidateTaskAssignment getOpenTaskAssignmentByIdAndUserIdOrThrow(Long assignmentId, Long userId) {
+    return assignmentRepository.findByIdAndAccountUserId(assignmentId, userId)
+        .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
   }
 
   private List<File> processFiles(Long answerId, List<MultipartFile> files, User user, OpenTask task) {

@@ -1,9 +1,9 @@
 import type { StoredFile } from '@/shared/types/file'
 import type { SortDirection } from '@/shared/types/filters'
-import type { OpenTaskId, TestTaskId } from '@/shared/types/ids'
+import type { TaskId } from '@/shared/types/ids'
 
 export type Task = {
-  id: OpenTaskId
+  id: TaskId
   title: string
   withCoding: boolean
   maxScore: number
@@ -14,15 +14,42 @@ export type Task = {
 }
 
 export type TestTask = {
-  id: TestTaskId
+  id: TaskId
   title: string
   isMultiple: boolean
   score: number
   status: Status
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  archivedAt: string | null
 }
 
 export type TestTasksResponse = {
   tasks: TestTask[]
+}
+
+export type TestAnswerOption = {
+  id: number
+  text: string
+  isCorrect: boolean
+}
+
+export type TestAnswerOptionRequest = {
+  id?: number | null
+  text: string
+  isCorrect: boolean
+}
+
+export type TestTaskRequest = {
+  title: string
+  isMultiple: boolean
+  score: number
+  answerOptions: TestAnswerOptionRequest[]
+}
+
+export type DetailedTestTask = TestTask & {
+  answerOptions: TestAnswerOption[]
 }
 
 export type TaskListItem = (Task & { type: 'OPEN' }) | (TestTask & { type: 'MCQ' })

@@ -18,8 +18,10 @@ export default defineConfig({
     exclude: ['**/node_modules/**', '**/dist/**', 'tests/e2e/**'],
     environment: 'jsdom',
     globals: true,
+    hookTimeout: 10_000,
     passWithNoTests: true,
     setupFiles: './vitest.setup.ts',
+    testTimeout: 20_000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],

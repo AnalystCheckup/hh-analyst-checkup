@@ -20,14 +20,17 @@ import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentConflictException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
+import ru.hh.school.analyst.assignment.exception.TestIsFinishedException;
 import ru.hh.school.analyst.candidate.exception.AdminDisableException;
 import ru.hh.school.analyst.candidate.exception.CandidateDisableException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
+import ru.hh.school.analyst.candidate.exception.CvAccessException;
 import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
 import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.candidate.exception.InvalidAgeRangeException;
 import ru.hh.school.analyst.candidate.exception.UserAlreadyExistsException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
+import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.mail.exception.MailFormattingException;
 import ru.hh.school.analyst.review.exception.ReviewAlreadyExistsException;
@@ -40,6 +43,7 @@ import ru.hh.school.analyst.setting.exception.SelectionAlreadyStartedException;
 import ru.hh.school.analyst.setting.exception.SettingNotFoundException;
 import ru.hh.school.analyst.storage.exception.FileProcessingException;
 import ru.hh.school.analyst.storage.exception.FileRecordNotFoundException;
+import ru.hh.school.analyst.submission.exception.AnswersAlreadySubmittedException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
 import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
@@ -203,6 +207,23 @@ public class GlobalExceptionHandler {
         .body(response);
   }
 
+  @ExceptionHandler(AnswersAlreadySubmittedException.class)
+  public ResponseEntity<ErrorResponse> handleAnswersAlreadySubmitted(
+      AnswersAlreadySubmittedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
   @ExceptionHandler(DraftAnswerNotFoundException.class)
   public ResponseEntity<ErrorResponse> handleDraftAnswerNotFound(
       DraftAnswerNotFoundException exception,
@@ -251,6 +272,40 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(ProfileIsNotCompletedException.class)
+  public ResponseEntity<ErrorResponse> handleProfileIsNotCompleted(
+      ProfileIsNotCompletedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(CvAccessException.class)
+  public ResponseEntity<ErrorResponse> handleCvAccess(
+      CvAccessException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
         .body(response);
   }
 
@@ -559,6 +614,23 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(TestIsFinishedException.class)
+  public ResponseEntity<ErrorResponse> handleTestIsFinished(
+      TestIsFinishedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.FORBIDDEN.value(),
+        HttpStatus.FORBIDDEN.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.FORBIDDEN)
         .body(response);
   }
 

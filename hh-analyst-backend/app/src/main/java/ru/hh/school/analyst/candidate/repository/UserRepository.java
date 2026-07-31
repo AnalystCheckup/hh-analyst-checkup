@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import ru.hh.school.analyst.candidate.dto.CandidateDashboardRow;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
+import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
 
 import java.util.Collection;
@@ -22,6 +23,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
   Optional<User> findByTokenValue(String token);
 
   List<User> findByRoleInOrderByIdAsc(Collection<Role> roles);
+
+  List<User> findAllByRole(Role role);
 
   User save(User user);
 

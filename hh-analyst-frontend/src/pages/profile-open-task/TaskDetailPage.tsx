@@ -10,8 +10,8 @@ import { parsePositiveId } from '@/shared/types/ids'
 
 export function TaskDetailPage() {
   const navigate = useNavigate()
-  const { assignmentId } = useParams<{ assignmentId: string }>()
-  const parsedAssignmentId = parsePositiveId(assignmentId, 'Assignment')
+  const { openTaskId } = useParams<{ openTaskId: string }>()
+  const parsedOpenTaskId = parsePositiveId(openTaskId, 'Task')
 
   const handleBackToTasks = () => {
     void navigate('/profile/tasks')
@@ -38,8 +38,8 @@ export function TaskDetailPage() {
           </Link>
         </Box>
 
-        {parsedAssignmentId ? (
-          <TaskDetailCard key={parsedAssignmentId} assignmentId={parsedAssignmentId} />
+        {parsedOpenTaskId ? (
+          <TaskDetailCard key={parsedOpenTaskId} openTaskId={parsedOpenTaskId} />
         ) : (
           <Text style="negative">Некорректный номер задания.</Text>
         )}

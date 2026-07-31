@@ -1,11 +1,12 @@
 import type { SessionAdmin } from '@/entities/session/session-slice'
+import type { StoredFile } from '@/shared/types/file'
 import type {
   AnswerId,
   AssignmentId,
   CandidateId,
   FileId,
-  OpenTaskId,
   ReviewId,
+  TaskId,
 } from '@/shared/types/ids'
 import type { SelectionResult } from '@/shared/types/selectionResult'
 
@@ -17,7 +18,14 @@ export type AnswersOfUser = {
   answers: Answer[]
 }
 
-export type ReviewCandidate = AnswersOfUser & { selectionResult: SelectionResult }
+export type ReviewCandidate = AnswersOfUser & {
+  selectionResult: SelectionResult
+  middleName: string | null
+  age: number | null
+  university: string | null
+  cvFiles: StoredFile[]
+  cvLoadFailed: boolean
+}
 
 export type CandidateSelectionResult = {
   candidateId: CandidateId
@@ -30,7 +38,7 @@ export type CandidateSelectionResult = {
 export type Answer = {
   answerId: AnswerId
   assignmentId: AssignmentId
-  openTaskId: OpenTaskId
+  openTaskId: TaskId
   taskTitle: string
   conditionText: string
   withCoding: boolean

@@ -8,16 +8,20 @@ import {
   getOpenTaskFormValuesFromDetailedTask,
   OPEN_TASK_FORM_INITIAL_VALUES,
 } from './openTaskForm'
-import type { OpenTaskFormValues, OpenTaskValidationErrors } from './openTaskTypes'
+import type {
+  OpenTaskFormPatch,
+  OpenTaskFormValues,
+  OpenTaskValidationErrors,
+} from './openTaskTypes'
 import { validateOpenTaskForPublish, validateOpenTaskForSave } from './openTaskValidation'
 
-import type { FileId, OpenTaskId } from '@/shared/types/ids'
+import type { FileId, TaskId } from '@/shared/types/ids'
 
 type UseOpenTaskEditorParams = {
   isOpen: boolean
   task: Task | null
-  onSave: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
-  onPublish: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onSave: (taskId: TaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onPublish: (taskId: TaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
 }
 
 export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTaskEditorParams) {
@@ -50,7 +54,7 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
       setDeletingFileIds([])
     }
 
-    const loadTaskFiles = async (taskId: OpenTaskId) => {
+    const loadTaskFiles = async (taskId: TaskId) => {
       try {
         setIsFilesLoading(true)
 
@@ -103,8 +107,8 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
     }
   }, [isOpen, task])
 
-  const handleChange = (nextValues: OpenTaskFormValues) => {
-    setValues(nextValues)
+  const handleChange = (patch: OpenTaskFormPatch) => {
+    setValues((currentValues) => ({ ...currentValues, ...patch }))
     setErrors({})
     setSubmitMessage(null)
   }

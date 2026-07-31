@@ -1,6 +1,6 @@
 import { Flex, Text } from '@hh.ru/magritte-ui'
 
-import type { Task, TaskListItem } from '../../types'
+import type { TaskListItem } from '../../types'
 import { TaskElement } from '../TaskElement/TaskElement'
 
 import { TasksListSkeleton } from './TasksListSkeleton'
@@ -9,7 +9,7 @@ import './TasksList.scss'
 
 type TasksListProps = {
   tasks: TaskListItem[]
-  chooseTask: (task: Task) => void
+  chooseTask: (task: TaskListItem) => void
   isLoading: boolean
 }
 

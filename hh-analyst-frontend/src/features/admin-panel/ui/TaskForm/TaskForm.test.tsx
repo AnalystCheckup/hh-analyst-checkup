@@ -19,6 +19,8 @@ import { TaskForm } from './TaskForm'
 
 type ModalMockProps = {
   visible?: boolean
+  size?: string
+  height?: string
   title?: ReactNode
   children?: ReactNode
   footer?: ReactNode
@@ -31,9 +33,9 @@ vi.mock('@hh.ru/magritte-ui', async () => {
   return {
     ...actual,
 
-    Modal: ({ visible, title, children, footer, actions }: ModalMockProps) =>
+    Modal: ({ visible, size, height, title, children, footer, actions }: ModalMockProps) =>
       visible ? (
-        <div data-testid="modal">
+        <div data-testid="modal" data-size={size} data-height={height}>
           {title}
           {actions}
           {children}
@@ -90,6 +92,8 @@ describe('TaskForm', () => {
     renderTaskForm()
 
     expect(screen.getByTestId('modal')).toBeInTheDocument()
+    expect(screen.getByTestId('modal')).toHaveAttribute('data-size', 'large')
+    expect(screen.getByTestId('modal')).toHaveAttribute('data-height', 'full-screen')
     expect(screen.getByText('Задача №1')).toBeInTheDocument()
     expect(screen.getByText('Опубликована')).toBeInTheDocument()
     expect(await screen.findByText('Решите задачу с использованием SQL')).toBeInTheDocument()

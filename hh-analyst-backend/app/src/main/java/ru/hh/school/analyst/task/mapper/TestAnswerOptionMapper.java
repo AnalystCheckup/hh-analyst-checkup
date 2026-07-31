@@ -1,6 +1,7 @@
 package ru.hh.school.analyst.task.mapper;
 
 import org.springframework.stereotype.Component;
+import ru.hh.school.analyst.task.dto.testAnswerOption.TestAnswerOptionForCandidateResponse;
 import ru.hh.school.analyst.task.dto.testAnswerOption.TestAnswerOptionResponse;
 import ru.hh.school.analyst.task.entity.TestAnswerOption;
 
@@ -16,7 +17,18 @@ public class TestAnswerOptionMapper {
     );
   }
 
+  private TestAnswerOptionForCandidateResponse mapForCandidate(TestAnswerOption option) {
+    return new TestAnswerOptionForCandidateResponse(
+        option.getId(),
+        option.getText()
+    );
+  }
+
   public List<TestAnswerOptionResponse> toList(List<TestAnswerOption> options) {
     return options.stream().map(this::map).toList();
+  }
+
+  public List<TestAnswerOptionForCandidateResponse> toListForCandidate(List<TestAnswerOption> options) {
+    return options.stream().map(this::mapForCandidate).toList();
   }
 }

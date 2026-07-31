@@ -4,15 +4,17 @@ import type { OpenTaskFormValues } from './openTaskTypes'
 
 type OpenTaskFormSource = Pick<
   OpenTaskFormValues,
-  'title' | 'conditionText' | 'withCoding' | 'maxScore' | 'markingScheme'
->
+  'title' | 'conditionText' | 'withCoding' | 'markingScheme'
+> & {
+  maxScore: number
+}
 
 export const OPEN_TASK_FORM_INITIAL_VALUES: OpenTaskFormValues = {
   taskType: 'OPEN',
   title: '',
   conditionText: '',
   withCoding: true,
-  maxScore: 0,
+  maxScore: '',
   markingScheme: '',
   files: [],
 }
@@ -22,7 +24,7 @@ export function getCreateOpenTaskRequest(values: OpenTaskFormValues): CreateOpen
     title: values.title,
     conditionText: values.conditionText,
     withCoding: values.withCoding,
-    maxScore: values.maxScore,
+    maxScore: Number(values.maxScore),
     markingScheme: values.markingScheme,
   }
 }
@@ -35,7 +37,7 @@ export function getOpenTaskFormValuesFromDetailedTask(
     title: task.title,
     conditionText: task.conditionText,
     withCoding: task.withCoding,
-    maxScore: task.maxScore,
+    maxScore: task.maxScore.toString(),
     markingScheme: task.markingScheme,
     files: [],
   }

@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test'
+
 import { expect, test } from '../fixtures'
 import {
   mockGetDraftTask,
@@ -11,7 +13,16 @@ import {
   draftDetailedTask,
   tasksFixture,
 } from '@/features/admin-panel/testing/fixtures'
-import type { CreateOpenTaskRequest } from '@/features/admin-panel/types'
+import type { CreateOpenTaskRequest, Task } from '@/features/admin-panel/types'
+import { toId } from '@/shared/types/ids'
+
+async function replaceText(locator: Locator, value: string) {
+  await expect(async () => {
+    await locator.fill(value)
+    await locator.blur()
+    await expect(locator).toHaveValue(value)
+  }).toPass({ timeout: 5_000 })
+}
 
 test.describe('Admin Panel', () => {
   test('показывает список задач', async ({ page, mockApi }) => {
@@ -22,7 +33,8 @@ test.describe('Admin Panel', () => {
 
     await expect(page.getByText('SQL-анализ')).toBeVisible()
     await expect(page.getByText('JavaScript')).toBeVisible()
-    await expect(page.getByText('Открытая')).toHaveCount(2)
+    await expect(page.getByText('С кодингом')).toBeVisible()
+    await expect(page.getByText('Без кодинга')).toBeVisible()
     await expect(page.getByText('Опубликована')).toBeVisible()
   })
 
@@ -78,22 +90,22 @@ test.describe('Admin Panel', () => {
   test('создает черновик открытой задачи', async ({ page, mockApi }) => {
     const createdTask = {
       ...detailedTaskFixture,
-      id: 10,
+      id: toId(10, 'Task'),
       title: 'E2E новая открытая задача',
       conditionText: 'Описание условия для e2e сценария',
       maxScore: 77,
       markingScheme: 'Проверить корректность решения',
     }
-    let createPayload: CreateOpenTaskRequest | null = null
+    const listedTasks: Task[] = []
 
-    await mockGetTasks(page, mockApi, [])
+    await mockGetTasks(page, mockApi, listedTasks)
     await mockApi.route('/admin/openTasks', async (route) => {
       if (route.request().method() !== 'POST') {
         await route.fallback()
         return
       }
 
-      createPayload = route.request().postDataJSON() as CreateOpenTaskRequest
+      listedTasks.push(createdTask)
 
       await route.fulfill({
         contentType: 'application/json',
@@ -110,11 +122,24 @@ test.describe('Admin Panel', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Создание задачи' })
 
-    await dialog.getByRole('textbox', { name: 'Название' }).fill(createdTask.title)
-    await dialog.getByRole('textbox', { name: 'Условие задачи' }).fill(createdTask.conditionText)
-    await dialog.locator('input[type="number"]').fill(createdTask.maxScore.toString())
-    await dialog.getByRole('textbox', { name: 'Схема оценки' }).fill(createdTask.markingScheme)
+    const titleInput = dialog.getByRole('textbox', { name: 'Название' })
+    const conditionInput = dialog.getByRole('textbox', { name: 'Условие задачи' })
+    const maxScoreInput = dialog.getByRole('textbox', { name: 'Максимальный балл' })
+    const markingSchemeInput = dialog.getByRole('textbox', { name: 'Схема оценки' })
+
+    await replaceText(titleInput, createdTask.title)
+    await replaceText(conditionInput, createdTask.conditionText)
+    await replaceText(maxScoreInput, createdTask.maxScore.toString())
+    await replaceText(markingSchemeInput, createdTask.markingScheme)
+
+    const createRequestPromise = page.waitForRequest(
+      (request) =>
+        request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/admin/openTasks'),
+    )
+
     await dialog.getByRole('button', { name: 'Сохранить как черновик' }).click()
+    const createRequest = await createRequestPromise
+    const createPayload = createRequest.postDataJSON() as CreateOpenTaskRequest
 
     await expect(page.locator('.table-row').filter({ hasText: createdTask.title })).toBeVisible()
     expect(createPayload).toEqual({
@@ -134,9 +159,9 @@ test.describe('Admin Panel', () => {
       maxScore: 88,
       markingScheme: 'Обновленная схема оценки',
     }
-    let updatePayload: CreateOpenTaskRequest | null = null
+    const listedTasks: Task[] = [draftDetailedTask]
 
-    await mockGetTasks(page, mockApi, [draftDetailedTask])
+    await mockGetTasks(page, mockApi, listedTasks)
     await mockGetDraftTask(page, mockApi)
     await mockGetTaskFiles(page, mockApi, [])
     await mockApi.route(`/admin/openTasks/${draftDetailedTask.id.toString()}`, async (route) => {
@@ -145,7 +170,7 @@ test.describe('Admin Panel', () => {
         return
       }
 
-      updatePayload = route.request().postDataJSON() as CreateOpenTaskRequest
+      listedTasks.splice(0, listedTasks.length, updatedTask)
 
       await route.fulfill({
         contentType: 'application/json',
@@ -160,13 +185,30 @@ test.describe('Admin Panel', () => {
 
     const dialog = page.getByRole('dialog', { name: `Задача №${draftDetailedTask.id.toString()}` })
 
-    await dialog.getByRole('textbox', { name: 'Название' }).fill(updatedTask.title)
-    await dialog.getByRole('textbox', { name: 'Условие задачи' }).fill(updatedTask.conditionText)
-    await dialog.locator('input[type="number"]').fill(updatedTask.maxScore.toString())
-    await dialog.getByRole('textbox', { name: 'Схема оценки' }).fill(updatedTask.markingScheme)
+    const titleInput = dialog.getByRole('textbox', { name: 'Название' })
+    const conditionInput = dialog.getByRole('textbox', { name: 'Условие задачи' })
+    const maxScoreInput = dialog.getByRole('textbox', { name: 'Максимальный балл' })
+    const markingSchemeInput = dialog.getByRole('textbox', { name: 'Схема оценки' })
+
+    await replaceText(titleInput, updatedTask.title)
+    await replaceText(conditionInput, updatedTask.conditionText)
+    await replaceText(maxScoreInput, updatedTask.maxScore.toString())
+    await replaceText(markingSchemeInput, updatedTask.markingScheme)
+
+    const updateRequestPromise = page.waitForRequest(
+      (request) =>
+        request.method() === 'PUT' &&
+        new URL(request.url()).pathname.endsWith(
+          `/admin/openTasks/${draftDetailedTask.id.toString()}`,
+        ),
+    )
+
     await dialog.getByRole('button', { name: 'Сохранить изменения' }).click()
+    const updateRequest = await updateRequestPromise
+    const updatePayload = updateRequest.postDataJSON() as CreateOpenTaskRequest
 
     await expect(dialog).toBeHidden()
+    await expect(page.locator('.table-row').filter({ hasText: updatedTask.title })).toBeVisible()
     expect(updatePayload).toEqual({
       title: updatedTask.title,
       conditionText: updatedTask.conditionText,

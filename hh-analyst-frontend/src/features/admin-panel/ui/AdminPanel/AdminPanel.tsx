@@ -16,6 +16,7 @@ import { SearchPanel } from '../SearchPanel'
 import { TaskForm } from '../TaskForm'
 import { TasksList } from '../TasksList'
 import { TaskTypeTabs } from '../TaskTypeTabs'
+import { TestTaskDetailsModal } from '../TestTaskDetails'
 
 const withTaskFilterTitle = <T extends TaskFilters>(filters: T, title: string | undefined): T => {
   const nextFilters = { ...filters }
@@ -53,6 +54,8 @@ export function AdminPanel() {
     updateDraftTask,
     publishDraftTask,
     applyTaskUpdate,
+    addTestTask,
+    applyTestTaskUpdate,
   } = useAdminTasks(taskType, activeFilters)
   const {
     isCreateOpen,
@@ -126,17 +129,28 @@ export function AdminPanel() {
         />
       )}
 
-      <TaskForm
-        task={selectedTask}
-        isOpen={isTaskOpen}
-        isSaving={isSaving}
-        isPublishing={isPublishing}
-        onSave={updateDraftTask}
-        onPublish={publishDraftTask}
-        fileUploadProgress={fileUploadProgress}
-        onTaskUpdated={applyTaskUpdate}
-        onClose={closeTask}
-      />
+      {selectedTask?.type === 'OPEN' ? (
+        <TaskForm
+          task={selectedTask}
+          isOpen={isTaskOpen}
+          isSaving={isSaving}
+          isPublishing={isPublishing}
+          onSave={updateDraftTask}
+          onPublish={publishDraftTask}
+          fileUploadProgress={fileUploadProgress}
+          onTaskUpdated={applyTaskUpdate}
+          onClose={closeTask}
+        />
+      ) : null}
+
+      {selectedTask?.type === 'MCQ' ? (
+        <TestTaskDetailsModal
+          isOpen={isTaskOpen}
+          task={selectedTask}
+          onTaskUpdated={applyTestTaskUpdate}
+          onClose={closeTask}
+        />
+      ) : null}
 
       <CreateTaskModal
         isOpen={isCreateOpen}
@@ -148,6 +162,7 @@ export function AdminPanel() {
         onSubmit={(values) => {
           void publishNewTask(values).then(closeCreateTask)
         }}
+        onTestTaskCreated={addTestTask}
         isSaving={isSaving}
         isPublishing={isPublishing}
         fileUploadProgress={fileUploadProgress}

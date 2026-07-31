@@ -53,7 +53,7 @@ export function ReviewsOfUser({ answers, selectedAnswerId, onSelect }: Props) {
               <Flex direction="column" gap={6}>
                 <Flex direction="column" align="flex-start" gap={8}>
                   <Flex className="reviews-list__status">
-                    <Tag size="medium" style={answer.review ? 'positive' : 'neutral'}>
+                    <Tag size="medium" style={answer.review ? 'positive' : 'warning'}>
                       {answer.review
                         ? `${answer.review.score.toString()}/${answer.maxScore.toString()}`
                         : 'Не проверено'}

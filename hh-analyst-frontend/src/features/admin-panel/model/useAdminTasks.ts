@@ -8,7 +8,15 @@ import {
   publishOpenTask,
   saveOpenTaskWithFiles,
 } from '../api/tasks'
-import type { DetailedTask, Task, TaskFilters, TaskListItem, Type } from '../types'
+import type {
+  DetailedTask,
+  DetailedTestTask,
+  Task,
+  TaskFilters,
+  TaskListItem,
+  TestTask,
+  Type,
+} from '../types'
 
 import {
   getPublishOpenTaskValues,
@@ -17,7 +25,7 @@ import {
 } from './openTaskForm'
 import type { OpenTaskFormValues } from './openTaskTypes'
 
-import type { OpenTaskId } from '@/shared/types/ids'
+import type { TaskId } from '@/shared/types/ids'
 
 export type UseAdminTasksResult = {
   tasks: TaskListItem[]
@@ -27,12 +35,15 @@ export type UseAdminTasksResult = {
   fileUploadProgress: number | null
   createDraftTask: (values: OpenTaskFormValues) => Promise<DetailedTask>
   publishNewTask: (values: OpenTaskFormValues) => Promise<DetailedTask>
-  updateDraftTask: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
-  publishDraftTask: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  updateDraftTask: (taskId: TaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  publishDraftTask: (taskId: TaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
   applyTaskUpdate: (task: Task) => void
+  addTestTask: (task: DetailedTestTask) => void
+  applyTestTaskUpdate: (task: DetailedTestTask) => void
 }
 
 const toOpenTaskListItem = (task: Task): TaskListItem => ({ ...task, type: 'OPEN' })
+const toTestTaskListItem = (task: TestTask): TaskListItem => ({ ...task, type: 'MCQ' })
 
 export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTasksResult {
   const [tasks, setTasks] = useState<TaskListItem[]>([])
@@ -53,7 +64,7 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
                 toOpenTaskListItem,
               )
             : (await getTestTasks(filters.type === 'MCQ' ? filters : { type: 'MCQ' })).map(
-                (task) => ({ ...task, type: 'MCQ' }),
+                toTestTaskListItem,
               )
 
         if (mounted) {
@@ -83,6 +94,20 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
     setTasks((currentTasks) =>
       currentTasks.map((task) =>
         task.type === 'OPEN' && task.id === updatedTask.id ? toOpenTaskListItem(updatedTask) : task,
+      ),
+    )
+  }
+
+  const addTestTask = (task: DetailedTestTask) => {
+    if (taskType === 'MCQ') {
+      setTasks((currentTasks) => [toTestTaskListItem(task), ...currentTasks])
+    }
+  }
+
+  const replaceTestTask = (updatedTask: DetailedTestTask) => {
+    setTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        task.type === 'MCQ' && task.id === updatedTask.id ? toTestTaskListItem(updatedTask) : task,
       ),
     )
   }
@@ -118,7 +143,7 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
   }
 
   const updateDraftTask = async (
-    taskId: OpenTaskId,
+    taskId: TaskId,
     values: OpenTaskFormValues,
   ): Promise<DetailedTask> => {
     try {
@@ -137,7 +162,7 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
   }
 
   const publishDraftTask = async (
-    taskId: OpenTaskId,
+    taskId: TaskId,
     values: OpenTaskFormValues,
   ): Promise<DetailedTask> => {
     try {
@@ -168,5 +193,7 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
     updateDraftTask,
     publishDraftTask,
     applyTaskUpdate: replaceTask,
+    addTestTask,
+    applyTestTaskUpdate: replaceTestTask,
   }
 }

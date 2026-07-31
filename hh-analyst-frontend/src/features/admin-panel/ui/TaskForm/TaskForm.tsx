@@ -14,11 +14,11 @@ import { statusView } from '../../model/constants'
 import type { OpenTaskFormValues } from '../../model/openTaskTypes'
 import { useOpenTaskEditor } from '../../model/useOpenTaskEditor'
 import type { DetailedTask, Task } from '../../types'
-import { CreateTaskModalContent } from '../CreateTaskModal'
+import { OpenTaskContent } from '../CreateTaskModal'
 
 import { TaskDetailsView } from './TaskDetailsView'
 
-import type { OpenTaskId } from '@/shared/types/ids'
+import type { TaskId } from '@/shared/types/ids'
 
 type TaskFormProps = {
   isOpen: boolean
@@ -27,8 +27,8 @@ type TaskFormProps = {
   isSaving: boolean
   isPublishing: boolean
   fileUploadProgress?: number | null
-  onSave: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
-  onPublish: (taskId: OpenTaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onSave: (taskId: TaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
+  onPublish: (taskId: TaskId, values: OpenTaskFormValues) => Promise<DetailedTask>
   onTaskUpdated: (task: Task) => void
 }
 
@@ -133,7 +133,7 @@ export function TaskForm({
       )}
 
       {editor.isFormReady && (
-        <CreateTaskModalContent
+        <OpenTaskContent
           values={editor.values}
           errors={editor.errors}
           attachedFiles={editor.files}
@@ -193,6 +193,8 @@ export function TaskForm({
     <Modal
       onClose={onClose}
       visible={isOpen}
+      size="large"
+      height="full-screen"
       actions={[
         <CrossOutlinedSize24
           key="close"

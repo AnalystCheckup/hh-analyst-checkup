@@ -20,9 +20,18 @@ export function CandidateItem({ candidate, onSelectionResultChange }: CandidateI
   const isMobile = useBreakpoint().isMobile
   const navigate = useNavigate()
 
-  const { userId, firstName, lastName, email, age, university, selectionResult, totalScore } =
-    candidate
-  const candidateName = getCandidateName(firstName, lastName)
+  const {
+    userId,
+    firstName,
+    lastName,
+    middleName,
+    email,
+    age,
+    university,
+    selectionResult,
+    totalScore,
+  } = candidate
+  const candidateName = getCandidateName(firstName, lastName, middleName)
   const initials = getInitials(firstName, lastName)
   const trimmedUniversity = university?.trim()
   const candidateUniversity =
@@ -62,7 +71,7 @@ export function CandidateItem({ candidate, onSelectionResultChange }: CandidateI
               aria-label={`Аватар ${candidateName}`}
             />
 
-            <Flex direction="column" gap={4}>
+            <Flex direction="column" gap={4} className="candidate-item__identity">
               <Box
                 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                 grow={1}
@@ -70,8 +79,8 @@ export function CandidateItem({ candidate, onSelectionResultChange }: CandidateI
                 <Text typography="label-1-regular">{candidateName}</Text>
               </Box>
 
-              <Box style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                <Text typography="label-2-regular" style="secondary" className="">
+              <Box className="candidate-item__email">
+                <Text typography="label-2-regular" style="secondary">
                   {email}
                 </Text>
               </Box>
