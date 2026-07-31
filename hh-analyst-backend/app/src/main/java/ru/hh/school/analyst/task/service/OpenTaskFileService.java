@@ -4,7 +4,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.assignment.service.CandidateTaskAssignmentService;
-import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.storage.dto.FileResponse;
 import ru.hh.school.analyst.storage.entity.File;
@@ -57,7 +56,7 @@ public class OpenTaskFileService {
   }
 
   private void ensureCanViewFiles(Long taskId, User user) {
-    if (user.getRole() == Role.ADMIN) {
+    if (user.isAdmin()) {
       openTaskService.getByIdOrThrow(taskId);
       return;
     }

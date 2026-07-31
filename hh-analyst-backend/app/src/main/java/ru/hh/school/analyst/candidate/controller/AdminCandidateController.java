@@ -99,4 +99,23 @@ public class AdminCandidateController {
   public ResponseEntity<List<FileResponse>> getCv(@PathVariable Long candidateId) {
     return ResponseEntity.ok(cvService.getAllForAdmin(candidateId));
   }
+
+  @Operation(summary = "Отключить кандидата",
+      description = "Отключает доступ кандидата (данные и результаты сохраняются).")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Кандидат отключён"),
+      @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Недостаточно прав",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Пользователь не найден",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "409", description = "Пользователь не является кандидатом",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @PatchMapping("/{candidateId}/disable")
+  public ResponseEntity<Void> disableCandidate(@PathVariable Long candidateId) {
+    userService.disableCandidate(candidateId);
+    return ResponseEntity.ok().build();
+  }
 }
