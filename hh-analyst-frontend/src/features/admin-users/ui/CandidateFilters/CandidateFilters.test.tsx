@@ -1,4 +1,3 @@
-import { fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders, screen } from '@tests/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,11 +8,8 @@ const defaultProps: CandidatesFiltersProps = {
   status: undefined,
   sortBy: undefined,
   sortDirection: 'ASC' as const,
-  ageFrom: undefined,
-  ageTo: undefined,
   onStatusChange: vi.fn(),
   onSortChange: vi.fn(),
-  onAgeChange: vi.fn(),
 }
 
 const renderCandidatesFilters = (props: Partial<typeof defaultProps> = {}) => {
@@ -30,7 +26,6 @@ describe('CandidatesFilters', () => {
 
     expect(screen.getByRole('button', { name: /Статус: Все/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Сортировка: не выбрана/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Возраст: от 0 до 100' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Сбросить' })).not.toBeInTheDocument()
   })
 
@@ -144,25 +139,6 @@ describe('CandidatesFilters', () => {
     await user.click(await screen.findByRole('button', { name: 'по вузу, А → Я' }))
 
     expect(onSortChange).toHaveBeenCalledWith('UNIVERSITY', 'ASC')
-  })
-
-  it('меняет обе границы возраста', async () => {
-    const user = userEvent.setup()
-    const onAgeChange = vi.fn()
-
-    renderCandidatesFilters({ ageFrom: 18, ageTo: 30, onAgeChange })
-
-    await user.click(screen.getByRole('button', { name: 'Возраст: от 18 до 30' }))
-
-    fireEvent.change(screen.getByRole('slider', { name: 'Возраст от' }), {
-      target: { value: '20' },
-    })
-    fireEvent.change(screen.getByRole('slider', { name: 'Возраст до' }), {
-      target: { value: '28' },
-    })
-
-    expect(onAgeChange).toHaveBeenNthCalledWith(1, 20, 30)
-    expect(onAgeChange).toHaveBeenNthCalledWith(2, 18, 28)
   })
 
   it('выключает сортировку при выборе "Отсутствует"', async () => {

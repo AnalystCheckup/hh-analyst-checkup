@@ -47,11 +47,3 @@ export const isSortBy = (value: string | null): value is CandidateSortField =>
 
 export const isSortDirection = (value: string | null): value is SortDirection =>
   value === 'ASC' || value === 'DESC'
-
-export const parseAgeParam = (value: string | null): number | undefined => {
-  if (value === null || !/^\d+$/.test(value)) {
-    return undefined
-  }
-
-  return Number(value)
-}

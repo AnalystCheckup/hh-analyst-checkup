@@ -76,7 +76,7 @@ export function useCandidates() {
 
   useEffect(() => {
     void getCandidates(params).then(setCandidates)
-  }, [params.ageFrom, params.ageTo, params.sortBy, params.sortDirection, params.status, params])
+  }, [params.sortBy, params.sortDirection, params.status, params])
 
   return {
     candidates,
