@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -102,7 +101,7 @@ public class AdminCandidateController {
   }
 
   @Operation(summary = "Отключить кандидата",
-      description = "Отключает доступ кандидата (данные и результаты сохраняются). Доступно только супер-администратору.")
+      description = "Отключает доступ кандидата (данные и результаты сохраняются).")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Кандидат отключён"),
       @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
@@ -114,7 +113,6 @@ public class AdminCandidateController {
       @ApiResponse(responseCode = "409", description = "Пользователь не является кандидатом",
           content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
-  @PreAuthorize("hasRole('SUPER_ADMIN')")
   @PatchMapping("/{candidateId}/disable")
   public ResponseEntity<Void> disableCandidate(@PathVariable Long candidateId) {
     userService.disableCandidate(candidateId);
