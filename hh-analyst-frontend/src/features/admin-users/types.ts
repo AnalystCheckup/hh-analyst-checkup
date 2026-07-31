@@ -44,3 +44,7 @@ export type GetCandidatesParams = {
   sortBy?: CandidateSortField | undefined
   sortDirection?: SortDirection | undefined
 }
+
+export type CandidatesSearchParams = GetCandidatesParams & {
+  page?: number | undefined
+}

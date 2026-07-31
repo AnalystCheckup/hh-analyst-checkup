@@ -107,3 +107,7 @@ export type Option<T> = {
   value: T
   text: string
 }
+
+export type TasksSearchParams = TaskFilters & {
+  page?: number | undefined
+}
