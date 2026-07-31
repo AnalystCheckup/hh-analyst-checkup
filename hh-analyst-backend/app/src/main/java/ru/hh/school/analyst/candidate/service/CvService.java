@@ -51,7 +51,11 @@ public class CvService {
       throw new CvValidationException("CV file limit reached: maximum %d files allowed".formatted(maxFiles));
     }
 
-    return fileMapper.toResponse(fileService.uploadFile(FileEntityType.CV, user.getId(), file, user));
+    // @AuthenticationPrincipal is a session-cached snapshot from login time — refetch so
+    // firstName/lastName reflect a profile completed after login (used to build the storage path).
+    User currentUser = userService.getByIdOrThrow(user.getId());
+
+    return fileMapper.toResponse(fileService.uploadFile(FileEntityType.CV, currentUser.getId(), file, currentUser));
   }
 
   @Transactional

@@ -200,7 +200,8 @@ public class OpenTaskAnswerService {
             FileEntityType.SUBMISSION,
             answerId,
             file,
-            user
+            user,
+            task.getId()
         )).toList();
   }
 }
