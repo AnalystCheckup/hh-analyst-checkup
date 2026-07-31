@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -71,5 +72,25 @@ public class AdminCandidateController {
   public ResponseEntity<CandidateSelectionResultResponse> completeReview(@PathVariable Long candidateId) {
     CandidateSelectionResultResponse response = selectionResultService.completeReview(candidateId);
     return ResponseEntity.ok(response);
+  }
+
+  @Operation(summary = "Отключить кандидата",
+      description = "Отключает доступ кандидата (данные и результаты сохраняются). Доступно только супер-администратору.")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Кандидат отключён"),
+      @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Недостаточно прав",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Пользователь не найден",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "409", description = "Пользователь не является кандидатом",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @PreAuthorize("hasRole('SUPER_ADMIN')")
+  @PatchMapping("/{candidateId}/disable")
+  public ResponseEntity<Void> disableCandidate(@PathVariable Long candidateId) {
+    userService.disableCandidate(candidateId);
+    return ResponseEntity.ok().build();
   }
 }

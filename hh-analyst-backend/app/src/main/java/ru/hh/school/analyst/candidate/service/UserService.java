@@ -12,6 +12,7 @@ import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
+import ru.hh.school.analyst.candidate.exception.CandidateDisableException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
@@ -99,6 +100,21 @@ public class UserService implements UserDetailsService {
             .addKeyValue("userId", userId)
             .addKeyValue("selectionResult", selectionResult)
             .log("Updated candidate selection result");
+    }
+
+    @Transactional
+    public void disableCandidate(Long candidateId) {
+        User user = getByIdOrThrow(candidateId);
+
+        if (user.getRole() != Role.CANDIDATE) {
+            throw new CandidateDisableException("Cannot disable a non-candidate account");
+        }
+
+        user.setStatus(Status.DISABLED);
+
+        logger.atInfo()
+            .addKeyValue("userId", candidateId)
+            .log("Disabled candidate");
     }
 
     private String normalizeNullableText(String value) {
