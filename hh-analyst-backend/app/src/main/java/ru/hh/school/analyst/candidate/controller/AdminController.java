@@ -43,8 +43,6 @@ public class AdminController {
       description = """
           Создаёт нового пользователя сразу с ролью ADMIN.
           Пароль генерируется автоматически и отправляется на указанный email.
-          При первом входе администратор обязан сменить пароль — до этого доступны
-          только просмотр/обновление профиля и выход.
           Если пользователь с указанным email уже существует,
           возвращается 409 Conflict.
           Существующий кандидат не преобразуется в администратора.
@@ -107,25 +105,5 @@ public class AdminController {
   @PatchMapping("/{id}/disable")
   public ResponseEntity<AdminResponse> disableAdmin(@PathVariable Long id, @AuthenticationPrincipal User caller) {
     return ResponseEntity.ok(adminService.disableAdmin(id, caller));
-  }
-
-  @Operation(
-      summary = "Включить администратора",
-      description = "Возвращает доступ ранее отключённому администратору. Доступно только супер-администратору."
-  )
-  @ApiResponses({
-      @ApiResponse(responseCode = "200", description = "Администратор включён",
-          content = @Content(schema = @Schema(implementation = AdminResponse.class))),
-      @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
-          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-      @ApiResponse(responseCode = "403", description = "Недостаточно прав",
-          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-      @ApiResponse(responseCode = "404", description = "Администратор не найден",
-          content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-  })
-  @PreAuthorize("hasRole('SUPER_ADMIN')")
-  @PatchMapping("/{id}/enable")
-  public ResponseEntity<AdminResponse> enableAdmin(@PathVariable Long id) {
-    return ResponseEntity.ok(adminService.enableAdmin(id));
   }
 }

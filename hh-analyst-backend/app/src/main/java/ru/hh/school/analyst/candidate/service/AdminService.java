@@ -61,7 +61,6 @@ public class AdminService {
 
     String generatedPassword = PasswordGenerator.generate();
     admin.setPassword(passwordEncoder.encode(generatedPassword));
-    admin.setPasswordChangeRequired(true);
 
     try {
       userRepository.saveAndFlush(admin);
@@ -81,7 +80,7 @@ public class AdminService {
         Email: %s
         Пароль: %s
 
-        При первом входе потребуется сменить этот пароль.
+        Рекомендуем сменить пароль после первого входа.
         """, admin.getEmail(), generatedPassword);
     eventPublisher.publishEvent(new MailMessage(admin.getEmail(), "Учётная запись администратора создана", text));
 
@@ -116,24 +115,11 @@ public class AdminService {
     return AdminResponse.from(target);
   }
 
-  @Transactional
-  public AdminResponse enableAdmin(Long targetId) {
-    User target = getAdminOrThrow(targetId);
-
-    target.setStatus(Status.COMPLETED);
-
-    logger.atInfo()
-        .addKeyValue("userId", target.getId())
-        .log("Enabled administrator");
-
-    return AdminResponse.from(target);
-  }
-
   private User getAdminOrThrow(Long id) {
     User user = userRepository.findById(id)
         .orElseThrow(() -> new UserNotFoundException("Admin with id " + id + " not found"));
 
-    if (!ADMIN_ROLES.contains(user.getRole())) {
+    if (!user.isAdmin()) {
       throw new UserNotFoundException("Admin with id " + id + " not found");
     }
 

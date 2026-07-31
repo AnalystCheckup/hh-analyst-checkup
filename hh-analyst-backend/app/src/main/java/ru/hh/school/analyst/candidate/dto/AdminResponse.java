@@ -24,10 +24,7 @@ public record AdminResponse(
     Role role,
 
     @Schema(description = "Статус администратора", example = "COMPLETED")
-    Status status,
-
-    @Schema(description = "Требуется ли сменить пароль при следующем входе", example = "false")
-    boolean passwordChangeRequired
+    Status status
 ) {
   public static AdminResponse from(User user) {
     return new AdminResponse(
@@ -36,8 +33,7 @@ public record AdminResponse(
         user.getFirstName(),
         user.getLastName(),
         user.getRole(),
-        user.getStatus(),
-        user.isPasswordChangeRequired()
+        user.getStatus()
     );
   }
 }
