@@ -43,6 +43,4 @@ export type GetCandidatesParams = {
   status?: CandidateStatusFilter | undefined
   sortBy?: CandidateSortField | undefined
   sortDirection?: SortDirection | undefined
-  ageFrom?: number | undefined
-  ageTo?: number | undefined
 }

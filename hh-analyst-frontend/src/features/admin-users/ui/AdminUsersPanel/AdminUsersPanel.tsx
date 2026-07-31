@@ -8,6 +8,7 @@ import { CandidatesFilters } from '../CandidateFilters/CandidateFilters'
 import { CandidatesTable } from '../CandidatesTable/CandidatesTable'
 import { CreateAdminModal } from '../CreateAdminModal/CreateAdminModal'
 import { CreateCandidateModal } from '../CreateCandidateModal/CreateCandidateModal'
+import { ExportCandidatesButton } from '../ExportCandidatesButton/ExportCandidatesButton'
 
 export function AdminUsersPanel() {
   const isMobile = useBreakpoint().isMobile
@@ -17,8 +18,7 @@ export function AdminUsersPanel() {
   const { candidates, handleAdminsCreated, handleCandidatesCreated, handleSelectionResultChange } =
     useCandidates()
 
-  const { status, sortBy, sortDirection, ageFrom, ageTo, updateParams } =
-    useCandidatesSearchParams()
+  const { status, sortBy, sortDirection, updateParams } = useCandidatesSearchParams()
 
   return (
     <>
@@ -33,8 +33,6 @@ export function AdminUsersPanel() {
             status={status}
             sortBy={sortBy}
             sortDirection={sortDirection}
-            ageFrom={ageFrom}
-            ageTo={ageTo}
             onStatusChange={(status) => {
               updateParams({ status })
             }}
@@ -44,11 +42,9 @@ export function AdminUsersPanel() {
                 sortDirection: sortBy ? sortDirection : undefined,
               })
             }}
-            onAgeChange={(ageFrom, ageTo) => {
-              updateParams({ ageFrom, ageTo })
-            }}
           />
-          <Flex className="button-add-candidate">
+          <Flex className="button-add-candidate" gap={12} direction={{ xs: 'column', l: 'row' }}>
+            <ExportCandidatesButton candidates={candidates} />
             <Button
               onClick={openCreateCandidate}
               mode="primary"
