@@ -27,6 +27,5 @@ public record UpdateProfileRequest(
         @Past(message = "Birth date must be in the past")
         LocalDate birthDate,
 
-        @Size(max = 255, message = "University must not exceed 255 characters")
-        String university
+        Long universityId
 ) {}

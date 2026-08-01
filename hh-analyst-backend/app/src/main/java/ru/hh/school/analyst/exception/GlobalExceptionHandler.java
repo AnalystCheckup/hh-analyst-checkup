@@ -30,6 +30,7 @@ import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.candidate.exception.InvalidAgeRangeException;
 import ru.hh.school.analyst.candidate.exception.UserAlreadyExistsException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
+import ru.hh.school.analyst.university.exception.UniversityNotFoundException;
 import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.mail.exception.MailFormattingException;
@@ -159,6 +160,23 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(UserNotFoundException.class)
   public ResponseEntity<ErrorResponse> handleUserNotFound(
       UserNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(UniversityNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleUniversityNotFound(
+      UniversityNotFoundException exception,
       HttpServletRequest request
   ) {
     ErrorResponse response = ErrorResponse.of(

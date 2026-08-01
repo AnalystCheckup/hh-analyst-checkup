@@ -33,8 +33,8 @@ public record UserResponse(
     @Schema(description = "Возраст кандидата. Может отсутствовать", example = "24")
     Integer age,
 
-    @Schema(description = "ВУЗ пользователя. Может отсутствовать", example = "МГУ имени М.В. Ломоносова")
-    String university,
+    @Schema(description = "Id ВУЗа пользователя. Может отсутствовать", example = "812")
+    Long universityId,
 
     @Schema(description = "Время истечения токена", example = "2026-06-19T15:30:45.123Z")
     Instant tokenExpiresAt
@@ -48,7 +48,7 @@ public record UserResponse(
             user.getRole(),
             user.getBirthDate(),
             calculateAge(user.getBirthDate()),
-            user.getUniversity(),
+            user.getUniversityId(),
             user.getTokenExpiresAt()
         );
     }
