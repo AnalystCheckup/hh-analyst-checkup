@@ -27,18 +27,19 @@ import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.service.FileService;
+import ru.hh.school.analyst.submission.repository.TestTaskAnswerRepository;
 import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskShortResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.entity.TaskStatus;
+import ru.hh.school.analyst.task.entity.TestAnswerOption;
 import ru.hh.school.analyst.task.entity.TestTask;
 import ru.hh.school.analyst.task.mapper.OpenTaskMapper;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
 import ru.hh.school.analyst.task.repository.TestTaskRepository;
 import ru.hh.school.analyst.task.service.OpenTaskService;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class CandidateTaskAssignmentService {
@@ -48,6 +49,7 @@ public class CandidateTaskAssignmentService {
   private final CandidateTaskAssignmentRepository openTaskAssignmentRepository;
   private final TestAssignmentRepository testAssignmentRepository;
   private final TestAssignmentTaskRepository testAssignmentTaskRepository;
+  private final TestTaskAnswerRepository testTaskAnswerRepository;
   private final OpenTaskRepository openTaskRepository;
   private final TestTaskRepository testTaskRepository;
   private final SettingService settingService;
@@ -62,6 +64,7 @@ public class CandidateTaskAssignmentService {
       CandidateTaskAssignmentRepository openTaskAssignmentRepository,
       TestAssignmentRepository testAssignmentRepository,
       TestAssignmentTaskRepository testAssignmentTaskRepository,
+      TestTaskAnswerRepository testTaskAnswerRepository,
       OpenTaskRepository openTaskRepository,
       TestTaskRepository testTaskRepository,
       SettingService settingService,
@@ -74,6 +77,7 @@ public class CandidateTaskAssignmentService {
     this.openTaskAssignmentRepository = openTaskAssignmentRepository;
     this.testAssignmentRepository = testAssignmentRepository;
     this.testAssignmentTaskRepository = testAssignmentTaskRepository;
+    this.testTaskAnswerRepository = testTaskAnswerRepository;
     this.openTaskRepository = openTaskRepository;
     this.testTaskRepository = testTaskRepository;
     this.settingService = settingService;
@@ -148,7 +152,18 @@ public class CandidateTaskAssignmentService {
     if (test.getStatus().equals(TestAssignmentStatus.ASSIGNED)) {
       test.start();
     }
-    return testAssignmentMapper.toResponse(test);
+    Map<Long, Set<Long>> selectedOptionsByAssignment =
+        testTaskAnswerRepository
+            .findAllByTestTaskAssignmentTestAssignmentId(testId)
+            .stream()
+            .collect(Collectors.toMap(
+                answer -> answer.getTestTaskAssignment().getId(),
+                answer -> answer.getSelectedOptions().stream()
+                    .map(TestAnswerOption::getId)
+                    .collect(Collectors.toUnmodifiableSet())
+            ));
+
+    return testAssignmentMapper.toResponse(test, selectedOptionsByAssignment);
   }
 
   @Transactional(readOnly = true)
