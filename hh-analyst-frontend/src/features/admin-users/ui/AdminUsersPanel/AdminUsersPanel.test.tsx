@@ -17,6 +17,7 @@ const { scrollToTopMock } = vi.hoisted(() => ({
 const closeModal = vi.fn()
 const openCreateCandidate = vi.fn()
 const handleAdminsCreated = vi.fn()
+const handleCandidateDisable = vi.fn()
 const handleCandidatesCreated = vi.fn()
 const handleSelectionResultChange = vi.fn()
 const updateParams = vi.fn()
@@ -52,6 +53,7 @@ vi.mock('../../model/useCandidates', () => ({
   useCandidates: () => ({
     candidates: candidatesMock,
     handleAdminsCreated,
+    handleCandidateDisable,
     handleCandidatesCreated,
     handleSelectionResultChange,
   }),

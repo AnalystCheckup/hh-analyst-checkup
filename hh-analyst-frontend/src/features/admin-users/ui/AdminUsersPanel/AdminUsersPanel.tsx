@@ -22,8 +22,13 @@ export function AdminUsersPanel() {
   const { closeModal, isCreateAdminOpen, isCreateCandidateOpen, openCreateCandidate } =
     useAdminUsersModals()
 
-  const { candidates, handleAdminsCreated, handleCandidatesCreated, handleSelectionResultChange } =
-    useCandidates()
+  const {
+    candidates,
+    handleAdminsCreated,
+    handleCandidateDisable,
+    handleCandidatesCreated,
+    handleSelectionResultChange,
+  } = useCandidates()
 
   const { status, sortBy, sortDirection, page, updateParams } = useCandidatesSearchParams()
 
@@ -100,6 +105,7 @@ export function AdminUsersPanel() {
             <>
               <CandidatesTable
                 candidates={paginatedCandidates}
+                onCandidateDisable={handleCandidateDisable}
                 onSelectionResultChange={handleSelectionResultChange}
               />
 

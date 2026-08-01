@@ -48,6 +48,11 @@ const adminUser = {
   tokenExpiresAt: '2030-01-01T00:00:00.000Z',
 }
 
+const superAdminUser = {
+  ...adminUser,
+  role: 'SUPER_ADMIN' as const,
+}
+
 const candidateUser = {
   firstName: 'Мария',
   lastName: 'Петрова',
@@ -102,6 +107,26 @@ describe('useMagicLink', () => {
     await vi.waitFor(() => {
       expect(mockCompleteMagicLink).toHaveBeenCalledWith('valid-admin-token')
       expect(mockDispatch).toHaveBeenCalledWith(setSessionUser(adminUser))
+      expect(mockNavigate).toHaveBeenCalledWith('/admin-panel', { replace: true })
+    })
+  })
+
+  it('авторизует SUPER_ADMIN и редиректит на /admin-panel', async () => {
+    mockCompleteMagicLink.mockResolvedValueOnce(undefined)
+    mockApiRequest.mockResolvedValueOnce(superAdminUser)
+
+    renderHook(
+      () => {
+        useMagicLink()
+      },
+      {
+        wrapper: wrapper(['/?token=valid-super-admin-token']),
+      },
+    )
+
+    await vi.waitFor(() => {
+      expect(mockCompleteMagicLink).toHaveBeenCalledWith('valid-super-admin-token')
+      expect(mockDispatch).toHaveBeenCalledWith(setSessionUser(superAdminUser))
       expect(mockNavigate).toHaveBeenCalledWith('/admin-panel', { replace: true })
     })
   })

@@ -24,7 +24,11 @@ vi.mock('./CandidateSelectionResult', () => ({
 describe('CandidatesTable', () => {
   it('отображает кандидатов', () => {
     renderWithProviders(
-      <CandidatesTable candidates={candidatesFixture} onSelectionResultChange={vi.fn()} />,
+      <CandidatesTable
+        candidates={candidatesFixture}
+        onCandidateDisable={vi.fn()}
+        onSelectionResultChange={vi.fn()}
+      />,
     )
 
     expect(screen.getByText('Иванов Иван Иванович')).toBeInTheDocument()

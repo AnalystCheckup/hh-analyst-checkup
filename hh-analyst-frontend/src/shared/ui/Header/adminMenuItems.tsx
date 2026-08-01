@@ -7,6 +7,7 @@ import {
   UserSinglePlusOutlinedSize16,
 } from '@hh.ru/magritte-ui/icon'
 
+import type { UserRole } from '@/entities/session'
 import { ADMIN_SETTINGS_MODAL } from '@/features/admin-settings'
 import { buildUrlModalPath } from '@/shared/lib/url-modal'
 
@@ -15,6 +16,7 @@ export type AdminMenuItem = {
   path: string
   icon: ReactElement
   view?: 'default' | 'profile'
+  requiredRole?: UserRole
 }
 
 export const adminMenuItems: AdminMenuItem[] = [
@@ -29,8 +31,14 @@ export const adminMenuItems: AdminMenuItem[] = [
     icon: <UserDoubleOutlinedSize16 initialColor="primary" />,
   },
   {
+    label: 'Управление админами',
+    path: '/admin-panel/admins',
+    icon: <UserDoubleOutlinedSize16 initialColor="primary" />,
+    requiredRole: 'SUPER_ADMIN',
+  },
+  {
     label: 'Создать админа',
-    path: '/admin-panel/users?modal=create-admin',
+    path: '?modal=create-admin',
     icon: <UserSinglePlusOutlinedSize16 initialColor="primary" />,
   },
   {
@@ -46,7 +54,8 @@ export const adminMenuItems: AdminMenuItem[] = [
   },
 ]
 
-const CREATE_ADMIN_PATH = '/admin-panel/users?modal=create-admin'
+export const getAdminMenuItems = (role?: UserRole): AdminMenuItem[] =>
+  adminMenuItems.filter((item) => !item.requiredRole || item.requiredRole === role)
 
 export const getAdminMenuItemPath = (
   itemPath: string,
@@ -61,12 +70,5 @@ export const getAdminMenuItemPath = (
     }
   }
 
-  if (itemPath !== CREATE_ADMIN_PATH || currentPathname !== '/admin-panel/users') {
-    return itemPath
-  }
-
-  const searchParams = new URLSearchParams(currentSearch)
-  searchParams.set('modal', 'create-admin')
-
-  return `/admin-panel/users?${searchParams.toString()}`
+  return itemPath
 }

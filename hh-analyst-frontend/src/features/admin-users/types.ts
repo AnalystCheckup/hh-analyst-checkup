@@ -29,7 +29,6 @@ export type CreateAdminRequest = {
   email: string
   firstName: string
   lastName: string
-  password: string
 }
 
 export type StatusFilterValue = CandidateStatusFilter | 'ALL'

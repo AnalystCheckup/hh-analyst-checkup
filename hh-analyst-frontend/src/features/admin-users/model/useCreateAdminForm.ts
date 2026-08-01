@@ -14,7 +14,6 @@ export function useCreateAdminForm({ onClose, onSuccess }: useCreateAdminFormPro
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -27,7 +26,6 @@ export function useCreateAdminForm({ onClose, onSuccess }: useCreateAdminFormPro
       email: email.trim().toLowerCase(),
       firstName: firstName.trim(),
       lastName: lastName.trim(),
-      password,
     }
     const validationError = validateCreateAdmin(request)
 
@@ -45,7 +43,6 @@ export function useCreateAdminForm({ onClose, onSuccess }: useCreateAdminFormPro
       setEmail('')
       setFirstName('')
       setLastName('')
-      setPassword('')
       onClose()
     } catch (apiError: unknown) {
       if (isAxiosError(apiError) && apiError.response?.status === 409) {
@@ -62,13 +59,11 @@ export function useCreateAdminForm({ onClose, onSuccess }: useCreateAdminFormPro
     email,
     firstName,
     lastName,
-    password,
     error,
     isSubmitting,
     setEmail,
     setFirstName,
     setLastName,
-    setPassword,
     handleSubmit,
   }
 }
