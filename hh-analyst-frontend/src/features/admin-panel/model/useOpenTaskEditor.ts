@@ -15,6 +15,7 @@ import type {
 } from './openTaskTypes'
 import { validateOpenTaskForPublish, validateOpenTaskForSave } from './openTaskValidation'
 
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { FileId, TaskId } from '@/shared/types/ids'
 
 type UseOpenTaskEditorParams = {
@@ -61,9 +62,9 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
         if (mounted) {
           setFiles(await fetchTaskFiles(taskId))
         }
-      } catch {
+      } catch (requestError) {
         if (mounted) {
-          setFilesError('Не удалось загрузить файлы задания.')
+          setFilesError(getErrorMessage(requestError, 'Не удалось загрузить файлы задания.'))
         }
       } finally {
         if (mounted) {
@@ -87,10 +88,13 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
         }
 
         void loadTaskFiles(data.id)
-      } catch {
+      } catch (requestError) {
         if (mounted) {
           setLoadError(
-            'Не удалось загрузить данные задания. Попробуйте закрыть и открыть задачу еще раз.',
+            getErrorMessage(
+              requestError,
+              'Не удалось загрузить данные задания. Попробуйте закрыть и открыть задачу еще раз.',
+            ),
           )
         }
       } finally {
@@ -123,8 +127,8 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
       setDeletingFileIds((currentIds) => [...currentIds, fileId])
       await deleteTaskFiles(detailedTask.id, fileId)
       setFiles((currentFiles) => currentFiles.filter((file) => file.id !== fileId))
-    } catch {
-      setFilesError('Не удалось удалить файл. Попробуйте еще раз.')
+    } catch (requestError) {
+      setFilesError(getErrorMessage(requestError, 'Не удалось удалить файл. Попробуйте еще раз.'))
     } finally {
       setDeletingFileIds((currentIds) => currentIds.filter((id) => id !== fileId))
     }
@@ -143,8 +147,14 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
       return false
     }
 
-    await onSave(detailedTask.id, values)
-    return true
+    setSubmitMessage(null)
+    try {
+      await onSave(detailedTask.id, values)
+      return true
+    } catch (requestError) {
+      setSubmitMessage(getErrorMessage(requestError, 'Не удалось сохранить задание.'))
+      return false
+    }
   }
 
   const publish = async (): Promise<DetailedTask | null> => {
@@ -160,7 +170,13 @@ export function useOpenTaskEditor({ isOpen, task, onSave, onPublish }: UseOpenTa
       return null
     }
 
-    return onPublish(detailedTask.id, values)
+    setSubmitMessage(null)
+    try {
+      return await onPublish(detailedTask.id, values)
+    } catch (requestError) {
+      setSubmitMessage(getErrorMessage(requestError, 'Не удалось опубликовать задание.'))
+      return null
+    }
   }
 
   const canEdit = task?.status === 'DRAFT'

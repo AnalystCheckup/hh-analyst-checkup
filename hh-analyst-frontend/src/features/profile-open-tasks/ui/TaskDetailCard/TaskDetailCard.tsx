@@ -43,7 +43,7 @@ export function TaskDetailCard({ openTaskId }: TaskDetailCardProps) {
   if (!detail) {
     return (
       <Box className="task-detail-card">
-        <Text style="negative">Не удалось загрузить задание.</Text>
+        <Text style="negative">{error ?? 'Не удалось загрузить задание.'}</Text>
       </Box>
     )
   }

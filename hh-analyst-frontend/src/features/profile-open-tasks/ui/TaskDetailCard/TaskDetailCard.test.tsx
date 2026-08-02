@@ -154,7 +154,9 @@ describe('TaskDetailCard', () => {
     await user.upload(screen.getByLabelText('Выбрать файлы: Прикрепить файл'), newFile)
     await user.click(screen.getByRole('button', { name: 'Сохранить' }))
 
-    expect(await screen.findByText('Ответ нельзя сохранить в текущем статусе.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Не удалось сохранить ответ. Попробуйте ещё раз.'),
+    ).toBeInTheDocument()
     expect(mockNavigate).not.toHaveBeenCalled()
   })
 })

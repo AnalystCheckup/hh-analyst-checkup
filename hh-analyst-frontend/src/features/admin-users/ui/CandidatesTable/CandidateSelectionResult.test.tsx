@@ -77,6 +77,7 @@ describe('CandidateSelectionResult', () => {
     await waitFor(() => {
       expect(onChange).not.toHaveBeenCalled()
     })
+    expect(screen.getByRole('alert')).toHaveTextContent('Не удалось изменить статус кандидата.')
   })
 
   it('не отправляет запрос, если выбран текущий статус', async () => {

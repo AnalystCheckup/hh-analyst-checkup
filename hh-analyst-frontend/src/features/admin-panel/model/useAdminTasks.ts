@@ -25,11 +25,13 @@ import {
 } from './openTaskForm'
 import type { OpenTaskFormValues } from './openTaskTypes'
 
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { TaskId } from '@/shared/types/ids'
 
 export type UseAdminTasksResult = {
   tasks: TaskListItem[]
   isLoading: boolean
+  loadError: string | null
   isSaving: boolean
   isPublishing: boolean
   fileUploadProgress: number | null
@@ -48,6 +50,7 @@ const toTestTaskListItem = (task: TestTask): TaskListItem => ({ ...task, type: '
 export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTasksResult {
   const [tasks, setTasks] = useState<TaskListItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
   const [fileUploadProgress, setFileUploadProgress] = useState<number | null>(null)
@@ -86,7 +89,7 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
     const load = async (): Promise<void> => {
       try {
         setIsLoading(true)
-
+        setLoadError(null)
         const data: TaskListItem[] =
           requestFilters.type === 'OPEN'
             ? (await getTasks(requestFilters)).map(toOpenTaskListItem)
@@ -94,6 +97,11 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
 
         if (mounted) {
           setTasks(data)
+        }
+      } catch (requestError) {
+        if (mounted) {
+          setTasks([])
+          setLoadError(getErrorMessage(requestError, 'Не удалось загрузить список заданий.'))
         }
       } finally {
         if (mounted) {
@@ -210,6 +218,7 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
   return {
     tasks,
     isLoading,
+    loadError,
     isSaving,
     isPublishing,
     fileUploadProgress,

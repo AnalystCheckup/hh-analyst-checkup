@@ -9,6 +9,7 @@ import {
 } from '../api/tasks.api'
 import { getStagedFileKey, mergeStagedFiles, toUploadableFile } from '../lib/answerFiles'
 import { getTaskAnswerErrorMessage } from '../lib/getTaskAnswerErrorMessage'
+import { getTaskDetailLoadErrorMessage } from '../lib/getTaskDetailLoadErrorMessage'
 import { getAnswerFilesValidationError } from '../lib/taskAnswerValidation'
 import type { TaskDetail, TaskKind } from '../types'
 
@@ -45,9 +46,9 @@ export function useTaskDetail(taskId: TaskId) {
         answerStatus: answer?.status ?? null,
         answerFiles: answer?.files ?? [],
       })
-    } catch {
+    } catch (requestError) {
       setDetail(null)
-      setError('Не удалось загрузить задание.')
+      setError(getTaskDetailLoadErrorMessage(requestError))
     } finally {
       setIsLoading(false)
     }

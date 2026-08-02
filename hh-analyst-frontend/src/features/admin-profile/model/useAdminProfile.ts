@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '@/app/store'
 import { fetchSessionUser, selectSessionUser, setSessionUser } from '@/entities/session'
 import { profileApi } from '@/features/auth/magic-link/api/profile-api'
 import { updateProfile } from '@/features/profile/api/profile.api'
+import { getErrorMessage } from '@/shared/lib/errors'
 
 export function useAdminProfile() {
   const dispatch = useAppDispatch()
@@ -49,8 +50,8 @@ export function useAdminProfile() {
       setPassword('')
       setPasswordConfirmation('')
       setSuccess('Изменения сохранены')
-    } catch {
-      setError('Не удалось сохранить профиль. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, 'Не удалось сохранить профиль. Попробуйте ещё раз.'))
     } finally {
       setIsSaving(false)
     }

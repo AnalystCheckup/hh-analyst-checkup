@@ -1,6 +1,4 @@
-import type { AxiosError } from 'axios'
-
-import type { ApiErrorResponse } from '@/shared/api'
+import { getErrorMessage, isStatus } from '@/shared/lib/errors'
 import { CV_FILE_POLICY, validateFile } from '@/shared/lib/files'
 
 export const MAX_FILES = CV_FILE_POLICY.maxFiles ?? 5
@@ -15,16 +13,14 @@ export function getFileValidationError(file: File, currentFilesCount: number): s
 }
 
 export function getUploadErrorMessage(err: unknown): string {
-  const status = (err as AxiosError<ApiErrorResponse>).response?.status
-
-  if (status === 409) {
+  if (isStatus(err, 409)) {
     return `Можно загрузить не более ${MAX_FILES.toString()} файлов.`
   }
-  if (status === 413) {
+  if (isStatus(err, 413)) {
     return 'Размер файла не должен превышать 5 МБ.'
   }
-  if (status === 400) {
+  if (isStatus(err, 400)) {
     return 'Невалидный формат или размер файла.'
   }
-  return 'Не удалось загрузить файл. Попробуйте ещё раз.'
+  return getErrorMessage(err, 'Не удалось загрузить файл. Попробуйте ещё раз.')
 }

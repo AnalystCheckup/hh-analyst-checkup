@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { disableCandidate } from '../api/admins'
 import { getCandidates } from '../api/candidates'
@@ -6,6 +6,7 @@ import type { AdminUserResponse, Candidate, SelectionResult, ShortCandidate } fr
 
 import { useCandidatesSearchParams } from './useCandidatesFilters'
 
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { CandidateId } from '@/shared/types/ids'
 
 const createCandidateFromShort = (candidate: ShortCandidate): Candidate => ({
@@ -24,8 +25,10 @@ const normalizeEmail = (email: string): string => email.trim().toLowerCase()
 
 export function useCandidates() {
   const [candidates, setCandidates] = useState<Candidate[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const { params } = useCandidatesSearchParams()
+  const { status, sortBy, sortDirection } = useCandidatesSearchParams()
 
   const handleSelectionResultChange = (userId: CandidateId, selectionResult: SelectionResult) => {
     setCandidates((currentCandidates) =>
@@ -78,16 +81,31 @@ export function useCandidates() {
     )
   }
 
-  const loadCandidates = (): void => {
-    void getCandidates(params).then(setCandidates)
-  }
+  const loadCandidates = useCallback((): void => {
+    setIsLoading(true)
+    setError(null)
+
+    void getCandidates({ status, sortBy, sortDirection: sortBy ? sortDirection : undefined })
+      .then(setCandidates)
+      .catch((requestError: unknown) => {
+        setCandidates([])
+        setError(getErrorMessage(requestError, 'Не удалось загрузить список кандидатов.'))
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }, [sortBy, sortDirection, status])
 
   useEffect(() => {
-    void getCandidates(params).then(setCandidates)
-  }, [params])
+    // Initial list loading synchronizes the screen with the current URL filters.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadCandidates()
+  }, [loadCandidates])
 
   return {
     candidates,
+    isLoading,
+    error,
     loadCandidates,
     handleAdminsCreated,
     handleCandidateDisable,

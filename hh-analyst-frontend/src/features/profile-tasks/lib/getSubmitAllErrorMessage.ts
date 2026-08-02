@@ -1,11 +1,5 @@
-import { isAxiosError } from 'axios'
-
-import type { ApiErrorResponse } from '@/shared/api'
+import { getErrorMessage } from '@/shared/lib/errors'
 
 export function getSubmitAllErrorMessage(error: unknown): string {
-  if (isAxiosError<ApiErrorResponse>(error) && error.response?.data.message) {
-    return error.response.data.message
-  }
-
-  return 'Не удалось отправить задания. Попробуйте ещё раз.'
+  return getErrorMessage(error, 'Не удалось отправить задания. Попробуйте ещё раз.')
 }
