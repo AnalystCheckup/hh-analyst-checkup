@@ -94,24 +94,6 @@ public class OpenTaskAnswerController {
     return ResponseEntity.noContent().build();
   }
 
-  @Operation(summary = "Отправить все ответы на проверку")
-  @ApiResponse(responseCode = "204", description = "Ответы отправлены на проверку")
-  @ApiResponse(responseCode = "400", description = "Ответы уже отправлены",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-  @ApiResponse(responseCode = "403", description = "Нет доступа",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-  @ApiResponse(responseCode = "404", description = "Ответы не найдены",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-  @ApiResponse(responseCode = "409", description = "Нарушение бизнес-правил",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-  @PatchMapping("/submit")
-  public ResponseEntity<?> submitAnswers(
-      @AuthenticationPrincipal User user
-  ) {
-    openTaskAnswerService.submitAllAnswers(user.getId());
-    return ResponseEntity.noContent().build();
-  }
-
   @Operation(summary = "Получить ответ по назначению")
   @ApiResponse(responseCode = "200", description = "Ответ получен",
       content = @Content(schema = @Schema(implementation = OpenTaskAnswerShortResponse.class)))

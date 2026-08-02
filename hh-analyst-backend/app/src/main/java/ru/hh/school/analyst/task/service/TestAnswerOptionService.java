@@ -128,7 +128,7 @@ public class TestAnswerOptionService {
   }
 
   public void validateBeforePublish(TestTask testTask) {
-    List<TestAnswerOption> answerOptions = testTask.getAnswerOptions();
+    Set<TestAnswerOption> answerOptions = testTask.getAnswerOptions();
     validateCountAnswers(answerOptions);
     validateCorrectAnswers(testTask, answerOptions);
   }
@@ -147,7 +147,7 @@ public class TestAnswerOptionService {
     }
   }
 
-  private void validateCorrectAnswers(TestTask testTask, List<TestAnswerOption> answerOptions) {
+  private void validateCorrectAnswers(TestTask testTask, Set<TestAnswerOption> answerOptions) {
     long countCorrectAnswers = answerOptions.stream().filter(answerOption -> answerOption.isCorrect() == true).count();
     if (countCorrectAnswers == 0) {
       throw new TaskValidationException("Correct answers is not found");
@@ -157,7 +157,7 @@ public class TestAnswerOptionService {
     }
   }
 
-  private void validateCountAnswers(List<TestAnswerOption> answerOptions) {
+  private void validateCountAnswers(Set<TestAnswerOption> answerOptions) {
     if (answerOptions.size() > answerOptionsMaxCount || answerOptions.size() < answerOptionsMinCount) {
       throw new TaskValidationException("Incorrect number of answers");
     }

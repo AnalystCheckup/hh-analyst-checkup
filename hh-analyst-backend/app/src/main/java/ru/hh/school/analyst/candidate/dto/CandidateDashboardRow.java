@@ -13,6 +13,7 @@ public record CandidateDashboardRow(
     SelectionResult selectionResult,
     LocalDate birthDate,
     String university,
-    long totalScore
+    long totalOpenScore,
+    long totalTestScore
 ) {
 }

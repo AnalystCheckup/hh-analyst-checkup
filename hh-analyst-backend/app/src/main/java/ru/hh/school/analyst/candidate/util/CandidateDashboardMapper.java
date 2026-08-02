@@ -20,7 +20,7 @@ public class CandidateDashboardMapper {
         calculateAge(row.birthDate()),
         row.university(),
         row.selectionResult(),
-        row.totalScore()
+        row.totalOpenScore() + row.totalTestScore()
     );
   }
 

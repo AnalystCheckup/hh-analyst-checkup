@@ -6,6 +6,7 @@ import ru.hh.school.analyst.task.dto.testAnswerOption.TestAnswerOptionResponse;
 import ru.hh.school.analyst.task.entity.TestAnswerOption;
 
 import java.util.List;
+import java.util.Set;
 
 @Component
 public class TestAnswerOptionMapper {
@@ -24,11 +25,11 @@ public class TestAnswerOptionMapper {
     );
   }
 
-  public List<TestAnswerOptionResponse> toList(List<TestAnswerOption> options) {
+  public List<TestAnswerOptionResponse> toList(Set<TestAnswerOption> options) {
     return options.stream().map(this::map).toList();
   }
 
-  public List<TestAnswerOptionForCandidateResponse> toListForCandidate(List<TestAnswerOption> options) {
+  public List<TestAnswerOptionForCandidateResponse> toListForCandidate(Set<TestAnswerOption> options) {
     return options.stream().map(this::mapForCandidate).toList();
   }
 }

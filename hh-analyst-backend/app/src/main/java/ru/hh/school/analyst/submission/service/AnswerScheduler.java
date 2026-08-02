@@ -14,6 +14,7 @@ import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.candidate.mapper.UserMapper;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
+import ru.hh.school.analyst.review.service.TestReviewService;
 import ru.hh.school.analyst.submission.dto.AssignmentEvent;
 import ru.hh.school.analyst.submission.exception.AnswersAlreadySubmittedException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
@@ -27,13 +28,16 @@ public class AnswerScheduler {
   private static final Logger log = LoggerFactory.getLogger(AnswerScheduler.class);
   private final TaskScheduler taskScheduler;
   private final OpenTaskAnswerService openTaskAnswerService;
+  private final TestReviewService testReviewService;
   private final UserRepository userRepository;
   private final UserMapper userMapper;
 
   public AnswerScheduler(TaskScheduler taskScheduler, OpenTaskAnswerService openTaskAnswerService,
+                         TestReviewService testReviewService,
                          UserRepository userRepository, UserMapper userMapper) {
     this.taskScheduler = taskScheduler;
     this.openTaskAnswerService = openTaskAnswerService;
+    this.testReviewService = testReviewService;
     this.userRepository = userRepository;
     this.userMapper = userMapper;
   }
@@ -80,5 +84,7 @@ public class AnswerScheduler {
     } catch (BusinessRuleSubmissionViolationException exception) {
       log.atError().addKeyValue("CandidateId", candidateId).log(exception.getMessage());
     }
+
+    testReviewService.reviewTestsByCandidate(candidateId);
   }
 }
