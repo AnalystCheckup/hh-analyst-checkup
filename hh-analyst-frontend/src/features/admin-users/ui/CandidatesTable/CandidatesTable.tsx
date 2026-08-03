@@ -13,7 +13,7 @@ type CandidatesTableProps = {
 
 export function CandidatesTable({ candidates, onSelectionResultChange }: CandidatesTableProps) {
   return (
-    <Flex direction="column" gap={12} width={'100%'}>
+    <Flex direction="column" gap={12} width={'100%'} mb={15}>
       {candidates.map((candidate) => (
         <CandidateItem
           candidate={candidate}

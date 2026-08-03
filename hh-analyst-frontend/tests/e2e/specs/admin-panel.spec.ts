@@ -70,7 +70,7 @@ test.describe('Admin Panel', () => {
 
     await expect(filtersDialog).toBeHidden()
     await expect(page).toHaveURL(
-      '/admin-panel/tasks?type=open&status=DRAFT&sortDirection=ASC&maxScoreFrom=10&withCoding=false',
+      '/admin-panel/tasks?type=open&status=DRAFT&sortDirection=ASC&maxScoreFrom=10&withCoding=false&page=1',
     )
   })
 
