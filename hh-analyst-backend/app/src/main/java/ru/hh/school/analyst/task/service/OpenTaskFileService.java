@@ -45,7 +45,7 @@ public class OpenTaskFileService {
   @Transactional
   public FileResponse upload(Long taskId, MultipartFile file, User admin) {
     openTaskService.ensureOpenTaskIsDraft(taskId);
-    File uploadedFile = fileService.uploadFile(FileEntityType.TASK, taskId, file, admin);
+    File uploadedFile = fileService.uploadTaskFile(taskId, file, admin);
     return fileMapper.toResponse(uploadedFile);
   }
 
