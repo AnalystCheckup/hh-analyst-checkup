@@ -196,12 +196,11 @@ public class OpenTaskAnswerService {
     submissionFilesValidator.validateCountAndTypeOfSubmissionFiles(files, task.getWithCoding());
 
     return files.stream()
-        .map(file -> fileService.uploadFile(
-            FileEntityType.SUBMISSION,
+        .map(file -> fileService.uploadSubmissionFile(
             answerId,
+            task.getId(),
             file,
-            user,
-            task.getId()
+            user
         )).toList();
   }
 }

@@ -29,12 +29,21 @@ public class FileService {
     }
 
     @Transactional
-    public File uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
-        return uploadFile(entityType, entityId, file, uploadedBy, null);
+    public File uploadTaskFile(Long taskId, MultipartFile file, User admin) {
+        return uploadFile(FileEntityType.TASK, taskId, file, admin, null);
     }
 
     @Transactional
-    public File uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy, Long taskId) {
+    public File uploadCvFile(Long candidateId, MultipartFile file, User uploadedBy) {
+        return uploadFile(FileEntityType.CV, candidateId, file, uploadedBy, null);
+    }
+
+    @Transactional
+    public File uploadSubmissionFile(Long answerId, Long taskId, MultipartFile file, User uploadedBy) {
+        return uploadFile(FileEntityType.SUBMISSION, answerId, file, uploadedBy, taskId);
+    }
+
+    private File uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy, Long taskId) {
         String contentType = fileTypeValidator.validate(file, entityType);
 
         String sanitizedName = FilenameSanitizer.sanitize(file.getOriginalFilename());

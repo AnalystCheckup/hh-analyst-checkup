@@ -55,7 +55,7 @@ public class CvService {
     // firstName/lastName reflect a profile completed after login (used to build the storage path).
     User currentUser = userService.getByIdOrThrow(user.getId());
 
-    return fileMapper.toResponse(fileService.uploadFile(FileEntityType.CV, currentUser.getId(), file, currentUser));
+    return fileMapper.toResponse(fileService.uploadCvFile(currentUser.getId(), file, currentUser));
   }
 
   @Transactional
