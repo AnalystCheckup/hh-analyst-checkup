@@ -12,7 +12,6 @@ export function useProfileCard() {
   const user = useAppSelector(selectSessionUser)
 
   const [isEditing, setIsEditing] = useState(false)
-
   const [draftFirstName, setDraftFirstName] = useState('')
   const [draftLastName, setDraftLastName] = useState('')
   const [draftMiddleName, setDraftMiddleName] = useState('')
@@ -22,6 +21,8 @@ export function useProfileCard() {
   const [error, setError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+
+  const isNameLocked = Boolean(user?.firstName?.trim() && user.lastName?.trim())
 
   const handleEditClick = () => {
     setDraftFirstName(user?.firstName ?? '')
@@ -36,9 +37,9 @@ export function useProfileCard() {
 
   const handleSave = async (): Promise<void> => {
     const values = normalizeProfileValues({
-      firstName: draftFirstName,
-      lastName: draftLastName,
-      middleName: draftMiddleName,
+      firstName: isNameLocked ? (user?.firstName ?? '') : draftFirstName,
+      lastName: isNameLocked ? (user?.lastName ?? '') : draftLastName,
+      middleName: isNameLocked ? (user?.middleName ?? null) : draftMiddleName,
       birthDate: draftBirthDate,
       university: draftUniversity,
     })
@@ -81,6 +82,7 @@ export function useProfileCard() {
   return {
     user,
     isEditing,
+    isNameLocked,
     draftFirstName,
     setDraftFirstName,
     draftLastName,

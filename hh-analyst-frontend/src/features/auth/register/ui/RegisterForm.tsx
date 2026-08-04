@@ -5,11 +5,14 @@ import Logo from '@shared/assets/hh-logo-red.svg'
 
 import { useRegisterForm } from '../model/useRegisterForm'
 
+import { RegisterNameConfirmDialog } from './RegisterNameConfirmDialog'
+
 import './RegisterForm.scss'
 
 export function RegisterForm() {
   const {
     error,
+    confirmationValues,
     isSubmitting,
     name,
     setName,
@@ -18,6 +21,8 @@ export function RegisterForm() {
     middleName,
     setMiddleName,
     submit,
+    confirmSubmit,
+    cancelSubmit,
     withoutMiddleName,
     setWithoutMiddleName,
   } = useRegisterForm()
@@ -25,7 +30,7 @@ export function RegisterForm() {
   const isMobile = useBreakpoint().isMobile
 
   const handleSubmit = () => {
-    void submit()
+    submit()
   }
 
   const handleWithoutMiddleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -116,6 +121,12 @@ export function RegisterForm() {
       <Box className="screen-auth-register__footer">
         <Text>© {new Date().getFullYear()} ООО «Хэдхантер»</Text>
       </Box>
+      <RegisterNameConfirmDialog
+        values={confirmationValues}
+        isSubmitting={isSubmitting}
+        onConfirm={confirmSubmit}
+        onCancel={cancelSubmit}
+      />
     </Box>
   )
 }
