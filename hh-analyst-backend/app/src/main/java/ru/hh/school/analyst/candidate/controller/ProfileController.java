@@ -82,7 +82,7 @@ public class ProfileController {
   })
   @GetMapping
   public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal User user) {
-    UserResponse response = UserResponse.from(userService.getByIdOrThrow(user.getId()));
+    UserResponse response = userService.getUserResponse(user.getId());
     return ResponseEntity.ok(response);
   }
 }

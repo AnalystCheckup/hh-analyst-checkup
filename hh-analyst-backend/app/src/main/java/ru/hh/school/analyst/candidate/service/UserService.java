@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.hh.school.analyst.candidate.dto.UserResponse;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.Status;
@@ -16,6 +17,7 @@ import ru.hh.school.analyst.candidate.exception.CandidateDisableException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
+import ru.hh.school.analyst.university.entity.University;
 import ru.hh.school.analyst.university.exception.UniversityNotFoundException;
 import ru.hh.school.analyst.university.repository.UniversityRepository;
 
@@ -90,6 +92,12 @@ public class UserService implements UserDetailsService {
             .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 
+    @Transactional(readOnly = true)
+    public UserResponse getUserResponse(Long id) {
+        User user = getByIdOrThrow(id);
+        return UserResponse.from(user, resolveUniversityName(user.getUniversityId()));
+    }
+
     @Transactional
     public void updateSelectionResult(Long userId, SelectionResult selectionResult) {
         User user = getByIdOrThrow(userId);
@@ -131,6 +139,14 @@ public class UserService implements UserDetailsService {
         }
 
         return universityId;
+    }
+
+    private String resolveUniversityName(Long universityId) {
+        if (universityId == null) {
+            return null;
+        }
+
+        return universityRepository.findById(universityId).map(University::getName).orElse(null);
     }
 
     private String normalizeNullableText(String value) {
