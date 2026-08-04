@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { disableCandidate } from '../api/admins'
 import { getCandidates } from '../api/candidates'
 import type { AdminUserResponse, Candidate, SelectionResult, ShortCandidate } from '../types'
 
@@ -31,6 +32,13 @@ export function useCandidates() {
       currentCandidates.map((candidate) =>
         candidate.userId === userId ? { ...candidate, selectionResult } : candidate,
       ),
+    )
+  }
+
+  const handleCandidateDisable = async (userId: CandidateId): Promise<void> => {
+    await disableCandidate(userId)
+    setCandidates((currentCandidates) =>
+      currentCandidates.filter((candidate) => candidate.userId !== userId),
     )
   }
 
@@ -76,12 +84,13 @@ export function useCandidates() {
 
   useEffect(() => {
     void getCandidates(params).then(setCandidates)
-  }, [params.sortBy, params.sortDirection, params.status, params])
+  }, [params])
 
   return {
     candidates,
     loadCandidates,
     handleAdminsCreated,
+    handleCandidateDisable,
     handleCandidatesCreated,
     handleSelectionResultChange,
   }

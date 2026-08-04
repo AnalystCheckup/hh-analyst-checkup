@@ -6,6 +6,8 @@ import { RegisterPage } from '@pages/register'
 
 import { PrivateRoute } from './PrivateRoute'
 
+import { AdminLoginPage } from '@/pages/admin-login'
+import { AdminManagementPage } from '@/pages/admin-management'
 import { AdminLayout } from '@/pages/admin-panel'
 import { AdminTasksPage } from '@/pages/admin-panel-tasks'
 import { AdminUsersPage } from '@/pages/admin-panel-users'
@@ -24,10 +26,11 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<RegisterPage />} />
       <Route path="/magic-link" element={<MagicLinkPage />} />
+      <Route path="/admin-login" element={<AdminLoginPage />} />
       <Route
         path="/admin-panel"
         element={
-          <PrivateRoute requiredRole="ADMIN">
+          <PrivateRoute requiredRole={['ADMIN', 'SUPER_ADMIN']}>
             <AdminLayout />
           </PrivateRoute>
         }
@@ -36,12 +39,20 @@ function AppRoutes() {
         <Route path="tasks" element={<AdminTasksPage />} />
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="profile" element={<AdminProfilePage />} />
+        <Route
+          path="admins"
+          element={
+            <PrivateRoute requiredRole={['SUPER_ADMIN']}>
+              <AdminManagementPage />
+            </PrivateRoute>
+          }
+        />
         <Route path="users/reviews/:userId" element={<ReviewPage />} />
       </Route>
       <Route
         path="/profile"
         element={
-          <PrivateRoute requiredRole="CANDIDATE">
+          <PrivateRoute requiredRole={['CANDIDATE']}>
             <ProfilePage />
           </PrivateRoute>
         }
@@ -49,7 +60,7 @@ function AppRoutes() {
       <Route
         path="/profile/tasks"
         element={
-          <PrivateRoute requiredRole="CANDIDATE">
+          <PrivateRoute requiredRole={['CANDIDATE']}>
             <TasksPage />
           </PrivateRoute>
         }
@@ -57,7 +68,7 @@ function AppRoutes() {
       <Route
         path="/profile/tasks/:openTaskId"
         element={
-          <PrivateRoute requiredRole="CANDIDATE">
+          <PrivateRoute requiredRole={['CANDIDATE']}>
             <TaskDetailPage />
           </PrivateRoute>
         }

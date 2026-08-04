@@ -15,7 +15,6 @@ const fillValidForm = (result: ReturnType<typeof renderAdminForm>['result']) => 
     result.current.setEmail(' ADMIN@EXAMPLE.COM ')
     result.current.setFirstName(' Иван ')
     result.current.setLastName(' Иванов ')
-    result.current.setPassword('password')
   })
 }
 
@@ -62,14 +61,12 @@ describe('useCreateAdminForm', () => {
       email: 'admin@example.com',
       firstName: 'Иван',
       lastName: 'Иванов',
-      password: 'password',
     })
     expect(onSuccess).toHaveBeenCalledWith(createdAdminFixture)
     expect(onClose).toHaveBeenCalledOnce()
     expect(result.current.email).toBe('')
     expect(result.current.firstName).toBe('')
     expect(result.current.lastName).toBe('')
-    expect(result.current.password).toBe('')
   })
 
   it('показывает понятную ошибку при конфликте email', async () => {

@@ -13,7 +13,7 @@ export function RegisterPage() {
   const effectiveUser = user ?? data ?? null
 
   if (effectiveUser?.status === 'COMPLETED') {
-    if (effectiveUser.role === 'ADMIN') {
+    if (effectiveUser.role === 'ADMIN' || effectiveUser.role === 'SUPER_ADMIN') {
       return <Navigate to="/admin-panel" replace />
     } else {
       return <Navigate to="/profile" replace />
