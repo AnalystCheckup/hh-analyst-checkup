@@ -21,13 +21,11 @@ export function CreateAdminModal({ isOpen, onClose, onCreated }: CreateAdminModa
     email,
     firstName,
     lastName,
-    password,
     error,
     isSubmitting,
     setEmail,
     setFirstName,
     setLastName,
-    setPassword,
     handleSubmit,
   } = useCreateAdminForm({ onClose, onSuccess: onCreated })
 
@@ -36,13 +34,11 @@ export function CreateAdminModal({ isOpen, onClose, onCreated }: CreateAdminModa
       email={email}
       firstName={firstName}
       lastName={lastName}
-      password={password}
       error={error}
       isSubmitting={isSubmitting}
       setEmail={setEmail}
       setFirstName={setFirstName}
       setLastName={setLastName}
-      setPassword={setPassword}
     />
   )
 

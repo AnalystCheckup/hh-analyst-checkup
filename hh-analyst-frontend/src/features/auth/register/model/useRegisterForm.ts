@@ -19,23 +19,12 @@ export function useRegisterForm() {
   const [withoutMiddleName, setWithoutMiddleName] = useState<boolean>(false)
 
   const [error, setError] = useState<string | null>(null)
+  const [confirmationValues, setConfirmationValues] = useState<RegisterFormValues | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const navigate = useNavigate()
 
-  const submit = async (): Promise<void> => {
-    const values: RegisterFormValues = normalizeRegisterValues({
-      name,
-      surname,
-      middleName: withoutMiddleName ? null : middleName,
-    })
-    const validationError: string | null = getRegisterValidationError(values)
-
-    if (validationError) {
-      setError(validationError)
-      return
-    }
-
+  const submitConfirmedValues = async (values: RegisterFormValues): Promise<void> => {
     setError(null)
     setIsSubmitting(true)
 
@@ -51,11 +40,42 @@ export function useRegisterForm() {
       setError('Не удалось сохранить данные. Попробуйте ещё раз.')
     } finally {
       setIsSubmitting(false)
+      setConfirmationValues(null)
+    }
+  }
+
+  const submit = (): void => {
+    const values: RegisterFormValues = normalizeRegisterValues({
+      name,
+      surname,
+      middleName: withoutMiddleName ? null : middleName,
+    })
+    const validationError: string | null = getRegisterValidationError(values)
+
+    if (validationError) {
+      setError(validationError)
+      return
+    }
+
+    setError(null)
+    setConfirmationValues(values)
+  }
+
+  const confirmSubmit = (): void => {
+    if (confirmationValues) {
+      void submitConfirmedValues(confirmationValues)
+    }
+  }
+
+  const cancelSubmit = (): void => {
+    if (!isSubmitting) {
+      setConfirmationValues(null)
     }
   }
 
   return {
     error,
+    confirmationValues,
     isSubmitting,
     name,
     setName,
@@ -63,6 +83,8 @@ export function useRegisterForm() {
     middleName,
     setMiddleName,
     submit,
+    confirmSubmit,
+    cancelSubmit,
     surname,
     withoutMiddleName,
     setWithoutMiddleName,

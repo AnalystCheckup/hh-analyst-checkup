@@ -26,15 +26,6 @@ export function validateCreateAdmin(values: CreateAdminRequest): string | null {
   if (firstName.length > MAX_ADMIN_FIELD_LENGTH || lastName.length > MAX_ADMIN_FIELD_LENGTH) {
     return 'Имя и фамилия не должны превышать 255 символов'
   }
-  if (!values.password) {
-    return 'Введите пароль'
-  }
-  if (
-    values.password.length < MIN_ADMIN_PASSWORD_LENGTH ||
-    values.password.length > MAX_ADMIN_PASSWORD_LENGTH
-  ) {
-    return 'Пароль должен содержать от 8 до 64 символов'
-  }
 
   return null
 }

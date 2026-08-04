@@ -269,7 +269,6 @@ test.describe('Admin Users', () => {
       .fill(createdAdminFixture.email)
     await dialog.getByRole('textbox', { name: 'Имя' }).fill('Анна')
     await dialog.getByRole('textbox', { name: 'Фамилия' }).fill('Смирнова')
-    await dialog.getByRole('textbox', { name: 'Пароль' }).fill('password')
     await dialog.getByRole('button', { name: 'Добавить администратора' }).click()
 
     await expect
@@ -278,7 +277,6 @@ test.describe('Admin Users', () => {
         email: createdAdminFixture.email,
         firstName: 'Анна',
         lastName: 'Смирнова',
-        password: 'password',
       })
     await expect(dialog).toBeHidden()
     await expect(page.getByText(candidateFixture.email)).toBeVisible()

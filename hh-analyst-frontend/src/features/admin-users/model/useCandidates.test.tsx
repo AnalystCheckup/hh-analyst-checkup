@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { server } from '@tests/msw/server'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { candidateFixture, candidatesFixture } from '../testing/fixtures'
 import { createGetCandidatesHandler } from '../testing/handlers'
@@ -11,12 +11,21 @@ import { useCandidates } from './useCandidates'
 
 import { toId } from '@/shared/types/ids'
 
+vi.mock('../api/admins', () => ({
+  disableCandidate: vi.fn(),
+}))
+
+import { disableCandidate } from '../api/admins'
+
+const mockDisableCandidate = vi.mocked(disableCandidate)
+
 const wrapper = ({ children }: { children: ReactNode }) => {
   return <MemoryRouter>{children}</MemoryRouter>
 }
 
 describe('useCandidates', () => {
   beforeEach(() => {
+    mockDisableCandidate.mockResolvedValue(undefined)
     server.use(createGetCandidatesHandler(candidatesFixture))
   })
 
@@ -83,5 +92,20 @@ describe('useCandidates', () => {
     })
 
     expect(result.current.candidates).toEqual([candidateFixture])
+  })
+
+  it('отключает кандидата и убирает его из списка', async () => {
+    const { result } = renderHook(() => useCandidates(), { wrapper })
+
+    await waitFor(() => {
+      expect(result.current.candidates).toEqual(candidatesFixture)
+    })
+
+    await act(async () => {
+      await result.current.handleCandidateDisable(candidateFixture.userId)
+    })
+
+    expect(mockDisableCandidate).toHaveBeenCalledWith(candidateFixture.userId)
+    expect(result.current.candidates).toEqual([candidatesFixture[1]])
   })
 })

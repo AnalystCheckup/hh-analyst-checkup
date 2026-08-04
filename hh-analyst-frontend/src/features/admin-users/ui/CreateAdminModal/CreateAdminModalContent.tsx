@@ -4,26 +4,22 @@ type CreateAdminContentProps = {
   email: string
   firstName: string
   lastName: string
-  password: string
   error: string | null
   isSubmitting: boolean
   setEmail: (value: string) => void
   setFirstName: (value: string) => void
   setLastName: (value: string) => void
-  setPassword: (value: string) => void
 }
 
 export function CreateAdminContent({
   email,
   firstName,
   lastName,
-  password,
   error,
   isSubmitting,
   setEmail,
   setFirstName,
   setLastName,
-  setPassword,
 }: CreateAdminContentProps) {
   return (
     <Flex direction="column" gap={24} className="create-admin-modal">
@@ -58,19 +54,6 @@ export function CreateAdminContent({
             autoComplete="family-name"
           />
         </Flex>
-        <Input
-          type="password"
-          value={password}
-          onChange={setPassword}
-          placeholder="Пароль"
-          elevatePlaceholder
-          size="large"
-          disabled={isSubmitting}
-          autoComplete="new-password"
-        />
-        <Text typography="label-2-regular" style="secondary">
-          От 8 до 64 символов
-        </Text>
       </Flex>
 
       <Box className="create-admin-modal__error" aria-live="polite">

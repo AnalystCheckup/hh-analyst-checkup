@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Flex, useBreakpoint } from '@hh.ru/magritte-ui'
+import { Box, Flex, useBreakpoint } from '@hh.ru/magritte-ui'
 
 import { getActiveTaskFiltersCount } from '../../lib/taskFilters'
 import {
@@ -18,6 +18,11 @@ import { TasksList } from '../TasksList'
 import { TaskTypeTabs } from '../TaskTypeTabs'
 import { TestTaskDetailsModal } from '../TestTaskDetails'
 
+import { FIRST_PAGE, parsePageParam, usePagination } from '@/shared/lib/pagination'
+import { Pagination } from '@/shared/ui/Pagination'
+
+const PAGE_SIZE = 10
+
 const withTaskFilterTitle = <T extends TaskFilters>(filters: T, title: string | undefined): T => {
   const nextFilters = { ...filters }
 
@@ -32,14 +37,17 @@ const withTaskFilterTitle = <T extends TaskFilters>(filters: T, title: string | 
 
 export function AdminPanel() {
   const [searchParams, setSearchParams] = useSearchParams()
+
   const urlFilters = useMemo(() => getTaskFiltersFromSearchParams(searchParams), [searchParams])
   const taskType = urlFilters.type
+  const page = parsePageParam(searchParams.get('page')) ?? FIRST_PAGE
+  const activeFilters = urlFilters
+
   const [query, setQuery] = useState(urlFilters.title ?? '')
   const [filtersByType, setFiltersByType] = useState<Record<Type, TaskFilters>>(() => ({
     OPEN: urlFilters.type === 'OPEN' ? urlFilters : { type: 'OPEN' },
     MCQ: urlFilters.type === 'MCQ' ? urlFilters : { type: 'MCQ' },
   }))
-  const activeFilters = urlFilters
 
   const isMobile = useBreakpoint().isMobile
 
@@ -57,6 +65,7 @@ export function AdminPanel() {
     addTestTask,
     applyTestTaskUpdate,
   } = useAdminTasks(taskType, activeFilters)
+
   const {
     isCreateOpen,
     createTaskType,
@@ -71,36 +80,71 @@ export function AdminPanel() {
     closeTask,
   } = useAdminTaskModals()
 
+  const handlePageChange = useCallback(
+    (nextPage: number): void => {
+      setSearchParams((currentSearchParams) => {
+        const nextSearchParams = new URLSearchParams(currentSearchParams)
+
+        nextSearchParams.set('page', nextPage.toString())
+
+        return nextSearchParams
+      })
+    },
+    [setSearchParams],
+  )
+
+  const {
+    currentPage,
+    pageCount,
+    hasPagination,
+    items: paginatedTasks,
+    goToPreviousPage,
+    goToNextPage,
+  } = usePagination({
+    items: tasks,
+    page,
+    pageSize: PAGE_SIZE,
+    onPageChange: handlePageChange,
+  })
+
   const handleApplyFilters = (filters: TaskFilters): void => {
     const nextFilters = withTaskFilterTitle(filters, activeFilters.title)
+    const nextSearchParams = setTaskFiltersToSearchParams(searchParams, nextFilters)
 
     setFiltersByType((currentFilters) => ({
       ...currentFilters,
       [filters.type]: nextFilters,
     }))
-    setSearchParams(setTaskFiltersToSearchParams(searchParams, nextFilters))
+
+    nextSearchParams.set('page', FIRST_PAGE.toString())
+    setSearchParams(nextSearchParams)
   }
 
   const handleSearch = (): void => {
     const title = query.trim() || undefined
-
     const nextFilters = withTaskFilterTitle(activeFilters, title)
+    const nextSearchParams = setTaskFiltersToSearchParams(searchParams, nextFilters)
 
     setFiltersByType((currentFilters) => ({
       ...currentFilters,
       [taskType]: nextFilters,
     }))
-    setSearchParams(setTaskFiltersToSearchParams(searchParams, nextFilters))
+
+    nextSearchParams.set('page', FIRST_PAGE.toString())
+    setSearchParams(nextSearchParams)
   }
 
   const handleTaskTypeChange = (nextTaskType: Type): void => {
     const nextFilters = filtersByType[nextTaskType]
+    const nextSearchParams = setTaskFiltersToSearchParams(searchParams, nextFilters)
 
     setFiltersByType((currentFilters) => ({
       ...currentFilters,
       [taskType]: activeFilters,
     }))
-    setSearchParams(setTaskFiltersToSearchParams(searchParams, nextFilters))
+
+    nextSearchParams.set('page', FIRST_PAGE.toString())
+    setSearchParams(nextSearchParams)
     setQuery(nextFilters.title ?? '')
   }
 
@@ -108,6 +152,7 @@ export function AdminPanel() {
     <Flex direction="column" grow={1} px={!isMobile ? 60 : 15} py={50} gap={40}>
       <Flex direction="column" gap={20}>
         <TaskTypeTabs value={taskType} onChange={handleTaskTypeChange} />
+
         <SearchPanel
           query={query}
           onQueryChange={setQuery}
@@ -117,7 +162,20 @@ export function AdminPanel() {
           onSearch={handleSearch}
         />
       </Flex>
-      <TasksList tasks={tasks} chooseTask={openTask} isLoading={isLoading} />
+
+      <Box>
+        <TasksList tasks={paginatedTasks} chooseTask={openTask} isLoading={isLoading} />
+
+        {!isLoading && hasPagination && (
+          <Pagination
+            currentPage={currentPage}
+            dataQa="pagination-admin-panel"
+            onNextPage={goToNextPage}
+            onPreviousPage={goToPreviousPage}
+            pageCount={pageCount}
+          />
+        )}
+      </Box>
 
       {isFiltersOpen && (
         <FilterModal

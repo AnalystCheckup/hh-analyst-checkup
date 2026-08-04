@@ -8,12 +8,14 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import ru.hh.school.analyst.candidate.dto.UserResponse;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.exception.CandidateDisableException;
+import ru.hh.school.analyst.candidate.exception.CandidateNameLockedException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
@@ -70,6 +72,10 @@ public class UserService implements UserDetailsService {
     @Transactional
     public void updateProfile(String email, String firstName, String lastName, String middleName, String password, LocalDate birthDate, Long universityId) {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(email));
+
+        if (user.getRole() == Role.CANDIDATE && isNameChanged(user, firstName, lastName)) {
+            throw new CandidateNameLockedException("First name and last name cannot be changed once set");
+        }
 
         user.setFirstName(firstName);
         user.setLastName(lastName);
@@ -147,6 +153,11 @@ public class UserService implements UserDetailsService {
         }
 
         return universityRepository.findById(universityId).map(University::getName).orElse(null);
+    }
+
+    private boolean isNameChanged(User user, String firstName, String lastName) {
+        return StringUtils.hasText(user.getFirstName()) && StringUtils.hasText(user.getLastName())
+            && (!user.getFirstName().equals(firstName) || !user.getLastName().equals(lastName));
     }
 
     private String normalizeNullableText(String value) {

@@ -1,0 +1,67 @@
+.admin-login-form {
+  border: 2px solid var(--magritte-color-stroke-neutral-v24-7-0);
+  border-radius: 8px;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 650px !important;
+  padding: clamp(24px, 4vw, 40px);
+
+  img {
+    width: clamp(64px, 10vw, 88px);
+    height: clamp(64px, 10vw, 88px);
+  }
+
+  h1 {
+    margin-top: clamp(24px, 5vw, 42px);
+    margin-bottom: clamp(18px, 3vw, 24px);
+  }
+
+  &__title {
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  &__input {
+    width: 100%;
+  }
+
+  &__error {
+    min-height: 24px;
+    overflow: hidden;
+  }
+}
+
+.screen-admin-login {
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 100vh !important;
+  padding: clamp(16px, 3vw, 30px);
+
+  &__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  &__footer {
+    text-align: center;
+  }
+}
+
+@media (max-width: $tablet-screen) {
+  .admin-login-form {
+    padding: 20px;
+
+    h1 {
+      margin-top: 24px;
+    }
+
+    &__title {
+      font-size: clamp(24px, 7vw, 34px);
+    }
+  }
+}

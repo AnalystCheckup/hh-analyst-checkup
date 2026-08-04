@@ -1,14 +1,21 @@
 import { type RefObject, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { ActionList, Button, Flex, useBreakpoint } from '@hh.ru/magritte-ui'
+import { ActionList, Button, Flex } from '@hh.ru/magritte-ui'
 import { BarsOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
-import { adminMenuItems, getAdminMenuItemPath } from './adminMenuItems'
+import { getAdminMenuItemPath, getAdminMenuItems } from './adminMenuItems'
 
-export function AdminMenu() {
+import { useAppSelector } from '@/app/store'
+import { selectSessionUser } from '@/entities/session'
+
+type AdminMenuProps = {
+  compact?: boolean
+}
+
+export function AdminMenu({ compact = false }: AdminMenuProps) {
   const navigate = useNavigate()
   const location = useLocation()
-  const isMobile = useBreakpoint().isMobile
+  const role = useAppSelector(selectSessionUser)?.role
   const [isOpen, setIsOpen] = useState(false)
   const activatorElementRef = useRef<HTMLDivElement>(null)
   const activatorRef = activatorElementRef as unknown as RefObject<HTMLElement>
@@ -22,7 +29,7 @@ export function AdminMenu() {
     <div ref={activatorElementRef}>
       <Button
         mode="primary"
-        size={isMobile ? 'small' : 'medium'}
+        size={compact ? 'small' : 'medium'}
         aria-label="Меню администратора"
         hideLabel
         icon={<BarsOutlinedSize24 />}
@@ -44,7 +51,7 @@ export function AdminMenu() {
         }}
       >
         <Flex direction="column" gap={8} className="header-menu">
-          {adminMenuItems.map((item) => (
+          {getAdminMenuItems(role).map((item) => (
             <Button
               key={item.path}
               mode={item.view === 'profile' ? 'primary' : 'tertiary'}

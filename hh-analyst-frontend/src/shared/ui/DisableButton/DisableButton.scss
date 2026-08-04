@@ -1,0 +1,95 @@
+.disable-button {
+  --disable-button-collapsed-width: 32px;
+  --disable-button-expanded-width: 128px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: var(--disable-button-collapsed-width);
+  min-width: var(--disable-button-collapsed-width);
+  max-width: var(--disable-button-collapsed-width);
+  height: 32px;
+  padding: 0 7px;
+  overflow: hidden;
+  color: var(--magritte-color-icon-secondary, #6f7785);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  background: var(--magritte-color-background-secondary, #f4f6fb);
+  border: 1px solid var(--magritte-color-stroke-phantom-v24-7-0, #dcdfe5);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    max-width 0.18s ease,
+    width 0.18s ease,
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    opacity 0.18s ease;
+
+  &:hover,
+  &:focus-visible {
+    width: var(--disable-button-expanded-width);
+    max-width: var(--disable-button-expanded-width);
+    padding-left: 12px;
+    padding-right: 8px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--magritte-color-stroke-accent, #1785e5);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: var(--magritte-color-icon-tertiary, #a9b0bd);
+    cursor: default;
+    opacity: 0.62;
+  }
+
+  &:disabled:hover,
+  &:disabled:focus-visible {
+    width: var(--disable-button-collapsed-width);
+    max-width: var(--disable-button-collapsed-width);
+  }
+
+  &--available:not(:disabled) {
+    color: var(--magritte-color-icon-negative, #d92121);
+    background: var(--magritte-color-background-negative-secondary, #fff0f0);
+    border-color: var(--magritte-color-stroke-negative, #d92121);
+  }
+
+  &--available:not(:disabled):hover,
+  &--available:not(:disabled):focus-visible {
+    color: var(--magritte-color-text-constant, #fff);
+    background: var(--magritte-color-background-negative, #d92121);
+  }
+
+  &--loading {
+    pointer-events: none;
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex: 0 0 16px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__label {
+    flex: 0 0 auto;
+    margin-right: 8px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  &:hover &__label,
+  &:focus-visible &__label {
+    opacity: 1;
+  }
+
+  &:disabled &__label {
+    opacity: 0;
+  }
+}
