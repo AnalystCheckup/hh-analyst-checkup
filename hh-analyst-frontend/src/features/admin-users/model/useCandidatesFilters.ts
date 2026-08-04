@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { isSortBy, isSortDirection, isStatus } from '../lib/filters'
@@ -19,11 +19,14 @@ export function useCandidatesSearchParams() {
   const sortDirection = isSortDirection(sortDirectionParam) ? sortDirectionParam : 'ASC'
   const page = pageParam ?? FIRST_PAGE
 
-  const params: GetCandidatesParams = {
-    status,
-    sortBy,
-    sortDirection: sortBy ? sortDirection : undefined,
-  }
+  const params: GetCandidatesParams = useMemo(
+    () => ({
+      status,
+      sortBy,
+      sortDirection: sortBy ? sortDirection : undefined,
+    }),
+    [sortBy, sortDirection, status],
+  )
 
   const updateParams = useCallback(
     (nextParams: Partial<CandidatesSearchParams>) => {

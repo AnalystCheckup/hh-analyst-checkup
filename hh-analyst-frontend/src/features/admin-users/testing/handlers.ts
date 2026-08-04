@@ -43,11 +43,21 @@ export const createSetSelectionResultHandler = ({
     return HttpResponse.json(null, { status })
   })
 
+export const createDisableCandidateHandler = ({
+  onRequest,
+  status = 200,
+}: RequestCapture & RequestHandlerOptions<null> = {}) =>
+  http.patch('*/admin/candidates/:candidateId/disable', () => {
+    onRequest?.()
+    return HttpResponse.json(null, { status })
+  })
+
 export const getCandidatesHandler = createGetCandidatesHandler()
 export const sendMagicLinksHandler = createSendMagicLinksHandler()
 export const sendMagicLinksViaFileHandler = createSendMagicLinksViaFileHandler()
 export const createAdminHandler = createCreateAdminHandler()
 export const setSelectionResultHandler = createSetSelectionResultHandler()
+export const disableCandidateHandler = createDisableCandidateHandler()
 
 export const adminUsersHandlers = [
   getCandidatesHandler,
@@ -55,4 +65,5 @@ export const adminUsersHandlers = [
   sendMagicLinksViaFileHandler,
   createAdminHandler,
   setSelectionResultHandler,
+  disableCandidateHandler,
 ]

@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { Box, Button, Flex, Text } from '@hh.ru/magritte-ui'
+import { Box, Button, Flex, Text, useBreakpoint } from '@hh.ru/magritte-ui'
 
 import Logo from '../../assets/hh-logo-red.svg'
 
@@ -15,38 +15,40 @@ type ErrorStateProps = {
 export function ErrorState({ title, description, actionLabel, onAction }: ErrorStateProps) {
   const titleId = useId()
   const descriptionId = useId()
+  const isMobile = useBreakpoint().isMobile
 
   return (
-    <Flex
-      direction="column"
-      align="center"
-      justify="center"
-      height="100vh"
-      className="screen-error-state"
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-    >
-      <Flex p={50} direction="column" minWidth={650} className="main-error-state">
-        <img src={Logo} alt="logo-hh" />
-        <h1 id={titleId}>
-          <Text typography="title-2-semibold">{title}</Text>
-        </h1>
+    <Box className="screen-error-state" aria-labelledby={titleId} aria-describedby={descriptionId}>
+      <Box className="screen-error-state__content">
+        <Flex direction="column" className="main-error-state">
+          <img src={Logo} alt="logo-hh" />
+          <h1 id={titleId}>
+            <Text
+              typography={isMobile ? 'title-3-semibold' : 'title-2-semibold'}
+              className="main-error-state__title"
+            >
+              {title}
+            </Text>
+          </h1>
 
-        <div id={descriptionId} className="main-error-state__description">
-          <Text style="secondary">{description}</Text>
-        </div>
+          <div id={descriptionId} className="main-error-state__description">
+            <Text style="secondary" className="main-error-state__description-text">
+              {description}
+            </Text>
+          </div>
 
-        {actionLabel ? (
-          <Flex className="main-error-state__action">
-            <Button mode="primary" style="accent" size="medium" onClick={() => void onAction?.()}>
-              {actionLabel}
-            </Button>
-          </Flex>
-        ) : null}
-      </Flex>
+          {actionLabel ? (
+            <Flex className="main-error-state__action">
+              <Button mode="primary" style="accent" size="medium" onClick={() => void onAction?.()}>
+                {actionLabel}
+              </Button>
+            </Flex>
+          ) : null}
+        </Flex>
+      </Box>
       <Box className="screen-error-state__footer">
         <Text>© {new Date().getFullYear()} ООО «Хэдхантер»</Text>
       </Box>
-    </Flex>
+    </Box>
   )
 }

@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react'
-import { Box, Button, Checkbox, Flex, Input, Text } from '@hh.ru/magritte-ui'
+import { Box, Button, Checkbox, Flex, Input, Text, useBreakpoint } from '@hh.ru/magritte-ui'
 
 import Logo from '@shared/assets/hh-logo-red.svg'
 
@@ -22,6 +22,8 @@ export function RegisterForm() {
     setWithoutMiddleName,
   } = useRegisterForm()
 
+  const isMobile = useBreakpoint().isMobile
+
   const handleSubmit = () => {
     void submit()
   }
@@ -36,83 +38,84 @@ export function RegisterForm() {
   }
 
   return (
-    <Flex
-      direction="column"
-      align="center"
-      justify="center"
-      height="100vh"
-      className="screen-auth-register"
-    >
-      <Flex p={45} direction="column" width={650} className="main-form-register">
-        <img src={Logo} alt="logo-hh" />
-        <h1>
-          <Text typography="title-2-semibold">Регистрация</Text>
-        </h1>
-        <Flex direction="column" gap={40}>
-          <Flex direction="column" gap={25}>
-            <Input
-              placeholder="Фамилия"
-              value={surname}
-              onChange={setSurname}
-              size="large"
-              elevatePlaceholder
-              clearable
-              className="main-form-register__input"
-            />
-            <Input
-              placeholder="Имя"
-              value={name}
-              size="large"
-              onChange={setName}
-              elevatePlaceholder
-              clearable
-              className="main-form-register__input"
-            />
-            <div className="main-form-register__middle-name-row">
+    <Box className="screen-auth-register">
+      <Box className="screen-auth-register__content">
+        <Flex direction="column" className="main-form-register">
+          <img src={Logo} alt="logo-hh" />
+          <h1>
+            <Text
+              typography={isMobile ? 'title-3-semibold' : 'title-2-semibold'}
+              className="main-form-register__title"
+            >
+              Регистрация
+            </Text>
+          </h1>
+          <Flex direction="column" className="main-form-register__body">
+            <Flex direction="column" className="main-form-register__fields" gap={12}>
               <Input
-                placeholder="Отчество"
-                value={middleName}
-                onChange={setMiddleName}
-                disabled={withoutMiddleName}
+                placeholder="Фамилия"
+                value={surname}
+                onChange={setSurname}
                 size="large"
                 elevatePlaceholder
                 clearable
-                className="main-form-register__input main-form-register__middle-name-input"
+                className="main-form-register__input"
               />
-              <label
-                htmlFor="register-without-middle-name"
-                className="main-form-register__without-middle-name"
-              >
-                <Checkbox
-                  id="register-without-middle-name"
-                  type="checkbox"
-                  checked={withoutMiddleName}
-                  onChange={handleWithoutMiddleNameChange}
+              <Input
+                placeholder="Имя"
+                value={name}
+                size="large"
+                onChange={setName}
+                elevatePlaceholder
+                clearable
+                className="main-form-register__input"
+              />
+              <div className="main-form-register__middle-name-row">
+                <Input
+                  placeholder="Отчество"
+                  value={middleName}
+                  onChange={setMiddleName}
+                  disabled={withoutMiddleName}
+                  size="large"
+                  elevatePlaceholder
+                  clearable
+                  className="main-form-register__input main-form-register__middle-name-input"
                 />
-                <Text typography="label-2-regular">Нет отчества</Text>
-              </label>
-            </div>
+                <label
+                  htmlFor="register-without-middle-name"
+                  className="main-form-register__without-middle-name"
+                >
+                  <Checkbox
+                    id="register-without-middle-name"
+                    type="checkbox"
+                    checked={withoutMiddleName}
+                    onChange={handleWithoutMiddleNameChange}
+                  />
+                  <Text typography="label-2-regular">Нет отчества</Text>
+                </label>
+              </div>
+            </Flex>
+
+            <Box className="main-form-register__error" aria-live="polite">
+              {error ? <Text style="negative">{error}</Text> : <Text>&nbsp;</Text>}
+            </Box>
+
+            <Button
+              mode="primary"
+              style="accent"
+              size="medium"
+              disabled={isSubmitting}
+              loading={isSubmitting}
+              onClick={handleSubmit}
+            >
+              Зарегистрироваться
+            </Button>
           </Flex>
-
-          <Box className="main-form-register__error" aria-live="polite">
-            {error ? <Text style="negative">{error}</Text> : <Text>&nbsp;</Text>}
-          </Box>
-
-          <Button
-            mode="primary"
-            style="accent"
-            size="medium"
-            disabled={isSubmitting}
-            loading={isSubmitting}
-            onClick={handleSubmit}
-          >
-            Зарегистрироваться
-          </Button>
         </Flex>
-      </Flex>
+      </Box>
       <Box className="screen-auth-register__footer">
         <Text>© {new Date().getFullYear()} ООО «Хэдхантер»</Text>
       </Box>
-    </Flex>
+    </Box>
   )
 }
