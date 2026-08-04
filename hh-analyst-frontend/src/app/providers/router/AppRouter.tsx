@@ -15,6 +15,7 @@ import { NotFoundPage } from '@/pages/not-found'
 import { TaskDetailPage } from '@/pages/profile-open-task/TaskDetailPage'
 import { TasksPage } from '@/pages/profile-tasks'
 import { TestIntroPage } from '@/pages/profile-test-intro'
+import { TestRunPage } from '@/pages/profile-test-run'
 import { ReviewPage } from '@/pages/review-page'
 import { UnauthorizedPage } from '@/pages/unauthorized/UnauthorizedPage'
 
@@ -66,6 +67,14 @@ function AppRoutes() {
         element={
           <PrivateRoute requiredRole="CANDIDATE">
             <TestIntroPage />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/profile/tests/:testId/run"
+        element={
+          <PrivateRoute requiredRole="CANDIDATE">
+            <TestRunPage />
           </PrivateRoute>
         }
       />

@@ -1,0 +1,21 @@
+.test-run {
+  &__timer {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border: 1px solid var(--magritte-color-stroke-phantom-v24-7-0);
+    border-radius: 40px;
+  }
+
+  &__body {
+    align-items: flex-start;
+  }
+
+  &__card {
+    flex: 1 1 480px;
+    box-sizing: border-box;
+    border: 2px solid var(--magritte-color-stroke-phantom-v24-7-0);
+    border-radius: 24px;
+    padding: 24px 32px;
+  }
+}
