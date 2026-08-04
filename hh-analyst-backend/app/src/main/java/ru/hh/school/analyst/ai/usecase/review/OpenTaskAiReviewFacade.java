@@ -48,7 +48,7 @@ public class OpenTaskAiReviewFacade {
    * @throws OpenTaskAnswerNotFoundException если ответа с таким идентификатором нет
    */
   public AiReviewOutcome reviewOrGetExisting(Long answerId) {
-    Optional<AiReviewOutcome> existing = findExisting(answerId);
+    Optional<AiReviewOutcome.Completed> existing = findExisting(answerId);
     if (existing.isPresent()) {
       return existing.get();
     }
@@ -72,7 +72,7 @@ public class OpenTaskAiReviewFacade {
     return outcome;
   }
 
-  public Optional<AiReviewOutcome> findExisting(Long answerId) {
+  public Optional<AiReviewOutcome.Completed> findExisting(Long answerId) {
     return recorder.findFor(answerId).map(mapper::toOutcome);
   }
 }
