@@ -180,14 +180,14 @@ public class GlobalExceptionHandler {
       HttpServletRequest request
   ) {
     ErrorResponse response = ErrorResponse.of(
-        HttpStatus.NOT_FOUND.value(),
-        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
         exception.getMessage(),
         request.getRequestURI()
     );
 
     return ResponseEntity
-        .status(HttpStatus.NOT_FOUND)
+        .status(HttpStatus.BAD_REQUEST)
         .body(response);
   }
 
