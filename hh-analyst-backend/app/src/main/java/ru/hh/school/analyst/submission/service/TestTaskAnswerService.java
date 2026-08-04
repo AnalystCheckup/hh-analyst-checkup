@@ -64,17 +64,7 @@ public class TestTaskAnswerService {
     TestTask task = assignment.getTestTask();
     validateSelectedOptionsCount(task, request.selectedOptionIds());
 
-    List<TestAnswerOption> foundOptions =
-        answerOptionRepository.findAllByTaskIdAndIdInAndDeletedAtIsNull(
-            task.getId(),
-            request.selectedOptionIds()
-        );
-
-    if (foundOptions.size() != request.selectedOptionIds().size()) {
-      throw new TestAnswerOptionNotFoundException("One or more selected answer options do not exist or do not belong to the test task");
-    }
-
-    Set<TestAnswerOption> selectedOptions = new HashSet<>(foundOptions);
+    Set<TestAnswerOption> selectedOptions = findSelectedOptions(task, request.selectedOptionIds());
 
     TestTaskAnswer answer = answerRepository
         .findByTestTaskAssignmentId(assignment.getId())
@@ -110,5 +100,19 @@ public class TestTaskAnswerService {
     if (task.isMultiple() && selectedOptionIds.isEmpty()) {
       throw new BusinessRuleSubmissionViolationException("At least one answer option must be selected for a multiple-choice task");
     }
+  }
+
+  private Set<TestAnswerOption> findSelectedOptions(TestTask task, Set<Long> selectedOptionIds) {
+    List<TestAnswerOption> foundOptions =
+        answerOptionRepository.findAllByTaskIdAndIdInAndDeletedAtIsNull(
+            task.getId(),
+            selectedOptionIds
+        );
+
+    if (foundOptions.size() != selectedOptionIds.size()) {
+      throw new TestAnswerOptionNotFoundException("One or more selected answer options do not exist or do not belong to the test task");
+    }
+
+    return new HashSet<>(foundOptions);
   }
 }

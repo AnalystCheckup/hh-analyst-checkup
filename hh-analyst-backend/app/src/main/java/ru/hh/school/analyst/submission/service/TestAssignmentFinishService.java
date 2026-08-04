@@ -7,7 +7,6 @@ import ru.hh.school.analyst.assignment.entity.TestAssignmentStatus;
 import ru.hh.school.analyst.assignment.entity.TestTaskAssignment;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
 import ru.hh.school.analyst.assignment.repository.TestAssignmentRepository;
-import ru.hh.school.analyst.assignment.repository.TestAssignmentTaskRepository;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.submission.entity.TestTaskAnswer;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
@@ -16,20 +15,20 @@ import ru.hh.school.analyst.submission.repository.TestTaskAnswerRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 public class TestAssignmentFinishService {
 
+  private static final List<TestAssignmentStatus> ACTIVE_STATUSES = List.of(TestAssignmentStatus.ASSIGNED, TestAssignmentStatus.IN_PROGRESS);
   private final TestAssignmentRepository testAssignmentRepository;
-  private final TestAssignmentTaskRepository taskAssignmentRepository;
   private final TestTaskAnswerRepository answerRepository;
   private final UserRepository userRepository;
 
-  public TestAssignmentFinishService(TestAssignmentRepository testAssignmentRepository, TestAssignmentTaskRepository taskAssignmentRepository, TestTaskAnswerRepository answerRepository, UserRepository userRepository) {
+  public TestAssignmentFinishService(TestAssignmentRepository testAssignmentRepository, TestTaskAnswerRepository answerRepository, UserRepository userRepository) {
     this.testAssignmentRepository = testAssignmentRepository;
-    this.taskAssignmentRepository = taskAssignmentRepository;
     this.answerRepository = answerRepository;
     this.userRepository = userRepository;
   }
@@ -51,9 +50,9 @@ public class TestAssignmentFinishService {
     }
 
     if (isExpired(assignment)) {
-      createMissingAnswersWithZeroScore(assignment.getId());
+      createMissingAnswersWithZeroScore(assignment);
     } else {
-      validateAllQuestionsAnswered(assignment.getId());
+      validateAllQuestionsAnswered(assignment);
     }
 
     assignment.finish();
@@ -65,63 +64,57 @@ public class TestAssignmentFinishService {
     Long userId = testAssignmentRepository
         .findAccountUserIdById(testAssignmentId)
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(testAssignmentId));
-
     userRepository.acquireLock(userId);
 
     TestAssignment assignment = testAssignmentRepository
-        .findById(testAssignmentId)
+        .findByIdWithTasks(testAssignmentId)
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(testAssignmentId));
 
     if (assignment.getStatus() != TestAssignmentStatus.IN_PROGRESS || !isExpired(assignment)) {
       return false;
     }
 
-    createMissingAnswersWithZeroScore(testAssignmentId);
+    createMissingAnswersWithZeroScore(assignment);
     assignment.finish();
 
     return true;
   }
 
-  private void validateAllQuestionsAnswered(Long testAssignmentId) {
-    List<TestTaskAssignment> tasks = taskAssignmentRepository.findAllByTestAssignmentId(testAssignmentId);
 
-    Map<Long, TestTaskAnswer> answersByTaskAssignment =
-        answerRepository.findAllByTestTaskAssignmentTestAssignmentId(testAssignmentId)
-            .stream()
-            .collect(Collectors.toMap(
-                answer -> answer.getTestTaskAssignment().getId(),
-                Function.identity()
-            ));
+  @Transactional
+  public Optional<Long> finishByDeadline(Long candidateId) {
+    userRepository.acquireLock(candidateId);
 
-    boolean hasMissingAnswer = tasks.stream()
-        .anyMatch(task -> {
-          TestTaskAnswer answer = answersByTaskAssignment.get(task.getId());
-          return answer == null || answer.getSelectedOptions().isEmpty();
-        });
+    Optional<TestAssignment> assignmentOptional = testAssignmentRepository.findByAccountUserIdAndStatusIn(
+        candidateId,
+        ACTIVE_STATUSES
+    );
 
-    if (hasMissingAnswer) {
-      throw new BusinessRuleSubmissionViolationException("Every test task must have an answer before submission");
+    if (assignmentOptional.isEmpty()) {
+      return Optional.empty();
     }
+
+    TestAssignment assignment = assignmentOptional.get();
+    Instant commonDeadline = assignment.getAccountUser().getTokenExpiresAt();
+
+    if (commonDeadline == null || commonDeadline.isAfter(Instant.now())) {
+      return Optional.empty();
+    }
+
+    createMissingAnswersWithZeroScore(assignment);
+    assignment.finish();
+
+    return Optional.of(assignment.getId());
   }
 
-  private void createMissingAnswersWithZeroScore(Long testAssignmentId) {
-    List<TestTaskAssignment> tasks = taskAssignmentRepository.findAllByTestAssignmentId(testAssignmentId);
+  private void createMissingAnswersWithZeroScore(TestAssignment assignment) {
+    Map<Long, TestTaskAnswer> existingAnswers = getAnswersByTaskAssignment(assignment.getId());
 
-    Map<Long, TestTaskAnswer> existingAnswers =
-        answerRepository.findAllByTestTaskAssignmentTestAssignmentId(testAssignmentId)
-            .stream()
-            .collect(Collectors.toMap(
-                answer -> answer.getTestTaskAssignment().getId(),
-                Function.identity()
-            ));
-
-    List<TestTaskAnswer> missingAnswers = tasks.stream()
-        .filter(task -> !existingAnswers.containsKey(task.getId()))
-        .map(task -> {
-          TestTaskAnswer answer = new TestTaskAnswer(task);
-          answer.assignScore(0);
-          return answer;
-        })
+    List<TestTaskAnswer> missingAnswers = assignment.getTasks().stream()
+        .filter(task ->
+                !existingAnswers.containsKey(task.getId())
+        )
+        .map(this::createEmptyAnswerWithZeroScore)
         .toList();
 
     answerRepository.saveAll(missingAnswers);
@@ -130,6 +123,36 @@ public class TestAssignmentFinishService {
         .filter(answer -> answer.getSelectedOptions().isEmpty())
         .filter(answer -> answer.getScore() == null)
         .forEach(answer -> answer.assignScore(0));
+  }
+
+  private Map<Long, TestTaskAnswer> getAnswersByTaskAssignment(Long testAssignmentId) {
+    return answerRepository.findAllByTestTaskAssignmentTestAssignmentId(testAssignmentId)
+        .stream()
+        .collect(Collectors.toMap(
+            answer ->
+                answer.getTestTaskAssignment().getId(),
+            Function.identity()
+        ));
+  }
+
+  private TestTaskAnswer createEmptyAnswerWithZeroScore(TestTaskAssignment taskAssignment) {
+    TestTaskAnswer answer = new TestTaskAnswer(taskAssignment);
+    answer.assignScore(0);
+    return answer;
+  }
+
+  private void validateAllQuestionsAnswered(TestAssignment assignment) {
+    Map<Long, TestTaskAnswer> answersByTaskAssignment = getAnswersByTaskAssignment(assignment.getId());
+
+    boolean hasMissingAnswer = assignment.getTasks().stream()
+        .anyMatch(taskAssignment -> {
+          TestTaskAnswer answer = answersByTaskAssignment.get(taskAssignment.getId());
+          return answer == null || answer.getSelectedOptions().isEmpty();
+        });
+
+    if (hasMissingAnswer) {
+      throw new BusinessRuleSubmissionViolationException("Every test task must have an answer before submission");
+    }
   }
 
   private boolean isExpired(TestAssignment assignment) {

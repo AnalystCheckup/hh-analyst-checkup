@@ -34,6 +34,10 @@ public class TestAssignmentSubmissionService {
     }
   }
 
+  public void submitByDeadline(Long candidateId) {
+    finishService.finishByDeadline(candidateId).ifPresent(this::checkAnswers);
+  }
+
   private void checkAnswers(Long testAssignmentId) {
     TestAssignmentChecker checker = checkerProvider.getIfAvailable();
 

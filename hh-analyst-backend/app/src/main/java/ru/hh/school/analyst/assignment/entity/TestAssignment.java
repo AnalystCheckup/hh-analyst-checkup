@@ -62,9 +62,9 @@ public class TestAssignment {
     this.status = TestAssignmentStatus.FINISHED;
   }
 
-  public void start() {
-    this.startedAt = Instant.now();
-    this.expiresAt = Instant.now().plusSeconds(durationMinutes * 60);
+  public void start(Instant startedAt, Instant expiresAt) {
+    this.startedAt = startedAt;
+    this.expiresAt = expiresAt;
     this.status = TestAssignmentStatus.IN_PROGRESS;
   }
 
