@@ -11,8 +11,13 @@
   }
 
   &__university,
-  &__form-error {
+  &__form-error,
+  &__locked-name {
     grid-column: 1 / -1;
+  }
+
+  &__locked-name {
+    min-height: 44px;
   }
 
   @media (width >= 1280px) {
@@ -28,12 +33,16 @@
   }
 
   @media (width <= 767px) {
+    height: 550px !important;
+    overflow-y: auto;
+
     &__fields {
       grid-template-columns: minmax(0, 1fr);
     }
 
     &__university,
-    &__form-error {
+    &__form-error,
+    &__locked-name {
       grid-column: auto;
     }
   }
