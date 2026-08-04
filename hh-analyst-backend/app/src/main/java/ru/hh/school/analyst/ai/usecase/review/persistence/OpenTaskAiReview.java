@@ -9,7 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -22,9 +22,12 @@ import java.time.Instant;
 /**
  * Сохранённый вердикт предварительной проверки.
  *
- * <p>Одна запись на ответ: повторной проверки по решению ревьювера не предусмотрено, оценка
- * закрепляется за ответом. Поэтому запись создаётся только после того, как вердикт прошёл
- * выходной гейт — записать «почти получилось» означало бы закрепить мусор без права исправить.
+ * <p>На один ответ приходится несколько записей: администратор может перезапустить проверку, если
+ * сочтёт прошлый вердикт неудачным, и прежние сохраняются — вдруг предыдущая оценка окажется
+ * лучше. Актуальной считается самая свежая по {@code created_at}.
+ *
+ * <p>Запись создаётся только после того, как вердикт прошёл выходной гейт: неудачные попытки в
+ * историю не попадают, иначе она заполнилась бы мусором вместо оценок.
  *
  * <p>Рядом с самим суждением хранятся обстоятельства его получения: провайдер, модель и версия
  * промпта. Без них накопленные оценки нельзя ни сравнивать между собой, ни разделить по моделям
@@ -38,8 +41,8 @@ public class OpenTaskAiReview {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @OneToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "open_task_answer_id", unique = true, nullable = false)
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "open_task_answer_id", nullable = false)
   private OpenTaskAnswer answer;
 
   @Enumerated(EnumType.STRING)

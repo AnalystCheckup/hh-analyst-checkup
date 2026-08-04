@@ -25,7 +25,7 @@ class InputGateTest {
       """;
 
   private static final AiReviewProperties PROPERTIES =
-      new AiReviewProperties(50, 150, 4000, 0.34, 12, 0.67, 0.33);
+      new AiReviewProperties(4000, 0.34, 12, 0.67, 0.33);
 
   private final InputGate gate = new InputGate(new TextNormalizer(), PROPERTIES);
 
@@ -44,9 +44,9 @@ class InputGateTest {
   }
 
   @Test
-  @DisplayName("Без схемы оценивания судить не по чему")
-  void rejectsMissingRubric() {
-    assertThat(rejectionCode(gate.accept(input("коротко", List.of(
+  @DisplayName("Пустая схема оценивания — судить буквально не по чему")
+  void rejectsEmptyRubric() {
+    assertThat(rejectionCode(gate.accept(input("   ", List.of(
         block("solution.pdf", BlockKind.PROSE, longText()))))))
         .isEqualTo(ReviewRejection.NO_RUBRIC.code());
   }
@@ -69,11 +69,12 @@ class InputGateTest {
   }
 
   @Test
-  @DisplayName("Отписка отсеивается до обращения к модели")
-  void rejectsTooShortAnswer() {
-    assertThat(rejectionCode(gate.accept(input(RUBRIC, List.of(
-        block("solution.pdf", BlockKind.PROSE, "Не успел доделать."))))))
-        .isEqualTo(ReviewRejection.TOO_SHORT.code());
+  @DisplayName("Короткий ответ доходит до модели: вердикт нужен и по нему")
+  void acceptsVeryShortAnswer() {
+    GateOutcome<NormalizedReviewInput> outcome = gate.accept(input(RUBRIC, List.of(
+        block("solution.pdf", BlockKind.PROSE, "не"))));
+
+    assertThat(outcome).isInstanceOf(GateOutcome.Accepted.class);
   }
 
   @Test

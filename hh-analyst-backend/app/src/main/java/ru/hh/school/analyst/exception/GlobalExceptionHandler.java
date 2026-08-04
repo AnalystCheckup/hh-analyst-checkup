@@ -12,6 +12,7 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import ru.hh.school.analyst.ai.usecase.review.AiReviewAlreadyRunningException;
 import ru.hh.school.analyst.ai.usecase.review.AiReviewNotPossibleException;
 import ru.hh.school.analyst.ai.usecase.review.AiReviewUnavailableException;
 import ru.hh.school.analyst.ai.usecase.review.controller.AiReviewNotFoundException;
@@ -948,6 +949,24 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  /** Проверка ответа уже идёт: ждать осмысленно, результат появится через секунды. */
+  @ExceptionHandler(AiReviewAlreadyRunningException.class)
+  public ResponseEntity<ErrorResponse> handleAiReviewAlreadyRunning(
+      AiReviewAlreadyRunningException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
         .body(response);
   }
 }

@@ -46,5 +46,4 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 - [AI_MODULE.md](docs/AI_MODULE.md) — модуль предварительной проверки открытых заданий через LLM: описание каждого файла и принятых решений
 - [AI_REVIEW_API.md](docs/AI_REVIEW_API.md) — **для фронтенда**: методы предварительной проверки, поля ответа, коды отказа и что показывать пользователю
-- [TASK_ANSWER_TEXT_EXTRACTION.md](docs/TASK_ANSWER_TEXT_EXTRACTION.md) — задача на извлечение текста из файлов ответов, без неё проверка не работает
 - [TEST_ADMINS.md](docs/TEST_ADMINS.md) — тестовые администраторы

@@ -17,8 +17,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -31,31 +33,61 @@ class OpenTaskAiReviewFacadeTest {
   private final AnswerContentProvider contentProvider = mock(AnswerContentProvider.class);
   private final AiReviewService reviewService = mock(AiReviewService.class);
   private final AiReviewRecorder recorder = mock(AiReviewRecorder.class);
+  private final ReviewInProgressRegistry inProgress = new ReviewInProgressRegistry();
 
-  private final OpenTaskAiReviewFacade facade =
-      new OpenTaskAiReviewFacade(loader, mapper, contentProvider, reviewService, recorder);
+  private final OpenTaskAiReviewFacade facade = new OpenTaskAiReviewFacade(
+      loader, mapper, contentProvider, reviewService, recorder, inProgress);
 
   @Test
-  @DisplayName("Уже проверенный ответ не отправляется в модель повторно")
-  void returnsStoredVerdictWithoutCallingModel() {
-    OpenTaskAiReview stored = mock(OpenTaskAiReview.class);
-    when(recorder.findFor(1L)).thenReturn(Optional.of(stored));
-    when(mapper.toOutcome(stored)).thenReturn(completed());
+  @DisplayName("Проверка запускается заново, даже если вердикт уже есть: это перегенерация")
+  void reviewsAgainWhenVerdictAlreadyExists() {
+    when(loader.load(1L)).thenReturn(Optional.of(input()));
+    when(contentProvider.available()).thenReturn(true);
+    when(reviewService.review(any())).thenReturn(completed());
 
-    AiReviewOutcome outcome = facade.reviewOrGetExisting(1L);
+    facade.review(1L);
 
-    assertThat(outcome).isInstanceOf(AiReviewOutcome.Completed.class);
+    verify(reviewService).review(any());
+    verify(recorder).record(eq(1L), any(AiReviewOutcome.Completed.class));
+  }
+
+  @Test
+  @DisplayName("Вторая проверка того же ответа не запускается, пока идёт первая")
+  void rejectsConcurrentReview() {
+    inProgress.tryAcquire(1L);
+
+    assertThatThrownBy(() -> facade.review(1L))
+        .isInstanceOf(AiReviewAlreadyRunningException.class);
     verify(reviewService, never()).review(any());
-    verify(loader, never()).load(anyLong());
+  }
+
+  @Test
+  @DisplayName("После завершения замок отпускается, следующая проверка проходит")
+  void releasesLockAfterCompletion() {
+    when(loader.load(1L)).thenReturn(Optional.of(input()));
+    when(contentProvider.available()).thenReturn(true);
+    when(reviewService.review(any())).thenReturn(completed());
+
+    facade.review(1L);
+
+    assertThat(inProgress.isInProgress(1L)).isFalse();
+  }
+
+  @Test
+  @DisplayName("Замок отпускается и когда проверка провалилась")
+  void releasesLockAfterFailure() {
+    when(loader.load(1L)).thenThrow(new OpenTaskAnswerNotFoundException(1L));
+
+    assertThatThrownBy(() -> facade.review(1L)).isInstanceOf(OpenTaskAnswerNotFoundException.class);
+    assertThat(inProgress.isInProgress(1L)).isFalse();
   }
 
   @Test
   @DisplayName("Несданный ответ отсеивается до обращения к модели")
   void rejectsDraftAnswer() {
-    when(recorder.findFor(1L)).thenReturn(Optional.empty());
     when(loader.load(1L)).thenReturn(Optional.empty());
 
-    AiReviewOutcome outcome = facade.reviewOrGetExisting(1L);
+    AiReviewOutcome outcome = facade.review(1L);
 
     assertThat(((AiReviewOutcome.Rejected) outcome).reason()).isEqualTo(ReviewRejection.ANSWER_NOT_SUBMITTED);
     verify(reviewService, never()).review(any());
@@ -64,46 +96,37 @@ class OpenTaskAiReviewFacadeTest {
   @Test
   @DisplayName("Пока содержимое файлов недоступно, проверка честно отказывает")
   void rejectsWhenContentUnavailable() {
-    when(recorder.findFor(1L)).thenReturn(Optional.empty());
     when(loader.load(1L)).thenReturn(Optional.of(input()));
     when(contentProvider.available()).thenReturn(false);
 
-    AiReviewOutcome outcome = facade.reviewOrGetExisting(1L);
+    AiReviewOutcome outcome = facade.review(1L);
 
     assertThat(((AiReviewOutcome.Rejected) outcome).reason()).isEqualTo(ReviewRejection.CONTENT_UNAVAILABLE);
     verify(reviewService, never()).review(any());
   }
 
   @Test
-  @DisplayName("Успешный вердикт сохраняется")
-  void recordsSuccessfulVerdict() {
-    when(recorder.findFor(1L)).thenReturn(Optional.empty());
-    when(loader.load(1L)).thenReturn(Optional.of(input()));
-    when(contentProvider.available()).thenReturn(true);
-    when(reviewService.review(any())).thenReturn(completed());
-
-    facade.reviewOrGetExisting(1L);
-
-    verify(recorder).record(eq1L(), any(AiReviewOutcome.Completed.class));
-  }
-
-  @Test
-  @DisplayName("Отказ не сохраняется: оценка закрепляется навсегда, мусор закреплять нельзя")
+  @DisplayName("Отказ в историю не пишется: там должны быть только вердикты")
   void doesNotRecordRejection() {
-    when(recorder.findFor(1L)).thenReturn(Optional.empty());
     when(loader.load(1L)).thenReturn(Optional.of(input()));
     when(contentProvider.available()).thenReturn(true);
     when(reviewService.review(any()))
         .thenReturn(new AiReviewOutcome.Rejected(ReviewRejection.PROVIDERS_EXHAUSTED));
 
-    AiReviewOutcome outcome = facade.reviewOrGetExisting(1L);
+    facade.review(1L);
 
-    assertThat(outcome).isInstanceOf(AiReviewOutcome.Rejected.class);
     verify(recorder, never()).record(anyLong(), any());
   }
 
-  private Long eq1L() {
-    return org.mockito.ArgumentMatchers.eq(1L);
+  @Test
+  @DisplayName("История отдаётся целиком: администратор может вернуться к прежней оценке")
+  void returnsWholeHistory() {
+    OpenTaskAiReview first = mock(OpenTaskAiReview.class);
+    OpenTaskAiReview second = mock(OpenTaskAiReview.class);
+    when(recorder.findHistory(1L)).thenReturn(List.of(second, first));
+    when(mapper.toOutcome(any())).thenReturn(completed());
+
+    assertThat(facade.findHistory(1L)).hasSize(2);
   }
 
   private AiReviewOutcome.Completed completed() {

@@ -106,10 +106,10 @@ class AiConfigBindingTest {
   }
 
   @Test
-  @DisplayName("Пороги проверки и настройки каскада тоже переехали без потерь")
+  @DisplayName("Настройки проверки и каскада переехали без потерь")
   void bindsReviewAndCascadeSettings() {
     runner.run(context -> {
-      assertThat(context.getBean(AiReviewProperties.class).minAnswerLength()).isPositive();
+      assertThat(context.getBean(AiReviewProperties.class).maxAttachmentChars()).isPositive();
       assertThat(context.getBean(AiCascadeProperties.class).maxAttemptsPerProvider()).isPositive();
     });
   }

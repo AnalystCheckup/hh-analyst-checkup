@@ -72,6 +72,11 @@ public class AiReviewService {
           .addKeyValue("provider", completed.metadata().provider())
           .log("ai.review.completed");
 
+      // Соответствие цитат тексту вердикт не отклоняет, но замер пишется: только по нему
+      // можно будет узнать, сочиняют ли модели, когда накопится статистика.
+      validatorFactory.evidenceMeasure()
+          .measure(completed.value(), normalized.normalizedAnswerText(), answerId);
+
       return new AiReviewOutcome.Completed(
           completed.value(), completed.metadata(), promptFactory.promptVersion(), normalized.maxScore());
     }

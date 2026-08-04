@@ -1,11 +1,14 @@
 package ru.hh.school.analyst.ai.usecase.review;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.hh.school.analyst.ai.usecase.review.dto.AiReviewOutcome;
 import ru.hh.school.analyst.ai.usecase.review.dto.ReviewInput;
 import ru.hh.school.analyst.ai.usecase.review.dto.ReviewRejection;
 import ru.hh.school.analyst.ai.usecase.review.persistence.AiReviewRecorder;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -18,44 +21,66 @@ import java.util.Optional;
 @Service
 public class OpenTaskAiReviewFacade {
 
+  private static final Logger logger = LoggerFactory.getLogger(OpenTaskAiReviewFacade.class);
+
   private final ReviewInputLoader inputLoader;
   private final AiReviewMapper mapper;
   private final AnswerContentProvider contentProvider;
   private final AiReviewService reviewService;
   private final AiReviewRecorder recorder;
+  private final ReviewInProgressRegistry inProgress;
 
   public OpenTaskAiReviewFacade(
       ReviewInputLoader inputLoader,
       AiReviewMapper mapper,
       AnswerContentProvider contentProvider,
       AiReviewService reviewService,
-      AiReviewRecorder recorder
+      AiReviewRecorder recorder,
+      ReviewInProgressRegistry inProgress
   ) {
     this.inputLoader = inputLoader;
     this.mapper = mapper;
     this.contentProvider = contentProvider;
     this.reviewService = reviewService;
     this.recorder = recorder;
+    this.inProgress = inProgress;
   }
 
   /**
-   * Запускает проверку либо возвращает уже сохранённую.
+   * Выполняет проверку заново, даже если вердикт уже есть.
    *
-   * <p>Повторная проверка не выполняется намеренно: вердикт закрепляется за ответом, а суточные
-   * квоты бесплатных площадок исчисляются сотнями запросов — тратить их на пересчёт того, что уже
-   * посчитано, нельзя.
+   * <p>Прежние вердикты не затираются, а остаются в истории: администратор может решить, что
+   * предыдущая оценка была удачнее, и вернуться к ней.
    *
-   * @throws OpenTaskAnswerNotFoundException если ответа с таким идентификатором нет
+   * @throws OpenTaskAnswerNotFoundException  если ответа с таким идентификатором нет
+   * @throws AiReviewAlreadyRunningException  если проверка этого ответа уже идёт
    */
-  public AiReviewOutcome reviewOrGetExisting(Long answerId) {
-    Optional<AiReviewOutcome.Completed> existing = findExisting(answerId);
-    if (existing.isPresent()) {
-      return existing.get();
+  public AiReviewOutcome review(Long answerId) {
+    if (!inProgress.tryAcquire(answerId)) {
+      logger.atInfo().addKeyValue("answerId", answerId).log("ai.review.already_running");
+      throw new AiReviewAlreadyRunningException(answerId);
     }
 
+    try {
+      return runReview(answerId);
+    } finally {
+      inProgress.release(answerId);
+    }
+  }
+
+  /** Актуальный вердикт — самый свежий из истории. */
+  public Optional<AiReviewOutcome.Completed> findLatest(Long answerId) {
+    return recorder.findLatest(answerId).map(mapper::toOutcome);
+  }
+
+  /** Вся история проверок, свежие первыми. */
+  public List<AiReviewOutcome.Completed> findHistory(Long answerId) {
+    return recorder.findHistory(answerId).stream().map(mapper::toOutcome).toList();
+  }
+
+  private AiReviewOutcome runReview(Long answerId) {
     // Загрузка идёт первой, хотя при недоступном содержимом её результат не понадобится:
-    // именно она отличает несуществующий ответ (404) от всех прочих исходов. Поменять местами
-    // означало бы на любой ошибочный идентификатор отвечать «содержимое недоступно».
+    // именно она отличает несуществующий ответ (404) от всех прочих исходов.
     Optional<ReviewInput> input = inputLoader.load(answerId);
     if (input.isEmpty()) {
       return new AiReviewOutcome.Rejected(ReviewRejection.ANSWER_NOT_SUBMITTED);
@@ -70,9 +95,5 @@ public class OpenTaskAiReviewFacade {
     }
 
     return outcome;
-  }
-
-  public Optional<AiReviewOutcome.Completed> findExisting(Long answerId) {
-    return recorder.findFor(answerId).map(mapper::toOutcome);
   }
 }

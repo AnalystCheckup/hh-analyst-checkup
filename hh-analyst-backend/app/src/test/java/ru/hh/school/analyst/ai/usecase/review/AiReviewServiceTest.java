@@ -37,7 +37,7 @@ class AiReviewServiceTest {
       """;
 
   private static final AiReviewProperties PROPERTIES =
-      new AiReviewProperties(50, 150, 4000, 0.34, 12, 0.67, 0.33);
+      new AiReviewProperties(4000, 0.34, 12, 0.67, 0.33);
 
   private final ProviderCascade cascade = mock(ProviderCascade.class);
 
@@ -70,16 +70,28 @@ class AiReviewServiceTest {
   @Test
   @DisplayName("Отказ входного гейта не доходит до провайдеров: квота не тратится впустую")
   void doesNotCallProvidersWhenInputIsRejected() {
-    AiReviewOutcome outcome = service.review(input(RUBRIC, "Не успел."));
+    AiReviewOutcome outcome = service.review(input("   ", longAnswer()));
 
-    assertThat(((AiReviewOutcome.Rejected) outcome).reason()).isEqualTo(ReviewRejection.TOO_SHORT);
+    assertThat(((AiReviewOutcome.Rejected) outcome).reason()).isEqualTo(ReviewRejection.NO_RUBRIC);
     verify(cascade, never()).execute(any(), any(), anyList());
+  }
+
+  @Test
+  @DisplayName("Ответ из двух букв тоже доходит до модели: вердикт нужен всегда")
+  void reviewsEvenVeryShortAnswer() {
+    when(cascade.execute(any(), any(), anyList())).thenReturn(new CascadeResult.Completed<>(
+        verdict(),
+        new ExecutionMetadata("groq", "openai/gpt-oss-120b", 1, new ChatUsage(100, 50), List.of(), 300)));
+
+    AiReviewOutcome outcome = service.review(input(RUBRIC, "не"));
+
+    assertThat(outcome).isInstanceOf(AiReviewOutcome.Completed.class);
   }
 
   @Test
   @DisplayName("Отсутствие схемы оценивания — неповторяемый отказ, ревьюверу незачем ждать")
   void reportsMissingRubricAsFinal() {
-    AiReviewOutcome outcome = service.review(input("коротко", longAnswer()));
+    AiReviewOutcome outcome = service.review(input("", longAnswer()));
 
     ReviewRejection reason = ((AiReviewOutcome.Rejected) outcome).reason();
     assertThat(reason).isEqualTo(ReviewRejection.NO_RUBRIC);

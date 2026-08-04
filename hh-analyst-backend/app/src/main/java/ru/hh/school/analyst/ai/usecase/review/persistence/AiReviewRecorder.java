@@ -8,6 +8,7 @@ import ru.hh.school.analyst.ai.usecase.review.dto.AiReviewOutcome;
 import ru.hh.school.analyst.submission.repository.OpenTaskAnswerRepository;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -36,9 +37,16 @@ public class AiReviewRecorder {
     this.objectMapper = objectMapper;
   }
 
+  /** Актуальный вердикт: самый свежий из истории проверок этого ответа. */
   @Transactional(readOnly = true)
-  public Optional<OpenTaskAiReview> findFor(Long answerId) {
-    return repository.findByAnswerId(answerId);
+  public Optional<OpenTaskAiReview> findLatest(Long answerId) {
+    return repository.findFirstByAnswerIdOrderByCreatedAtDesc(answerId);
+  }
+
+  /** Вся история, свежие первыми. */
+  @Transactional(readOnly = true)
+  public List<OpenTaskAiReview> findHistory(Long answerId) {
+    return repository.findAllByAnswerIdOrderByCreatedAtDesc(answerId);
   }
 
   @Transactional(readOnly = true)

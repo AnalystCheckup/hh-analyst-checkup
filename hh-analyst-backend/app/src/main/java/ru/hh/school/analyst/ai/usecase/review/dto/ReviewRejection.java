@@ -19,9 +19,8 @@ public enum ReviewRejection {
   EXTRACTION_FAILED("Не удалось прочитать файлы ответа — откройте их вручную", false),
   CONTENT_UNAVAILABLE("Чтение файлов ответа пока недоступно — оцените вручную", false),
   ANSWER_NOT_SUBMITTED("Ответ ещё не сдан: проверять нечего", false),
-  TOO_SHORT("Ответ слишком короткий для автоматической проверки, оцените вручную", false),
   MALFORMED_JSON("Модель вернула неразборчивый ответ", true),
-  SEMANTIC_REJECTED("Ответ модели не прошёл проверку достоверности", true),
+  SEMANTIC_REJECTED("Ответ модели не прошёл проверку согласованности", true),
   PROVIDERS_EXHAUSTED("Сервис проверки перегружен, попробуйте через несколько минут", true);
 
   private final String message;

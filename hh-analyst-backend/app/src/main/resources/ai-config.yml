@@ -4,13 +4,11 @@
 
 app:
   ai:
-    # Пороги проверки. Выставлены умозрительно: реальных ответов на момент настройки не было.
-    # Подлежат калибровке по логам ai.review.* — там пишутся замеренные величины, в том числе
-    # для успешных проверок.
+    # Порогов на длину схемы оценивания и ответа нет намеренно: вердикт должен выдаваться всегда,
+    # даже по ответу из двух букв. Отказ возможен только когда судить физически нечем.
     review:
-      min-rubric-length: ${AI_REVIEW_MIN_RUBRIC_LENGTH:50}
-      min-answer-length: ${AI_REVIEW_MIN_ANSWER_LENGTH:150}
       max-attachment-chars: ${AI_REVIEW_MAX_ATTACHMENT_CHARS:4000}
+      # Ориентир для замера цитат: вердикт не отклоняется, доля ниже помечается в логе.
       min-grounded-ratio: ${AI_REVIEW_MIN_GROUNDED_RATIO:0.34}
       min-quote-length: ${AI_REVIEW_MIN_QUOTE_LENGTH:12}
       weak-score-ceiling: ${AI_REVIEW_WEAK_SCORE_CEILING:0.67}

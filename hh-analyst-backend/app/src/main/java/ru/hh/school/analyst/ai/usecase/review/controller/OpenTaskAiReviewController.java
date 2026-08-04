@@ -18,6 +18,8 @@ import ru.hh.school.analyst.ai.usecase.review.dto.AiReviewResponse;
 import ru.hh.school.analyst.ai.usecase.review.dto.ReviewRejection;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 
+import java.util.List;
+
 @Tag(name = "Open Task AI Review", description = """
     Нейросеть разбирает ответ кандидата по схеме оценивания задания: градация, балл и оценка
     каждого критерия с дословной цитатой из ответа. Решение принимает администратор.
@@ -33,9 +35,9 @@ public class OpenTaskAiReviewController {
     this.facade = facade;
   }
 
-  @Operation(summary = "Запустить предварительную проверку ответа",
-      description = "Повторный запуск вернёт сохранённый вердикт, к модели обращения не будет. "
-          + "Занимает от нескольких секунд до минуты — нужен индикатор ожидания.")
+  @Operation(summary = "Запустить проверку заново",
+      description = "Выполняет новую проверку, даже если вердикт уже есть: прежние остаются "
+          + "в истории. Занимает от нескольких секунд до минуты — нужен индикатор ожидания.")
   @ApiResponse(responseCode = "200", description = "Вердикт получен",
       content = @Content(schema = @Schema(implementation = AiReviewResponse.class)))
   @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
@@ -47,16 +49,20 @@ public class OpenTaskAiReviewController {
   @ApiResponse(responseCode = "422",
       description = "Проверить нельзя, повтор не поможет — оценивать вручную",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "409",
+      description = "Проверка этого ответа уже выполняется — результат появится через несколько секунд",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(responseCode = "503",
       description = "Площадки недоступны или исчерпали квоту — предложить повторить позже",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @PostMapping("/{answerId}")
   public AiReviewResponse review(@PathVariable Long answerId) {
-    return toResponse(facade.reviewOrGetExisting(answerId));
+    return toResponse(facade.review(answerId));
   }
 
-  @Operation(summary = "Получить сохранённую проверку",
-      description = "Результат ранее выполненной проверки, к модели не обращается.")
+  @Operation(summary = "Получить последнюю проверку",
+      description = "Самый свежий вердикт, к модели не обращается. "
+          + "Если проверок не было — 404, тогда запускайте POST.")
   @ApiResponse(responseCode = "200", description = "Проверка найдена",
       content = @Content(schema = @Schema(implementation = AiReviewResponse.class)))
   @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
@@ -67,9 +73,22 @@ public class OpenTaskAiReviewController {
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @GetMapping("/{answerId}")
   public AiReviewResponse get(@PathVariable Long answerId) {
-    return facade.findExisting(answerId)
+    return facade.findLatest(answerId)
         .map(AiReviewResponse::from)
         .orElseThrow(() -> new AiReviewNotFoundException(answerId));
+  }
+
+  @Operation(summary = "История проверок ответа",
+      description = "Все вердикты, свежие первыми. Нужна, чтобы вернуться к прежней оценке, "
+          + "если перегенерация вышла хуже. Пустой список, если проверок не было.")
+  @ApiResponse(responseCode = "200", description = "История получена")
+  @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(responseCode = "403", description = "Нет прав администратора",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @GetMapping("/{answerId}/history")
+  public List<AiReviewResponse> history(@PathVariable Long answerId) {
+    return facade.findHistory(answerId).stream().map(AiReviewResponse::from).toList();
   }
 
   /**

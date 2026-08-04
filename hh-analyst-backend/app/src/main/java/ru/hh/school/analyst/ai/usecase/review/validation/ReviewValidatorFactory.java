@@ -11,9 +11,9 @@ import java.util.List;
 /**
  * Собирает набор проверок для конкретного ответа.
  *
- * <p>Валидаторы нельзя сделать обычными бинами: они несут состояние одной проверки — текст
- * ответа, с которым сверяются цитаты, и максимальный балл задания. Фабрика позволяет держать
- * пороги в одном месте и не протаскивать конфигурацию через весь сценарий.
+ * <p>Отклонять вердикт может только несогласованность балла со шкалой задания: по решению команды
+ * оценка должна выдаваться всегда, каким бы ответ ни был. Соответствие цитат тексту не отклоняет
+ * ничего — оно только измеряется, см. {@link EvidenceValidator}.
  */
 @Component
 public class ReviewValidatorFactory {
@@ -25,15 +25,14 @@ public class ReviewValidatorFactory {
   }
 
   public List<SemanticValidator<AiReviewVerdict>> forInput(NormalizedReviewInput input) {
-    return List.of(
-        new EvidenceValidator(
-            input.normalizedAnswerText(),
-            properties.minGroundedRatio(),
-            properties.minQuoteLength()),
-        new ScoreRangeValidator(
-            input.maxScore(),
-            properties.weakScoreCeiling(),
-            properties.strongScoreFloor())
-    );
+    return List.of(new ScoreRangeValidator(
+        input.maxScore(),
+        properties.weakScoreCeiling(),
+        properties.strongScoreFloor()));
+  }
+
+  /** Замер соответствия цитат: ничего не отклоняет, только пишет наблюдение в лог. */
+  public EvidenceValidator evidenceMeasure() {
+    return new EvidenceValidator(properties.minGroundedRatio(), properties.minQuoteLength());
   }
 }

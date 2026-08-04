@@ -28,7 +28,7 @@ class OpenTaskAiReviewControllerTest {
   @Test
   @DisplayName("Успешный вердикт приходит плоским, без служебных полей")
   void returnsFlatVerdict() {
-    when(facade.reviewOrGetExisting(1L)).thenReturn(completed());
+    when(facade.review(1L)).thenReturn(completed());
 
     AiReviewResponse response = controller.review(1L);
 
@@ -47,18 +47,18 @@ class OpenTaskAiReviewControllerTest {
   @Test
   @DisplayName("Неповторяемый отказ уходит отдельным исключением: проверять надо вручную")
   void mapsFinalRejectionToNotPossible() {
-    when(facade.reviewOrGetExisting(1L))
-        .thenReturn(new AiReviewOutcome.Rejected(ReviewRejection.TOO_SHORT));
+    when(facade.review(1L))
+        .thenReturn(new AiReviewOutcome.Rejected(ReviewRejection.NO_RUBRIC));
 
     assertThatThrownBy(() -> controller.review(1L))
         .isInstanceOf(AiReviewNotPossibleException.class)
-        .hasMessage(ReviewRejection.TOO_SHORT.message());
+        .hasMessage(ReviewRejection.NO_RUBRIC.message());
   }
 
   @Test
   @DisplayName("Временный отказ отличается от окончательного: повторить имеет смысл")
   void mapsRetryableRejectionToUnavailable() {
-    when(facade.reviewOrGetExisting(1L))
+    when(facade.review(1L))
         .thenReturn(new AiReviewOutcome.Rejected(ReviewRejection.PROVIDERS_EXHAUSTED));
 
     assertThatThrownBy(() -> controller.review(1L))
@@ -66,9 +66,17 @@ class OpenTaskAiReviewControllerTest {
   }
 
   @Test
+  @DisplayName("История отдаётся списком, свежие первыми")
+  void returnsHistory() {
+    when(facade.findHistory(1L)).thenReturn(java.util.List.of(completed(), completed()));
+
+    assertThat(controller.history(1L)).hasSize(2);
+  }
+
+  @Test
   @DisplayName("Отсутствие сохранённой проверки — это 404, а не пустой вердикт")
   void reportsMissingStoredReview() {
-    when(facade.findExisting(1L)).thenReturn(Optional.empty());
+    when(facade.findLatest(1L)).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> controller.get(1L)).isInstanceOf(AiReviewNotFoundException.class);
   }

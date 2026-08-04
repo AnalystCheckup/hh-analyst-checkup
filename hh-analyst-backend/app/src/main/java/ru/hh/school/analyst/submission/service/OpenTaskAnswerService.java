@@ -2,6 +2,7 @@ package ru.hh.school.analyst.submission.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +25,7 @@ import ru.hh.school.analyst.submission.dto.OpenTaskAnswerRequest;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerShortResponse;
 import ru.hh.school.analyst.submission.entity.AnswerStatus;
 import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
+import ru.hh.school.analyst.submission.event.OpenTaskAnswersSubmittedEvent;
 import ru.hh.school.analyst.submission.mapper.AnswerMapper;
 import ru.hh.school.analyst.submission.repository.OpenTaskAnswerRepository;
 import ru.hh.school.analyst.task.entity.OpenTask;
@@ -34,6 +36,7 @@ import java.util.List;
 public class OpenTaskAnswerService {
   private static final Logger log = LoggerFactory.getLogger(OpenTaskAnswerService.class);
   private final OpenTaskAnswerRepository answerRepository;
+  private final ApplicationEventPublisher events;
   private final CandidateTaskAssignmentRepository assignmentRepository;
   private final UserRepository userRepository;
   private final FileService fileService;
@@ -45,7 +48,8 @@ public class OpenTaskAnswerService {
       OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentRepository assignmentRepository,
       UserRepository userRepository, FileService fileService,
       SubmissionFilesValidator submissionFilesValidator, UserService userService,
-      AnswerMapper answerMapper
+      AnswerMapper answerMapper,
+      ApplicationEventPublisher events
   ) {
     this.answerRepository = answerRepository;
     this.assignmentRepository = assignmentRepository;
@@ -54,6 +58,7 @@ public class OpenTaskAnswerService {
     this.submissionFilesValidator = submissionFilesValidator;
     this.userService = userService;
     this.answerMapper = answerMapper;
+    this.events = events;
   }
 
   @Transactional
@@ -121,6 +126,11 @@ public class OpenTaskAnswerService {
 
     answers.forEach(OpenTaskAnswer::submit);
     log.info("User answers submitted: userId={}", userId);
+
+    // Подписчики вызываются после коммита и в фоне: предварительная проверка занимает до минуты,
+    // и кандидат не должен ждать её, нажав «сдать».
+    events.publishEvent(new OpenTaskAnswersSubmittedEvent(
+        answers.stream().map(OpenTaskAnswer::getId).toList()));
   }
 
   public OpenTaskAnswer getByIdOrThrow(Long id) {

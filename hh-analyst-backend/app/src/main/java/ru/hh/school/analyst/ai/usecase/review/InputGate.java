@@ -19,18 +19,18 @@ import java.util.List;
 /**
  * Входной гейт: проверяет состав данных и приводит их к виду, пригодному для любого провайдера.
  *
- * <p>Заодно работает первым фильтром экономии. Пустые, нечитаемые и заведомо слишком короткие
- * ответы отсеиваются здесь, без обращения к модели: при суточной квоте в сотню-другую проверок
- * тратить их на файл в двести символов нет смысла.
+ * <p>Отказывает только когда судить физически нечем: нет схемы оценивания, нет файлов или из них
+ * не удалось извлечь ни строчки. Порогов на длину нет намеренно — по решению команды короткий
+ * ответ модель тоже должна оценить, а не получить отказ вместо вердикта.
  *
  * <p>Чего гейт намеренно не делает — не урезает текст под лимит. Бюджеты провайдеров каскада
  * различаются в разы, и резать здесь означало бы резать по самому тесному из них для всех.
  * Усечение живёт в модуле провайдера, который знает свой бюджет; гейт лишь расставляет блокам
  * приоритеты вытеснения.
  *
- * <p>Замеренные величины пишутся в лог всегда, в том числе когда проверка пройдена. Пороги
- * подобраны без данных, и понять, насколько они разумны, можно только по тому, как близко к ним
- * оказывались нормальные ответы, — а этого не увидеть, если логировать одни отказы.
+ * <p>Длины схемы оценивания и ответа пишутся в лог всегда. Отсекать по ним мы не отсекаем, но
+ * распределение пригодится: по нему будет видно, с какими работами модель справляется, а с какими
+ * нет.
  */
 @Component
 public class InputGate {
@@ -56,13 +56,14 @@ public class InputGate {
     }
 
     String rubric = normalizer.normalizeMarkup(task.markingScheme());
-    if (rubric.length() < properties.minRubricLength()) {
-      logger.atInfo()
-          .addKeyValue("answerId", answerId)
-          .addKeyValue("rubricLength", rubric.length())
-          .addKeyValue("threshold", properties.minRubricLength())
-          .log("ai.review.input.rubric.measured");
-      return reject(answerId, ReviewRejection.NO_RUBRIC, "Marking scheme is missing or too vague to judge by");
+    logger.atInfo()
+        .addKeyValue("answerId", answerId)
+        .addKeyValue("rubricLength", rubric.length())
+        .log("ai.review.input.rubric.measured");
+
+    if (rubric.isEmpty()) {
+      // Единственный оставшийся отказ по схеме: судить буквально не по чему.
+      return reject(answerId, ReviewRejection.NO_RUBRIC, "Marking scheme is empty");
     }
 
     List<ReviewInput.AnswerBlock> submitted = input.answer().blocks();
@@ -85,18 +86,14 @@ public class InputGate {
         .reduce((left, right) -> left + "\n\n" + right)
         .orElse("");
 
+    // Длина пишется в лог, но ответ не отсекается: короткий ответ модель тоже должна оценить —
+    // по решению команды вердикт нужен всегда, а не только для работ приличного объёма.
     logger.atInfo()
         .addKeyValue("answerId", answerId)
         .addKeyValue("answerLength", answerText.length())
-        .addKeyValue("threshold", properties.minAnswerLength())
         .addKeyValue("blocks", blocks.size())
         .addKeyValue("filesDropped", submitted.size() - readable.size())
         .log("ai.review.input.answer.measured");
-
-    if (answerText.length() < properties.minAnswerLength()) {
-      return reject(answerId, ReviewRejection.TOO_SHORT,
-          "Answer is shorter than %d characters".formatted(properties.minAnswerLength()));
-    }
 
     String stablePrefix = buildStablePrefix(task, rubric);
     logger.atInfo()
