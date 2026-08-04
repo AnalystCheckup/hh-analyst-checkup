@@ -12,10 +12,16 @@
   }
 
   &__card {
-    flex: 1 1 480px;
+    width: 720px;
+    max-width: 100%;
+    flex-shrink: 0;
     box-sizing: border-box;
     border: 2px solid var(--magritte-color-stroke-phantom-v24-7-0);
     border-radius: 24px;
     padding: 24px 32px;
+  }
+
+  &__options {
+    margin-top: 16px;
   }
 }

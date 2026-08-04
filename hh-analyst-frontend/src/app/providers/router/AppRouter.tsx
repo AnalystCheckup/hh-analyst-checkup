@@ -76,7 +76,7 @@ function AppRoutes() {
       <Route
         path="/profile/tests/:testId"
         element={
-          <PrivateRoute requiredRole="CANDIDATE">
+          <PrivateRoute requiredRole={['CANDIDATE']}>
             <TestIntroPage />
           </PrivateRoute>
         }
@@ -84,7 +84,7 @@ function AppRoutes() {
       <Route
         path="/profile/tests/:testId/run"
         element={
-          <PrivateRoute requiredRole="CANDIDATE">
+          <PrivateRoute requiredRole={['CANDIDATE']}>
             <TestRunPage />
           </PrivateRoute>
         }

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Box, Button, Flex, Text } from '@hh.ru/magritte-ui'
 import { ClockOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
@@ -6,10 +7,12 @@ import { useTestTimer } from '../model/useTestTimer'
 
 import { AnswerOptionRow } from './AnswerOptionRow'
 import { QuestionNav } from './QuestionNav'
+import { TestSubmitDialog } from './TestSubmitDialog'
 
 import './TestRun.scss'
 
 import { formatRemainingTime } from '@/features/profile-test-run/lib/formatRemainingTime'
+import { usePreventTabClose } from '@/features/profile-test-run/lib/usePreventTabClose'
 import type { TestId } from '@/shared/types/ids'
 
 type TestRunProps = {
@@ -27,6 +30,7 @@ export function TestRun({ testId }: TestRunProps) {
     currentTask,
     isLastQuestion,
     answers,
+    isSubmitted,
     selectAnswer,
     goToQuestion,
     goNext,
@@ -34,6 +38,11 @@ export function TestRun({ testId }: TestRunProps) {
   } = useTestRun(testId)
 
   const { remainingSeconds } = useTestTimer(test?.expiresAt ?? null)
+  const [isSubmitDialogOpen, setIsSubmitDialogOpen] = useState(false)
+
+  const isTestInProgress = !isLoading && !error && totalCount > 0 && !isSubmitted
+
+  usePreventTabClose(isTestInProgress)
 
   if (isLoading) {
     return null
@@ -56,19 +65,29 @@ export function TestRun({ testId }: TestRunProps) {
   }
 
   const selectedOptionIds = answers[currentTask.id] ?? []
+  const isMultiple = currentTask.testTask.isMultiple
 
   const handleNext = () => {
     if (isLastQuestion) {
-      submit()
+      setIsSubmitDialogOpen(true)
       return
     }
 
     goNext()
   }
 
+  const handleConfirmSubmit = () => {
+    setIsSubmitDialogOpen(false)
+    submit()
+  }
+
+  const handleCancelSubmit = () => {
+    setIsSubmitDialogOpen(false)
+  }
+
   return (
-    <Flex direction="column" gap={24} className="test-run">
-      <Flex align="center" justify="space-between" wrap="wrap" gap={12}>
+    <Flex direction="column" gap={24} width="100%" className="test-run">
+      <Flex align="center" justify="space-between" wrap="wrap" gap={12} width="100%">
         <Text typography="title-3-semibold">
           Вопрос {currentIndex + 1} из {totalCount}
         </Text>
@@ -81,26 +100,34 @@ export function TestRun({ testId }: TestRunProps) {
         </Box>
       </Flex>
 
-      <Flex gap={20} align="start" wrap="wrap" className="test-run__body">
-        <QuestionNav
-          tasks={tasks}
-          currentIndex={currentIndex}
-          answers={answers}
-          onSelect={goToQuestion}
-        />
+      <Flex align="start" wrap="wrap" gap={20} width="100%">
+        <Flex grow={0} shrink={0}>
+          <QuestionNav
+            tasks={tasks}
+            currentIndex={currentIndex}
+            answers={answers}
+            onSelect={goToQuestion}
+          />
+        </Flex>
 
-        <Flex direction="column" gap={24} className="test-run__card">
+        <Flex direction="column" gap={8} grow={1} className="test-run__card">
           <Text typography="title-3-semibold">{currentTask.testTask.title}</Text>
 
-          <Flex direction="column" gap={12}>
+          {isMultiple ? (
+            <Text typography="label-2-regular" style="secondary">
+              Можно выбрать несколько вариантов ответа
+            </Text>
+          ) : null}
+
+          <Flex direction="column" gap={12} className="test-run__options">
             {currentTask.testTask.answerOptions.map((option) => (
               <AnswerOptionRow
                 key={option.id}
                 option={option}
-                isMultiple={currentTask.testTask.isMultiple}
+                isMultiple={isMultiple}
                 isSelected={selectedOptionIds.includes(option.id)}
                 onSelect={() => {
-                  selectAnswer(currentTask.id, option.id, currentTask.testTask.isMultiple)
+                  selectAnswer(currentTask.id, option.id, isMultiple)
                 }}
               />
             ))}
@@ -108,11 +135,17 @@ export function TestRun({ testId }: TestRunProps) {
         </Flex>
       </Flex>
 
-      <Flex justify="end">
+      <Flex justify="end" width="100%">
         <Button mode="primary" style="accent" size="medium" onClick={handleNext}>
           {isLastQuestion ? 'Отправить' : 'Далее'}
         </Button>
       </Flex>
+
+      <TestSubmitDialog
+        isOpen={isSubmitDialogOpen}
+        onConfirm={handleConfirmSubmit}
+        onCancel={handleCancelSubmit}
+      />
     </Flex>
   )
 }

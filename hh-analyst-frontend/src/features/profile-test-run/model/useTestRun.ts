@@ -12,6 +12,7 @@ export function useTestRun(testId: TestId) {
   const [error, setError] = useState<string | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<SelectedAnswers>({})
+  const [isSubmitted, setIsSubmitted] = useState(false)
 
   useEffect(() => {
     let isCancelled = false
@@ -84,6 +85,7 @@ export function useTestRun(testId: TestId) {
 
   const submit = useCallback(() => {
     clearSavedAnswers(testId)
+    setIsSubmitted(true)
   }, [testId])
 
   return {
@@ -96,6 +98,7 @@ export function useTestRun(testId: TestId) {
     currentTask,
     isLastQuestion,
     answers,
+    isSubmitted,
     selectAnswer,
     goToQuestion,
     goNext,
