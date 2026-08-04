@@ -1,22 +1,20 @@
 import { isAxiosError } from 'axios'
 
-import type { AssignmentOpenTaskResponse } from '../types'
+import type { AssignmentOpenTaskResponse, CandidateTestResponse } from '../types'
 
 import { apiRequest } from '@/shared/api'
 import type { AssignmentId } from '@/shared/types/ids'
 
-type AllAssignedTasksDto = {
+export type AssignedTasksDto = {
   openTasks: AssignmentOpenTaskResponse[]
-  tests: unknown[]
+  tests: CandidateTestResponse[]
 }
 
-export async function getAssignedTasks(): Promise<AssignmentOpenTaskResponse[]> {
-  const response = await apiRequest<AllAssignedTasksDto>({
+export async function getAssignedTasks(): Promise<AssignedTasksDto> {
+  return apiRequest<AssignedTasksDto>({
     method: 'GET',
     url: '/tasks/assigned',
   })
-
-  return response.openTasks
 }
 
 export type AnswerStatus = 'DRAFT' | 'SUBMITTED' | 'DELETED'

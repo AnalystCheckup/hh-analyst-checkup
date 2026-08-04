@@ -1,5 +1,12 @@
 import type { AnswerStatus } from '../api/tasks.api'
-import type { AssignmentOpenTaskResponse, CandidateTask, TaskKind, TaskStatus } from '../types'
+import type {
+  AssignmentOpenTaskResponse,
+  CandidateTask,
+  CandidateTestResponse,
+  CandidateTestTask,
+  TaskKind,
+  TaskStatus,
+} from '../types'
 
 function toTaskStatus(answerStatus: AnswerStatus | null): TaskStatus {
   if (answerStatus === 'SUBMITTED') {
@@ -25,5 +32,14 @@ export function mapAssignedTaskToCandidateTask(
     title: dto.openTaskResponse.title,
     maxScore: dto.openTaskResponse.maxScore,
     status: toTaskStatus(answerStatus),
+  }
+}
+
+export function mapTestResponseToCandidateTestTask(dto: CandidateTestResponse): CandidateTestTask {
+  return {
+    testId: dto.id,
+    status: dto.status,
+    questionsCount: dto.countTasksForTest,
+    durationMinutes: dto.durationMinutesOfTest,
   }
 }

@@ -1,4 +1,4 @@
-import type { AssignmentId, TaskId } from '@/shared/types/ids'
+import type { AssignmentId, TaskId, TestId } from '@/shared/types/ids'
 
 export type CandidateOpenTaskResponse = {
   id: TaskId
@@ -25,4 +25,20 @@ export type CandidateTask = {
   title: string
   maxScore: number
   status: TaskStatus
+}
+
+export type CandidateTestResponse = {
+  id: TestId
+  countTasksForTest: number
+  durationMinutesOfTest: number
+  status: TaskStatus
+  startedAt: string | null
+  expiresAt: string | null
+}
+
+export type CandidateTestTask = {
+  testId: TestId
+  status: TaskStatus
+  questionsCount: number
+  durationMinutes: number
 }

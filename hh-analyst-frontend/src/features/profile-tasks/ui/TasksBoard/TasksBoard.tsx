@@ -2,18 +2,19 @@ import { useNavigate } from 'react-router'
 import { Box, Button, Flex, Loader, Text } from '@hh.ru/magritte-ui'
 
 import { useTasksBoard } from '../../model/useTasksBoard'
-import type { CandidateTask } from '../../types'
+import type { CandidateTask, CandidateTestTask } from '../../types'
 
 import { SubmitTasksDialog } from './SubmitTasksDialog'
 import { TaskListItem } from './TaskListItem'
 import { TasksSummaryCard } from './TasksSummaryCard'
+import { TestListItem } from './TestListItem'
 
 import './TasksBoard.scss'
 
 export function TasksBoard() {
   const navigate = useNavigate()
   const {
-    tasks,
+    items,
     deadline,
     isLoading,
     error,
@@ -30,6 +31,11 @@ export function TasksBoard() {
 
   const handleTaskAction = (task: CandidateTask) => {
     void navigate(`/profile/tasks/${task.taskId.toString()}`)
+  }
+
+  // Страница прохождения теста появится позже — роут пока не зарегистрирован в AppRouter.
+  const handleTestAction = (test: CandidateTestTask) => {
+    void navigate(`/profile/tests/${test.testId.toString()}`)
   }
 
   const handleGoToProfile = () => {
@@ -65,13 +71,25 @@ export function TasksBoard() {
           Задания
         </Text>
 
-        {totalCount === 0 ? (
+        {items.length === 0 ? (
           <Text style="secondary">Пока нет назначенных заданий.</Text>
         ) : (
           <Flex direction="column" gap={16}>
-            {tasks.map((task) => (
-              <TaskListItem key={task.assignmentId} task={task} onAction={handleTaskAction} />
-            ))}
+            {items.map((item) =>
+              item.type === 'TEST' ? (
+                <TestListItem
+                  key={`test-${item.data.testId.toString()}`}
+                  test={item.data}
+                  onAction={handleTestAction}
+                />
+              ) : (
+                <TaskListItem
+                  key={`task-${item.data.assignmentId.toString()}`}
+                  task={item.data}
+                  onAction={handleTaskAction}
+                />
+              ),
+            )}
           </Flex>
         )}
       </Flex>
