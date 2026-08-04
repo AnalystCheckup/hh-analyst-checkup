@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import ru.hh.school.analyst.candidate.dto.UserResponse;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.Status;
@@ -18,6 +19,9 @@ import ru.hh.school.analyst.candidate.exception.CandidateNameLockedException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
+import ru.hh.school.analyst.university.entity.University;
+import ru.hh.school.analyst.university.exception.UniversityNotFoundException;
+import ru.hh.school.analyst.university.repository.UniversityRepository;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -26,10 +30,12 @@ import java.time.LocalDate;
 public class UserService implements UserDetailsService {
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
+    private final UniversityRepository universityRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, UniversityRepository universityRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.universityRepository = universityRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -64,7 +70,7 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public void updateProfile(String email, String firstName, String lastName, String middleName, String password, LocalDate birthDate, String university) {
+    public void updateProfile(String email, String firstName, String lastName, String middleName, String password, LocalDate birthDate, Long universityId) {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(email));
 
         if (user.getRole() == Role.CANDIDATE && isNameChanged(user, firstName, lastName)) {
@@ -77,7 +83,7 @@ public class UserService implements UserDetailsService {
 
         if (user.getRole() == Role.CANDIDATE) {
             user.setBirthDate(birthDate);
-            user.setUniversity(normalizeNullableText(university));
+            user.setUniversityId(resolveUniversityId(universityId));
         }
 
         if (password != null && user.isAdmin()) {
@@ -90,6 +96,12 @@ public class UserService implements UserDetailsService {
     public User getByIdOrThrow(Long id) {
         return userRepository.findById(id)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse getUserResponse(Long id) {
+        User user = getByIdOrThrow(id);
+        return UserResponse.from(user, resolveUniversityName(user.getUniversityId()));
     }
 
     @Transactional
@@ -121,6 +133,26 @@ public class UserService implements UserDetailsService {
         logger.atInfo()
             .addKeyValue("userId", candidateId)
             .log("Disabled candidate");
+    }
+
+    private Long resolveUniversityId(Long universityId) {
+        if (universityId == null) {
+            return null;
+        }
+
+        if (!universityRepository.existsById(universityId)) {
+            throw new UniversityNotFoundException("University with id " + universityId + " not found");
+        }
+
+        return universityId;
+    }
+
+    private String resolveUniversityName(Long universityId) {
+        if (universityId == null) {
+            return null;
+        }
+
+        return universityRepository.findById(universityId).map(University::getName).orElse(null);
     }
 
     private boolean isNameChanged(User user, String firstName, String lastName) {

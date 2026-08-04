@@ -46,7 +46,7 @@ public class ProfileController {
   public ResponseEntity<Void> completeProfilePagePost(
       @RequestBody @Valid UpdateProfileRequest request,
       @AuthenticationPrincipal User user) {
-    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.middleName(), request.password(), request.birthDate(), request.university());
+    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.middleName(), request.password(), request.birthDate(), request.universityId());
     return ResponseEntity.ok().build();
   }
 
@@ -67,7 +67,7 @@ public class ProfileController {
   public ResponseEntity<Void> updateProfile(
       @RequestBody @Valid UpdateProfileRequest request,
       @AuthenticationPrincipal User user) {
-    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.middleName(), request.password(), request.birthDate(), request.university());
+    userService.updateProfile(user.getEmail(), request.firstName(), request.lastName(), request.middleName(), request.password(), request.birthDate(), request.universityId());
     return ResponseEntity.ok().build();
   }
 
@@ -82,7 +82,7 @@ public class ProfileController {
   })
   @GetMapping
   public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal User user) {
-    UserResponse response = UserResponse.from(userService.getByIdOrThrow(user.getId()));
+    UserResponse response = userService.getUserResponse(user.getId());
     return ResponseEntity.ok(response);
   }
 }
