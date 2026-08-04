@@ -19,22 +19,9 @@ import ru.hh.school.analyst.ai.usecase.review.dto.ReviewRejection;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 
 @Tag(name = "Open Task AI Review", description = """
-    **Предварительная оценка ответа кандидата нейросетью.**
-
-    Модель получает условие задания, схему оценивания (ту самую, что администратор пишет к
-    заданию) и текст ответа кандидата. В ответ она разбирает работу по каждому пункту схемы:
-    выполнен критерий или нет, и **дословная цитата из ответа**, подтверждающая вывод.
-    Цитаты проверяются на подлинность — если модель их выдумает, вердикт не будет выдан.
-
-    Сверху даётся общая градация (слабо / нормально / сильно) и предполагаемый балл.
-
-    Оценка вспомогательная: помогает быстрее разобрать очередь работ, но решение принимает
-    администратор. Результат закрепляется за ответом навсегда — повторная проверка не
-    выполняется, повторный запуск вернёт сохранённый вердикт.
-
-    Подробное описание для клиента — значения всех перечислений, коды ошибок и что стоит
-    показывать пользователю:
-    [AI_REVIEW_API.md](https://github.com/AnalystCheckup/hh-analyst-checkup/blob/main/hh-analyst-backend/docs/AI_REVIEW_API.md)
+    Нейросеть разбирает ответ кандидата по схеме оценивания задания: градация, балл и оценка
+    каждого критерия с дословной цитатой из ответа. Решение принимает администратор.
+    [Подробное описание для клиента](https://github.com/AnalystCheckup/hh-analyst-checkup/blob/main/hh-analyst-backend/docs/AI_REVIEW_API.md)
     """)
 @RestController
 @RequestMapping("/api/admin/openTaskAiReviews")
@@ -46,12 +33,9 @@ public class OpenTaskAiReviewController {
     this.facade = facade;
   }
 
-  @Operation(summary = "Запустить предварительную проверку ответа", description = """
-      Если ответ уже проверялся, обращения к модели не будет — вернётся сохранённый вердикт.
-
-      Занимает время: обычно несколько секунд, при переборе моделей может дойти до минуты.
-      Нужен индикатор ожидания.
-      """)
+  @Operation(summary = "Запустить предварительную проверку ответа",
+      description = "Повторный запуск вернёт сохранённый вердикт, к модели обращения не будет. "
+          + "Занимает от нескольких секунд до минуты — нужен индикатор ожидания.")
   @ApiResponse(responseCode = "200", description = "Вердикт получен",
       content = @Content(schema = @Schema(implementation = AiReviewResponse.class)))
   @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
@@ -61,22 +45,18 @@ public class OpenTaskAiReviewController {
   @ApiResponse(responseCode = "404", description = "Ответ не найден",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(responseCode = "422",
-      description = "Проверить нельзя, повтор не поможет: у задания нет схемы оценивания, ответ "
-          + "слишком короткий, файлы не читаются или ответ ещё не сдан. Отправляйте оценивать вручную",
+      description = "Проверить нельзя, повтор не поможет — оценивать вручную",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(responseCode = "503",
-      description = "Сервис проверки временно недоступен: площадки не отвечают или исчерпали "
-          + "квоту. Имеет смысл предложить повторить позже",
+      description = "Площадки недоступны или исчерпали квоту — предложить повторить позже",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @PostMapping("/{answerId}")
   public AiReviewResponse review(@PathVariable Long answerId) {
     return toResponse(facade.reviewOrGetExisting(answerId));
   }
 
-  @Operation(summary = "Получить сохранённую проверку", description = """
-      Возвращает результат ранее выполненной проверки, к модели не обращается.
-      Если проверка не проводилась — 404.
-      """)
+  @Operation(summary = "Получить сохранённую проверку",
+      description = "Результат ранее выполненной проверки, к модели не обращается.")
   @ApiResponse(responseCode = "200", description = "Проверка найдена",
       content = @Content(schema = @Schema(implementation = AiReviewResponse.class)))
   @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
