@@ -1,0 +1,98 @@
+# Настройки предварительной проверки открытых заданий через LLM.
+# Вынесены из application.yml, потому что занимают больше места, чем вся остальная конфигурация,
+# и правятся отдельно от неё. Подключается через spring.config.import в application.yml.
+
+app:
+  ai:
+    # Пороги проверки. Выставлены умозрительно: реальных ответов на момент настройки не было.
+    # Подлежат калибровке по логам ai.review.* — там пишутся замеренные величины, в том числе
+    # для успешных проверок.
+    review:
+      min-rubric-length: ${AI_REVIEW_MIN_RUBRIC_LENGTH:50}
+      min-answer-length: ${AI_REVIEW_MIN_ANSWER_LENGTH:150}
+      max-attachment-chars: ${AI_REVIEW_MAX_ATTACHMENT_CHARS:4000}
+      min-grounded-ratio: ${AI_REVIEW_MIN_GROUNDED_RATIO:0.34}
+      min-quote-length: ${AI_REVIEW_MIN_QUOTE_LENGTH:12}
+      weak-score-ceiling: ${AI_REVIEW_WEAK_SCORE_CEILING:0.67}
+      strong-score-floor: ${AI_REVIEW_STRONG_SCORE_FLOOR:0.33}
+
+    # Поведение каскада при сбоях. Проверка запускается вручную и ревьювер ждёт ответа,
+    # поэтому выгоднее быстро уйти к следующему провайдеру, чем упорно ждать первого.
+    cascade:
+      max-attempts-per-provider: ${AI_CASCADE_MAX_ATTEMPTS:2}
+      transient-backoff: ${AI_CASCADE_TRANSIENT_BACKOFF:300ms}
+      max-wait-on-rate-limit: ${AI_CASCADE_MAX_WAIT_ON_RATE_LIMIT:2s}
+      default-rate-limit-cooldown: ${AI_CASCADE_RATE_LIMIT_COOLDOWN:1m}
+
+    # Площадки и их модели. Площадка без api-key целиком выпадает из каскада, поэтому
+    # неподключённого провайдера можно описать заранее: включается появлением переменной окружения.
+    #
+    # Поле order сквозное для всех площадок — это позволяет чередовать их между собой,
+    # а не опрашивать подряд. Полезно, когда у одной площадки сильная модель с узкой квотой,
+    # а у другой слабее, но с широкой.
+    providers:
+      groq:
+        base-url: https://api.groq.com/openai/v1
+        api-key: ${GROQ_API_KEY:}
+        connect-timeout: 5s
+        read-timeout: 60s
+        # Лимиты сняты с живого API 04.08.2026, а не взяты из документации:
+        #   модель                    RPD     TPM    строгая json_schema
+        #   openai/gpt-oss-120b       1000    8000   да
+        #   openai/gpt-oss-20b        1000    8000   да
+        #   llama-3.3-70b-versatile   1000   12000   нет, только json_object
+        #   llama-3.1-8b-instant     14400    6000   нет, только json_object
+        # Бюджет входа берётся ниже TPM: в тот же лимит попадает ответ модели.
+        models:
+          gpt-oss-120b:
+            model: openai/gpt-oss-120b
+            input-token-budget: ${GROQ_OSS120_INPUT_BUDGET:5000}
+            # Модель рассуждает перед ответом, и токены рассуждения тратятся из этого лимита.
+            # При скупом значении ответ обрывается и схема не проходит валидацию.
+            max-output-tokens: ${GROQ_OSS120_OUTPUT_TOKENS:2000}
+            response-format: JSON_SCHEMA
+            order: 1
+          gpt-oss-20b:
+            model: openai/gpt-oss-20b
+            input-token-budget: ${GROQ_OSS20_INPUT_BUDGET:5000}
+            max-output-tokens: ${GROQ_OSS20_OUTPUT_TOKENS:2000}
+            response-format: JSON_SCHEMA
+            order: 3
+          llama-70b:
+            model: llama-3.3-70b-versatile
+            input-token-budget: ${GROQ_LLAMA70_INPUT_BUDGET:9000}
+            max-output-tokens: ${GROQ_LLAMA70_OUTPUT_TOKENS:1500}
+            # Строгую схему не принимает: структуру ответа проверяет выходной гейт.
+            response-format: JSON_OBJECT
+            order: 5
+          llama-8b:
+            model: llama-3.1-8b-instant
+            input-token-budget: ${GROQ_LLAMA8_INPUT_BUDGET:3500}
+            max-output-tokens: ${GROQ_LLAMA8_OUTPUT_TOKENS:1500}
+            response-format: JSON_OBJECT
+            order: 6
+      mistral:
+        base-url: https://api.mistral.ai/v1
+        api-key: ${MISTRAL_API_KEY:}
+        connect-timeout: 5s
+        read-timeout: 60s
+        # Лимиты сняты с живого API и консоли 04.08.2026:
+        #   модель                 TPM      RPS    строгая json_schema
+        #   mistral-medium-2508    356 250  0.38   да
+        #   mistral-small-2603      50 000  0.83   да
+        # Строгую схему здесь поддерживают все модели, в отличие от Groq, где её умеет
+        # только семейство gpt-oss. Заголовки лимитов называются иначе и времени сброса
+        # не содержат — см. RateLimitHeaders.
+        models:
+          medium:
+            model: mistral-medium-2508
+            input-token-budget: ${MISTRAL_MEDIUM_INPUT_BUDGET:12000}
+            max-output-tokens: ${MISTRAL_MEDIUM_OUTPUT_TOKENS:2000}
+            response-format: JSON_SCHEMA
+            order: 2
+          small:
+            model: mistral-small-2603
+            input-token-budget: ${MISTRAL_SMALL_INPUT_BUDGET:8000}
+            max-output-tokens: ${MISTRAL_SMALL_OUTPUT_TOKENS:1500}
+            response-format: JSON_SCHEMA
+            order: 4

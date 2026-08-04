@@ -2,6 +2,17 @@
 
 система отбора в школу аналитиков hh.ru
 
+## Документация
+
+- **Бэкенд:** [hh-analyst-backend/README.md](hh-analyst-backend/README.md), документы — в [hh-analyst-backend/docs](hh-analyst-backend/docs)
+- **Фронтенд:** [hh-analyst-frontend/docs](hh-analyst-frontend/docs)
+
+Предварительная проверка открытых заданий через LLM:
+
+- [Как устроен модуль](hh-analyst-backend/app/src/main/java/ru/hh/school/analyst/ai/README.md) — коротко: подключение, ключи, схема работы
+- [API для фронтенда](hh-analyst-backend/docs/AI_REVIEW_API.md) — какие методы дёргать и что показывать пользователю
+- [Описание всех файлов](hh-analyst-backend/docs/AI_MODULE.md) — подробно, по каждому классу
+
 ## Docker
 
 Команды выполняются из корня репозитория.
