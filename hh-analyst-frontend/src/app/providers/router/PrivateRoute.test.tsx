@@ -41,14 +41,16 @@ import { useGetProfileQuery } from '@/features/auth/magic-link/api/profile-api' 
 
 const mockUseAppSelector = vi.mocked(useAppSelector)
 
-function renderRoute(ui: React.ReactNode) {
+function renderRoute(ui: React.ReactNode, route = '/protected') {
   return renderWithProviders(
     <Routes>
       <Route path="/protected" element={ui} />
+      <Route path="/admin-panel" element={ui} />
       <Route path="/401" element={<div>401 страница</div>} />
       <Route path="/403" element={<div>403 страница</div>} />
+      <Route path="/admin-login" element={<div>Логин админа</div>} />
     </Routes>,
-    { route: '/protected' },
+    { route },
   )
 }
 
@@ -102,7 +104,7 @@ describe('PrivateRoute', () => {
     mockUseAppSelector.mockReturnValueOnce(false).mockReturnValueOnce(null)
 
     renderRoute(
-      <PrivateRoute requiredRole="ADMIN">
+      <PrivateRoute requiredRole={['ADMIN']}>
         <div>Только для админа</div>
       </PrivateRoute>,
     )
@@ -113,13 +115,36 @@ describe('PrivateRoute', () => {
     })
   })
 
+  it('редиректит на /admin-login если неавторизованный пользователь открывает админку', async () => {
+    vi.mocked(useGetProfileQuery).mockReturnValueOnce({
+      data: undefined,
+      isSuccess: false,
+      isError: true,
+      isLoading: false,
+    } as unknown as ReturnType<typeof useGetProfileQuery>)
+
+    mockUseAppSelector.mockReturnValueOnce(false).mockReturnValueOnce(null)
+
+    renderRoute(
+      <PrivateRoute requiredRole={['ADMIN']}>
+        <div>Админка</div>
+      </PrivateRoute>,
+      '/admin-panel',
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('Логин админа')).toBeInTheDocument()
+      expect(screen.queryByText('Админка')).not.toBeInTheDocument()
+    })
+  })
+
   it('редиректит на /403 если у пользователя не та роль', () => {
     mockUseAppSelector
       .mockReturnValueOnce(true)
       .mockReturnValueOnce({ role: 'CANDIDATE', status: 'COMPLETED' })
 
     renderRoute(
-      <PrivateRoute requiredRole="ADMIN">
+      <PrivateRoute requiredRole={['ADMIN']}>
         <div>Только для админа</div>
       </PrivateRoute>,
     )
@@ -134,7 +159,7 @@ describe('PrivateRoute', () => {
       .mockReturnValueOnce({ role: 'ADMIN', status: 'COMPLETED' })
 
     renderRoute(
-      <PrivateRoute requiredRole="ADMIN">
+      <PrivateRoute requiredRole={['ADMIN']}>
         <div>Только для админа</div>
       </PrivateRoute>,
     )

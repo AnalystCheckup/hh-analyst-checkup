@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import { type MouseEvent, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Avatar, Box, Card, Flex, Text, useBreakpoint } from '@hh.ru/magritte-ui'
 
@@ -9,16 +9,28 @@ import { CandidateSelectionResult } from './CandidateSelectionResult'
 
 import './CandidateItem.scss'
 
+import { useAppSelector } from '@/app/store'
+import { selectIsSuperAdmin } from '@/entities/session/selectors'
 import type { CandidateId } from '@/shared/types/ids'
+import { DisableButton } from '@/shared/ui/DisableButton'
+import { DisableUserDialog } from '@/shared/ui/DisableUserDialog'
 
 type CandidateItemProps = {
   candidate: Candidate
+  onCandidateDisable: (userId: CandidateId) => Promise<void>
   onSelectionResultChange: (userId: CandidateId, selectionResult: SelectionResult) => void
 }
 
-export function CandidateItem({ candidate, onSelectionResultChange }: CandidateItemProps) {
+export function CandidateItem({
+  candidate,
+  onCandidateDisable,
+  onSelectionResultChange,
+}: CandidateItemProps) {
   const isMobile = useBreakpoint().isMobile
   const navigate = useNavigate()
+  const [isDisableDialogOpen, setIsDisableDialogOpen] = useState(false)
+  const [isDisabling, setIsDisabling] = useState(false)
+  const [disableError, setDisableError] = useState<string | null>(null)
 
   const {
     userId,
@@ -31,6 +43,9 @@ export function CandidateItem({ candidate, onSelectionResultChange }: CandidateI
     selectionResult,
     totalScore,
   } = candidate
+
+  const isSuperAdmin = useAppSelector(selectIsSuperAdmin)
+
   const candidateName = getCandidateName(firstName, lastName, middleName)
   const initials = getInitials(firstName, lastName)
   const trimmedUniversity = university?.trim()
@@ -38,6 +53,23 @@ export function CandidateItem({ candidate, onSelectionResultChange }: CandidateI
     trimmedUniversity !== undefined && trimmedUniversity.length > 0 ? trimmedUniversity : undefined
   const openAnswers = () => {
     void navigate(`/admin-panel/users/reviews/${userId.toString()}`)
+  }
+  const closeDisableDialog = () => {
+    setIsDisableDialogOpen(false)
+    setDisableError(null)
+  }
+  const handleDisableConfirm = async () => {
+    setIsDisabling(true)
+    setDisableError(null)
+
+    try {
+      await onCandidateDisable(userId)
+      closeDisableDialog()
+    } catch {
+      setDisableError('Не удалось отключить пользователя. Попробуйте ещё раз.')
+    } finally {
+      setIsDisabling(false)
+    }
   }
 
   return (
@@ -126,6 +158,31 @@ export function CandidateItem({ candidate, onSelectionResultChange }: CandidateI
           </Flex>
         </Flex>
       </Card>
+      {isSuperAdmin && (
+        <Box
+          className="candidate-item__disable"
+          onClick={(event: MouseEvent<HTMLElement>) => {
+            event.stopPropagation()
+          }}
+        >
+          <DisableButton
+            canDisable
+            loading={isDisabling}
+            onClick={() => {
+              setIsDisableDialogOpen(true)
+            }}
+          />
+        </Box>
+      )}
+      <DisableUserDialog
+        isOpen={isDisableDialogOpen}
+        isSubmitting={isDisabling}
+        error={disableError}
+        userName={candidateName}
+        userEmail={email}
+        onClose={closeDisableDialog}
+        onConfirm={() => void handleDisableConfirm()}
+      />
     </Flex>
   )
 }

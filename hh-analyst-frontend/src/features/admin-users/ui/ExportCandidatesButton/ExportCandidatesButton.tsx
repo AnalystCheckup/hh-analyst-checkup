@@ -1,10 +1,6 @@
 import { type RefObject, useRef, useState } from 'react'
 import { ActionList, Button, Flex } from '@hh.ru/magritte-ui'
-import {
-  ArrowDownLineOutlinedSize16,
-  ChevronDownOutlinedSize16,
-  DocumentOutlinedSize24,
-} from '@hh.ru/magritte-ui/icon'
+import { ArrowDownLineOutlinedSize16, DocumentOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
 import { exportCandidatesToCsv, exportCandidatesToXlsx } from '../../lib/exportCandidates'
 import type { Candidate } from '../../types'
@@ -46,7 +42,6 @@ export function ExportCandidatesButton({ candidates }: ExportCandidatesButtonPro
         ref={buttonRef}
         mode="secondary"
         disabled={isDisabled}
-        iconTrailing={<ChevronDownOutlinedSize16 />}
         icon={<ArrowDownLineOutlinedSize16 />}
         onClick={() => {
           setIsActionListOpen((currentValue) => !currentValue)

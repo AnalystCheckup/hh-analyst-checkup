@@ -49,3 +49,10 @@ export async function setSelectionResult(
     data: { selectionResult },
   })
 }
+
+export async function disableCandidate(userId: CandidateId): Promise<void> {
+  await apiRequest({
+    method: 'PATCH',
+    url: `/admin/candidates/${userId.toString()}/disable`,
+  })
+}

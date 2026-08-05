@@ -25,6 +25,17 @@ async function replaceText(locator: Locator, value: string) {
 }
 
 test.describe('Admin Panel', () => {
+  test('открывает создание администратора по query modal на странице задач', async ({
+    page,
+    mockApi,
+  }) => {
+    await mockGetTasks(page, mockApi)
+
+    await page.goto('/admin-panel/tasks?modal=create-admin')
+
+    await expect(page.getByRole('dialog', { name: 'Создать администратора' })).toBeVisible()
+  })
+
   test('показывает список задач', async ({ page, mockApi }) => {
     await mockGetTasks(page, mockApi)
 
@@ -70,7 +81,7 @@ test.describe('Admin Panel', () => {
 
     await expect(filtersDialog).toBeHidden()
     await expect(page).toHaveURL(
-      '/admin-panel/tasks?type=open&status=DRAFT&sortDirection=ASC&maxScoreFrom=10&withCoding=false',
+      '/admin-panel/tasks?type=open&status=DRAFT&sortDirection=ASC&maxScoreFrom=10&withCoding=false&page=1',
     )
   })
 

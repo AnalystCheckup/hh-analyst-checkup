@@ -11,6 +11,14 @@ async function replaceTextboxValue(textbox: Locator, value: string) {
   await expect(textbox).toHaveValue(value)
 }
 
+async function replaceNumberInputValue(textbox: Locator, value: string) {
+  await textbox.click()
+  await textbox.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
+  await textbox.pressSequentially(value)
+  await textbox.blur()
+  await expect(textbox).toHaveValue(value)
+}
+
 test.describe('Admin Settings', () => {
   test('открывает настройки из хедера и сохраняет текущие query-параметры', async ({
     page,
@@ -53,11 +61,11 @@ test.describe('Admin Settings', () => {
       dialog.getByRole('textbox', { name: 'Дедлайн', exact: true }),
       '05.08.2026, 18:30',
     )
-    await replaceTextboxValue(
+    await replaceNumberInputValue(
       dialog.getByRole('textbox', { name: 'С кодом', exact: true }),
       expectedUpdate.countTasksWithCoding.toString(),
     )
-    await replaceTextboxValue(
+    await replaceNumberInputValue(
       dialog.getByRole('textbox', { name: 'Без кода', exact: true }),
       expectedUpdate.countTasksWithoutCoding.toString(),
     )
@@ -88,11 +96,11 @@ test.describe('Admin Settings', () => {
       dialog.getByRole('textbox', { name: 'Дедлайн', exact: true }),
       '06.08.2026, 19:45',
     )
-    await replaceTextboxValue(
+    await replaceNumberInputValue(
       dialog.getByRole('textbox', { name: 'С кодом', exact: true }),
       expectedUpdate.countTasksWithCoding.toString(),
     )
-    await replaceTextboxValue(
+    await replaceNumberInputValue(
       dialog.getByRole('textbox', { name: 'Без кода', exact: true }),
       expectedUpdate.countTasksWithoutCoding.toString(),
     )

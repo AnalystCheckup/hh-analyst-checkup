@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import { getProfileUnauthorizedHandler } from '@app/providers/router/testing/handlers'
+import { adminManagementHandlers } from '@features/admin-management/testing/handlers'
 import {
   archiveOpenTaskHandler,
   archiveTestTaskHandler,
@@ -49,6 +50,7 @@ const adminPanelHandlers = [
   deleteTaskFileHandler,
 
   ...adminUsersHandlers,
+  ...adminManagementHandlers,
   ...adminProfileHandlers,
   ...adminSettingsHandlers,
 ]

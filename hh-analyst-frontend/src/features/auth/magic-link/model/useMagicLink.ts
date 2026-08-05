@@ -12,7 +12,7 @@ function getRedirectByRole(role: UserRole, status: UserStatus): string {
   if (status === 'INVITED') {
     return '/'
   }
-  if (role === 'ADMIN') {
+  if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
     return '/admin-panel'
   }
   return '/profile'

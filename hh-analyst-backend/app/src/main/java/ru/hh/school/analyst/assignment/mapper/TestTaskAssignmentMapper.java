@@ -5,6 +5,8 @@ import ru.hh.school.analyst.assignment.dto.AssignmentTestTaskResponse;
 import ru.hh.school.analyst.assignment.entity.TestTaskAssignment;
 import ru.hh.school.analyst.task.mapper.TestTaskMapper;
 
+import java.util.Set;
+
 @Component
 public class TestTaskAssignmentMapper {
   private final TestTaskMapper testTaskMapper;
@@ -13,10 +15,11 @@ public class TestTaskAssignmentMapper {
     this.testTaskMapper = testTaskMapper;
   }
 
-  public AssignmentTestTaskResponse toResponse(TestTaskAssignment testTaskAssignment) {
+  public AssignmentTestTaskResponse toResponse(TestTaskAssignment assignment, Set<Long> selectedOptionIds) {
     return new AssignmentTestTaskResponse(
-        testTaskAssignment.getId(),
-        testTaskMapper.toResponseForCandidate(testTaskAssignment.getTestTask())
+        assignment.getId(),
+        testTaskMapper.toResponseForCandidate(assignment.getTestTask()),
+        selectedOptionIds
     );
   }
 }

@@ -1,15 +1,19 @@
 import { useLocation, useNavigate } from 'react-router'
 import { Button, Flex } from '@hh.ru/magritte-ui'
 
-import { adminMenuItems, getAdminMenuItemPath } from './adminMenuItems'
+import { getAdminMenuItemPath, getAdminMenuItems } from './adminMenuItems'
+
+import { useAppSelector } from '@/app/store'
+import { selectSessionUser } from '@/entities/session'
 
 export function AdminNav() {
   const navigate = useNavigate()
   const location = useLocation()
+  const role = useAppSelector(selectSessionUser)?.role
 
   return (
     <Flex align="center" direction="row" gap={12} className="header-nav">
-      {adminMenuItems.map((item) => {
+      {getAdminMenuItems(role).map((item) => {
         return (
           <Button
             key={item.path}

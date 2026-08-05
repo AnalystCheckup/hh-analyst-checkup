@@ -32,23 +32,28 @@ describe('ProfileCard', () => {
     expect(screen.getByText('Вуз: МГУ')).toBeInTheDocument()
   })
 
-  it('позволяет изменить личные данные кандидата', async () => {
+  it('позволяет изменить личные данные кандидата без изменения ФИО', async () => {
     let receivedRequest: UpdateProfileRequest | null = null
     server.use(
       createUpdateProfileHandler((request) => {
         receivedRequest = request
       }),
-      getProfileHandler(updatedSessionUserFixture),
+      getProfileHandler({
+        ...updatedSessionUserFixture,
+        firstName: sessionUserFixture.firstName,
+        lastName: sessionUserFixture.lastName,
+        middleName: sessionUserFixture.middleName,
+      }),
     )
 
     const { user } = renderWithProviders(<ProfileCard />)
     await user.click(screen.getByRole('button', { name: 'Редактировать' }))
 
-    await user.clear(screen.getByLabelText('Фамилия'))
-    await user.type(screen.getByLabelText('Фамилия'), 'Петров')
-    await user.clear(screen.getByLabelText('Имя'))
-    await user.type(screen.getByLabelText('Имя'), 'Пётр')
-    await user.clear(screen.getByLabelText('Отчество'))
+    expect(screen.queryByLabelText('Фамилия')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Имя')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Отчество')).not.toBeInTheDocument()
+    expect(screen.getByText('Иванов Иван Иванович')).toBeInTheDocument()
+
     await user.clear(screen.getByLabelText('Дата рождения'))
     await user.type(screen.getByLabelText('Дата рождения'), '20.05.2000')
     await user.clear(screen.getByLabelText('Вуз'))
@@ -58,14 +63,11 @@ describe('ProfileCard', () => {
     await waitFor(() => {
       expect(receivedRequest).toEqual({
         ...updateProfileRequestFixture,
-        firstName: 'Пётр',
-        lastName: 'Петров',
-        middleName: null,
         birthDate: '2000-05-20',
         university: 'СПбГУ',
       })
     })
-    expect(await screen.findByText('Петров Пётр')).toBeInTheDocument()
+    expect(await screen.findByText('Иванов Иван Иванович')).toBeInTheDocument()
     expect(screen.getByText('Возраст: 26')).toBeInTheDocument()
     expect(screen.getByText('Вуз: СПбГУ')).toBeInTheDocument()
   })
