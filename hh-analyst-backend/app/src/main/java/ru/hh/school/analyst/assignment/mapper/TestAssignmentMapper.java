@@ -5,6 +5,9 @@ import ru.hh.school.analyst.assignment.dto.AssignmentTestResponse;
 import ru.hh.school.analyst.assignment.dto.AssignmentTestShortResponse;
 import ru.hh.school.analyst.assignment.entity.TestAssignment;
 
+import java.util.Map;
+import java.util.Set;
+
 @Component
 public class TestAssignmentMapper {
   private final TestTaskAssignmentMapper testTaskAssignmentMapper;
@@ -24,7 +27,7 @@ public class TestAssignmentMapper {
     );
   }
 
-  public AssignmentTestResponse toResponse(TestAssignment testAssignment) {
+  public AssignmentTestResponse toResponse(TestAssignment testAssignment, Map<Long, Set<Long>> selectedOptionsByAssignment) {
     return new AssignmentTestResponse(
         testAssignment.getId(),
         testAssignment.getDurationMinutes(),
@@ -32,7 +35,10 @@ public class TestAssignmentMapper {
         testAssignment.getStartedAt(),
         testAssignment.getExpiresAt(),
         testAssignment.getTasks().stream()
-            .map(testTaskAssignmentMapper::toResponse)
+            .map(task -> testTaskAssignmentMapper.toResponse(
+                task,
+                selectedOptionsByAssignment.getOrDefault(task.getId(), Set.of())
+            ))
             .toList()
     );
   }
