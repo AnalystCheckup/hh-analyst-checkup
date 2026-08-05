@@ -21,11 +21,6 @@ public record CreateAdminRequest(
     @Schema(description = "Фамилия администратора", example = "Иванов")
     @NotBlank(message = "Last name is required")
     @Size(max = 255, message = "Last name must not exceed 255 characters")
-    String lastName,
-
-    @Schema(description = "Пароль администратора", example = "StrongPassword123")
-    @NotBlank(message = "Password is required")
-    @Size(min = 8, max = 64, message = "Password must contain from 8 to 64 characters")
-    String password
+    String lastName
 ) {
 }

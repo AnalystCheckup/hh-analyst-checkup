@@ -29,13 +29,27 @@ public class FileService {
     }
 
     @Transactional
-    public File uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy) {
+    public File uploadTaskFile(Long taskId, MultipartFile file, User admin) {
+        return uploadFile(FileEntityType.TASK, taskId, file, admin, null);
+    }
+
+    @Transactional
+    public File uploadCvFile(Long candidateId, MultipartFile file, User uploadedBy) {
+        return uploadFile(FileEntityType.CV, candidateId, file, uploadedBy, null);
+    }
+
+    @Transactional
+    public File uploadSubmissionFile(Long answerId, Long taskId, MultipartFile file, User uploadedBy) {
+        return uploadFile(FileEntityType.SUBMISSION, answerId, file, uploadedBy, taskId);
+    }
+
+    private File uploadFile(FileEntityType entityType, Long entityId, MultipartFile file, User uploadedBy, Long taskId) {
         String contentType = fileTypeValidator.validate(file, entityType);
 
         String sanitizedName = FilenameSanitizer.sanitize(file.getOriginalFilename());
         String shortId = UUID.randomUUID().toString().substring(0, 8);
         String fileName = "%s_%s".formatted(shortId, sanitizedName);
-        String storageKey = entityType.buildStorageKey(entityId, fileName);
+        String storageKey = buildStorageKey(entityType, entityId, uploadedBy, taskId, fileName);
         fileStorageService.upload(storageKey, file);
 
         String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : sanitizedName;
@@ -94,5 +108,21 @@ public class FileService {
     @Transactional(readOnly = true)
     public List<File> getFiles(FileEntityType entityType, Long entityId) {
         return fileRepository.findAllByEntityTypeAndEntityIdOrderByUploadedAtAsc(entityType, entityId);
+    }
+
+    private String buildStorageKey(FileEntityType entityType, Long entityId, User uploadedBy, Long taskId, String fileName) {
+        return switch (entityType) {
+            case TASK -> "tasks/%d/%s".formatted(entityId, fileName);
+            case CV -> "candidates/%s/cv/%s".formatted(candidateFolder(uploadedBy), fileName);
+            case SUBMISSION -> "candidates/%s/submissions/%d/%s".formatted(candidateFolder(uploadedBy), taskId, fileName);
+        };
+    }
+
+    private String candidateFolder(User user) {
+        return "%d_%s_%s".formatted(
+            user.getId(),
+            FilenameSanitizer.sanitize(user.getLastName()),
+            FilenameSanitizer.sanitize(user.getFirstName())
+        );
     }
 }

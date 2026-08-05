@@ -1,23 +1,37 @@
 .main-error-state {
   border: 2px solid var(--magritte-color-stroke-neutral-v24-7-0);
   border-radius: 8px;
-  margin-bottom: 30px;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 650px !important;
+  padding: clamp(24px, 4vw, 44px);
   text-align: center;
 
   img {
-    width: 100px;
-    height: 100px;
+    width: clamp(64px, 10vw, 88px);
+    height: clamp(64px, 10vw, 88px);
   }
 
   h1 {
-    margin-top: 35px;
+    margin-top: clamp(24px, 5vw, 35px);
     text-align: left;
-    margin-bottom: 27px;
+    margin-bottom: clamp(18px, 3vw, 27px);
+  }
+
+  &__title {
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
   }
 
   &__description {
     margin: 0;
     text-align: left;
+  }
+
+  &__description-text {
+    font-size: clamp(16px, 2.5vw, 20px);
+    line-height: 1.35;
   }
 
   &__action {
@@ -26,25 +40,35 @@
 }
 
 .screen-error-state {
-  min-height: 100dvh;
   display: grid;
-  grid-template-rows: 1fr auto;
-  padding: 30px;
-  gap: 24px;
-  overflow-y: auto;
-  position: relative;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 100vh !important;
+  padding: clamp(16px, 3vw, 30px);
+
+  &__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
 
   &__footer {
-    position: static;
-    transform: none;
-    z-index: auto;
     text-align: center;
   }
 }
 
 @media (max-width: $tablet-screen) {
   .main-error-state {
-    width: 100%;
-    margin: 0 30px;
+    padding: 20px;
+
+    &__title {
+      font-size: clamp(24px, 7vw, 34px);
+    }
+
+    &__description-text {
+      font-size: 16px;
+    }
   }
 }

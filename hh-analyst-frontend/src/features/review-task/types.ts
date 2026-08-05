@@ -1,4 +1,4 @@
-import type { SessionAdmin } from '@/entities/session/session-slice'
+import type { SessionAdmin, SessionSuperAdmin } from '@/entities/session/session-slice'
 import type { StoredFile } from '@/shared/types/file'
 import type {
   AnswerId,
@@ -62,7 +62,7 @@ export type Review = {
   score: number
   comment: string
   reviewedAt: string
-  reviewer: SessionAdmin
+  reviewer: SessionAdmin | SessionSuperAdmin
 }
 
 export type File = {

@@ -21,6 +21,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentConflictException;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
 import ru.hh.school.analyst.assignment.exception.TestIsFinishedException;
+import ru.hh.school.analyst.candidate.exception.AdminDisableException;
+import ru.hh.school.analyst.candidate.exception.CandidateDisableException;
+import ru.hh.school.analyst.candidate.exception.CandidateNameLockedException;
 import ru.hh.school.analyst.candidate.exception.CandidateSelectionResultException;
 import ru.hh.school.analyst.candidate.exception.CvAccessException;
 import ru.hh.school.analyst.candidate.exception.CvRequestValidationException;
@@ -28,6 +31,7 @@ import ru.hh.school.analyst.candidate.exception.CvValidationException;
 import ru.hh.school.analyst.candidate.exception.InvalidAgeRangeException;
 import ru.hh.school.analyst.candidate.exception.UserAlreadyExistsException;
 import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
+import ru.hh.school.analyst.university.exception.UniversityNotFoundException;
 import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.exception.dto.ErrorResponse;
 import ru.hh.school.analyst.mail.exception.MailFormattingException;
@@ -168,6 +172,23 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  @ExceptionHandler(UniversityNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleUniversityNotFound(
+      UniversityNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.BAD_REQUEST.value(),
+        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.BAD_REQUEST)
         .body(response);
   }
 
@@ -476,6 +497,57 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.BAD_REQUEST)
+        .body(response);
+  }
+
+  @ExceptionHandler(AdminDisableException.class)
+  public ResponseEntity<ErrorResponse> handleAdminDisable(
+      AdminDisableException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(CandidateDisableException.class)
+  public ResponseEntity<ErrorResponse> handleCandidateDisable(
+      CandidateDisableException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
+        .body(response);
+  }
+
+  @ExceptionHandler(CandidateNameLockedException.class)
+  public ResponseEntity<ErrorResponse> handleCandidateNameLocked(
+      CandidateNameLockedException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
         .body(response);
   }
 

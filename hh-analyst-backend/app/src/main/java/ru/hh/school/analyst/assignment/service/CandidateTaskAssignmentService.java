@@ -27,18 +27,25 @@ import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.service.FileService;
+import ru.hh.school.analyst.submission.repository.TestTaskAnswerRepository;
 import ru.hh.school.analyst.task.dto.openTask.CandidateOpenTaskShortResponse;
 import ru.hh.school.analyst.task.entity.OpenTask;
 import ru.hh.school.analyst.task.entity.TaskStatus;
+import ru.hh.school.analyst.task.entity.TestAnswerOption;
 import ru.hh.school.analyst.task.entity.TestTask;
 import ru.hh.school.analyst.task.mapper.OpenTaskMapper;
 import ru.hh.school.analyst.task.repository.OpenTaskRepository;
 import ru.hh.school.analyst.task.repository.TestTaskRepository;
 import ru.hh.school.analyst.task.service.OpenTaskService;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class CandidateTaskAssignmentService {
@@ -48,6 +55,7 @@ public class CandidateTaskAssignmentService {
   private final CandidateTaskAssignmentRepository openTaskAssignmentRepository;
   private final TestAssignmentRepository testAssignmentRepository;
   private final TestAssignmentTaskRepository testAssignmentTaskRepository;
+  private final TestTaskAnswerRepository testTaskAnswerRepository;
   private final OpenTaskRepository openTaskRepository;
   private final TestTaskRepository testTaskRepository;
   private final SettingService settingService;
@@ -62,6 +70,7 @@ public class CandidateTaskAssignmentService {
       CandidateTaskAssignmentRepository openTaskAssignmentRepository,
       TestAssignmentRepository testAssignmentRepository,
       TestAssignmentTaskRepository testAssignmentTaskRepository,
+      TestTaskAnswerRepository testTaskAnswerRepository,
       OpenTaskRepository openTaskRepository,
       TestTaskRepository testTaskRepository,
       SettingService settingService,
@@ -74,6 +83,7 @@ public class CandidateTaskAssignmentService {
     this.openTaskAssignmentRepository = openTaskAssignmentRepository;
     this.testAssignmentRepository = testAssignmentRepository;
     this.testAssignmentTaskRepository = testAssignmentTaskRepository;
+    this.testTaskAnswerRepository = testTaskAnswerRepository;
     this.openTaskRepository = openTaskRepository;
     this.testTaskRepository = testTaskRepository;
     this.settingService = settingService;
@@ -142,13 +152,27 @@ public class CandidateTaskAssignmentService {
   public AssignmentTestResponse getAssignedTestAndStart(Long userId, Long testId) {
     userRepository.acquireLock(userId);
     TestAssignment test = getTestByIdAndUserIdOrThrow(testId, userId);
-    if (test.getStatus().equals(TestAssignmentStatus.FINISHED)) {
+    if (test.getStatus() == TestAssignmentStatus.FINISHED) {
       throw new TestIsFinishedException("Test has already ended for this user");
     }
-    if (test.getStatus().equals(TestAssignmentStatus.ASSIGNED)) {
-      test.start();
+    if (test.getStatus() == TestAssignmentStatus.IN_PROGRESS && test.getExpiresAt() != null && !test.getExpiresAt().isAfter(Instant.now())) {
+      throw new TestIsFinishedException("Test time has expired");
     }
-    return testAssignmentMapper.toResponse(test);
+    if (test.getStatus() == TestAssignmentStatus.ASSIGNED) {
+      startTest(test);
+    }
+    Map<Long, Set<Long>> selectedOptionsByAssignment =
+        testTaskAnswerRepository
+            .findAllByTestTaskAssignmentTestAssignmentId(testId)
+            .stream()
+            .collect(Collectors.toMap(
+                answer -> answer.getTestTaskAssignment().getId(),
+                answer -> answer.getSelectedOptions().stream()
+                    .map(TestAnswerOption::getId)
+                    .collect(Collectors.toUnmodifiableSet())
+            ));
+
+    return testAssignmentMapper.toResponse(test, selectedOptionsByAssignment);
   }
 
   @Transactional(readOnly = true)
@@ -241,5 +265,16 @@ public class CandidateTaskAssignmentService {
   public CandidateTaskAssignment getAssignmentByOpenTaskIdAndUserIdOrThrow(Long openTaskId, Long userId) {
     return openTaskAssignmentRepository.findByAccountUserIdAndOpenTaskId(userId, openTaskId)
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(openTaskId, userId));
+  }
+
+  private void startTest(TestAssignment test) {
+    Instant now = Instant.now();
+    Instant testExpiresAt = now.plus(test.getDurationMinutes(), ChronoUnit.MINUTES);
+    Instant commonDeadline = test.getAccountUser().getTokenExpiresAt();
+    if (commonDeadline != null && !commonDeadline.isAfter(now)) {
+      throw new TestIsFinishedException("Selection deadline has already expired");
+    }
+    Instant actualExpiresAt = commonDeadline != null && commonDeadline.isBefore(testExpiresAt) ? commonDeadline : testExpiresAt;
+    test.start(now, actualExpiresAt);
   }
 }

@@ -45,8 +45,8 @@ public class User implements UserDetails {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
-    @Column(name = "university", length = 255)
-    private String university;
+    @Column(name = "university_id")
+    private Long universityId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false)
@@ -89,7 +89,15 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (role == Role.SUPER_ADMIN) {
+            return List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("ROLE_SUPER_ADMIN"));
+        }
         return List.of(new SimpleGrantedAuthority("ROLE_" + role));
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return status != Status.DISABLED;
     }
 
     @Override
@@ -138,6 +146,10 @@ public class User implements UserDetails {
         return role;
     }
 
+    public boolean isAdmin() {
+        return role == Role.ADMIN || role == Role.SUPER_ADMIN;
+    }
+
     public Status getStatus() {
         return status;
     }
@@ -178,12 +190,12 @@ public class User implements UserDetails {
         this.birthDate = birthDate;
     }
 
-    public String getUniversity() {
-        return university;
+    public Long getUniversityId() {
+        return universityId;
     }
 
-    public void setUniversity(String university) {
-        this.university = university;
+    public void setUniversityId(Long universityId) {
+        this.universityId = universityId;
     }
 
     public String getMiddleName() {

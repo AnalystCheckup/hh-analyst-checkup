@@ -34,7 +34,7 @@ public record ReviewResponse(
         review.getScore(),
         review.getComment(),
         review.getReviewedAt(),
-        UserResponse.from(review.getReviewer())
+        UserResponse.from(review.getReviewer(), null)
     );
   }
 }

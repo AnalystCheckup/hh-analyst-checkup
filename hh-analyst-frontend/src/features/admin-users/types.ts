@@ -29,7 +29,6 @@ export type CreateAdminRequest = {
   email: string
   firstName: string
   lastName: string
-  password: string
 }
 
 export type StatusFilterValue = CandidateStatusFilter | 'ALL'
@@ -43,6 +42,8 @@ export type GetCandidatesParams = {
   status?: CandidateStatusFilter | undefined
   sortBy?: CandidateSortField | undefined
   sortDirection?: SortDirection | undefined
-  ageFrom?: number | undefined
-  ageTo?: number | undefined
+}
+
+export type CandidatesSearchParams = GetCandidatesParams & {
+  page?: number | undefined
 }

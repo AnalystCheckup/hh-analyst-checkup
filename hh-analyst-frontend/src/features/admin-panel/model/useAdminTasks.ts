@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import {
   createAndPublishOpenTask,
@@ -52,20 +52,45 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
   const [isPublishing, setIsPublishing] = useState(false)
   const [fileUploadProgress, setFileUploadProgress] = useState<number | null>(null)
 
+  const { type, title, status, sortDirection, maxScoreFrom } = filters
+
+  const withCoding = filters.type === 'OPEN' ? filters.withCoding : undefined
+  const isMultiple = filters.type === 'MCQ' ? filters.isMultiple : undefined
+
+  const requestFilters = useMemo<TaskFilters>(() => {
+    const commonFilters = {
+      ...(title !== undefined && { title }),
+      ...(status !== undefined && { status }),
+      ...(sortDirection !== undefined && { sortDirection }),
+      ...(maxScoreFrom !== undefined && { maxScoreFrom }),
+    }
+
+    if (type === 'OPEN') {
+      return {
+        type: 'OPEN',
+        ...commonFilters,
+        ...(withCoding !== undefined && { withCoding }),
+      }
+    }
+
+    return {
+      type: 'MCQ',
+      ...commonFilters,
+      ...(isMultiple !== undefined && { isMultiple }),
+    }
+  }, [type, title, status, sortDirection, maxScoreFrom, withCoding, isMultiple])
+
   useEffect(() => {
     let mounted = true
 
-    const load = async () => {
+    const load = async (): Promise<void> => {
       try {
         setIsLoading(true)
+
         const data: TaskListItem[] =
-          taskType === 'OPEN'
-            ? (await getTasks(filters.type === 'OPEN' ? filters : { type: 'OPEN' })).map(
-                toOpenTaskListItem,
-              )
-            : (await getTestTasks(filters.type === 'MCQ' ? filters : { type: 'MCQ' })).map(
-                toTestTaskListItem,
-              )
+          requestFilters.type === 'OPEN'
+            ? (await getTasks(requestFilters)).map(toOpenTaskListItem)
+            : (await getTestTasks(requestFilters)).map(toTestTaskListItem)
 
         if (mounted) {
           setTasks(data)
@@ -82,7 +107,7 @@ export function useAdminTasks(taskType: Type, filters: TaskFilters): UseAdminTas
     return () => {
       mounted = false
     }
-  }, [filters, taskType])
+  }, [requestFilters])
 
   const prependTask = (task: Task) => {
     if (taskType === 'OPEN') {

@@ -7,7 +7,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 
@@ -33,7 +32,7 @@ public class AdminPasswordAuthenticationProvider
     User user = userRepository.findByEmailIgnoreCase(email)
         .orElseThrow(() -> new BadCredentialsException(INVALID_CREDENTIALS));
 
-    if (user.getRole() != Role.ADMIN || user.getPassword() == null || !passwordEncoder.matches(rawPassword, user.getPassword())) {
+    if (!user.isAdmin() || !user.isEnabled() || user.getPassword() == null || !passwordEncoder.matches(rawPassword, user.getPassword())) {
       throw new BadCredentialsException(INVALID_CREDENTIALS);
     }
 

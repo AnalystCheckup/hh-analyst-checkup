@@ -11,6 +11,7 @@ export function ProfileCard() {
   const {
     user,
     isEditing,
+    isNameLocked,
     draftFirstName,
     setDraftFirstName,
     draftLastName,
@@ -46,37 +47,45 @@ export function ProfileCard() {
 
         {isEditing ? (
           <div className="profile-card__fields">
-            <Box>
-              <Input
-                value={draftLastName}
-                onChange={setDraftLastName}
-                placeholder="Фамилия"
-                size="large"
-                elevatePlaceholder
-                disabled={isSaving}
-              />
-            </Box>
-            <Box>
-              <Input
-                value={draftFirstName}
-                onChange={setDraftFirstName}
-                placeholder="Имя"
-                size="large"
-                elevatePlaceholder
-                disabled={isSaving}
-              />
-            </Box>
-            <Box>
-              <Input
-                value={draftMiddleName}
-                onChange={setDraftMiddleName}
-                placeholder="Отчество"
-                size="large"
-                elevatePlaceholder
-                clearable
-                disabled={isSaving}
-              />
-            </Box>
+            {isNameLocked ? (
+              <Box className="profile-card__locked-name">
+                <Text typography="title-3-semibold">{fullName}</Text>
+              </Box>
+            ) : (
+              <>
+                <Box>
+                  <Input
+                    value={draftLastName}
+                    onChange={setDraftLastName}
+                    placeholder="Фамилия"
+                    size="large"
+                    elevatePlaceholder
+                    disabled={isSaving}
+                  />
+                </Box>
+                <Box>
+                  <Input
+                    value={draftFirstName}
+                    onChange={setDraftFirstName}
+                    placeholder="Имя"
+                    size="large"
+                    elevatePlaceholder
+                    disabled={isSaving}
+                  />
+                </Box>
+                <Box>
+                  <Input
+                    value={draftMiddleName}
+                    onChange={setDraftMiddleName}
+                    placeholder="Отчество"
+                    size="large"
+                    elevatePlaceholder
+                    clearable
+                    disabled={isSaving}
+                  />
+                </Box>
+              </>
+            )}
             <Box>
               <BirthDateInput
                 value={draftBirthDate}

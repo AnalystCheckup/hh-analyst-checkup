@@ -6,6 +6,10 @@ body,
   font-family: 'hh sans', Inter, Arial, sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 .container {
   width: 1240px;
 }

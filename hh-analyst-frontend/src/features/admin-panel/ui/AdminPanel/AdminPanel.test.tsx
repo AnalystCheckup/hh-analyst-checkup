@@ -1,15 +1,40 @@
 import userEvent from '@testing-library/user-event'
-import { renderWithProviders, screen } from '@tests/render'
+import { server } from '@tests/msw/server'
+import { renderWithProviders, screen, waitFor } from '@tests/render'
+import { http, HttpResponse } from 'msw'
+import { beforeEach, vi } from 'vitest'
 
-import { tasksFixture, testTaskFixture } from '../../testing/fixtures'
+import { taskFixture, tasksFixture, testTaskFixture } from '../../testing/fixtures'
 
 import { AdminPanel } from './AdminPanel'
+
+import { toId } from '@/shared/types/ids'
+
+const { scrollToTopMock } = vi.hoisted(() => ({
+  scrollToTopMock: vi.fn(),
+}))
+
+vi.mock('@/shared/lib/scrollToTop', () => ({
+  scrollToTop: scrollToTopMock,
+}))
 
 function renderAdminPanel(route = '/') {
   return renderWithProviders(<AdminPanel />, { route })
 }
 
+const createTasks = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    ...taskFixture,
+    id: toId(index + 1, 'Task'),
+    title: `Задача ${String(index + 1)}`,
+  }))
+
 describe('AdminPanel', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+  })
+
   it('восстанавливает тестовые фильтры из URL', async () => {
     renderAdminPanel(
       '/?type=mcq&title=SQL&status=PUBLISHED&sortDirection=DESC&maxScoreFrom=10&isMultiple=true',
@@ -155,5 +180,48 @@ describe('AdminPanel', () => {
 
     expect(await screen.findByText('Задач пока нет')).toBeInTheDocument()
     expect(screen.queryByText(testTaskFixture.title)).not.toBeInTheDocument()
+  })
+
+  it('показывает задачи из страницы query-параметра', async () => {
+    server.use(http.get('*/admin/openTasks', () => HttpResponse.json(createTasks(11))))
+
+    renderAdminPanel('/?page=2')
+
+    expect(await screen.findByText('Задача 11')).toBeInTheDocument()
+    expect(screen.queryByText('Задача 1')).not.toBeInTheDocument()
+  })
+
+  it('переключает страницу задач вперед', async () => {
+    const user = userEvent.setup()
+
+    server.use(http.get('*/admin/openTasks', () => HttpResponse.json(createTasks(11))))
+
+    renderAdminPanel()
+
+    expect(await screen.findByText('Задача 1')).toBeInTheDocument()
+    expect(screen.queryByText('Задача 11')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Следующая страница' }))
+
+    expect(await screen.findByText('Задача 11')).toBeInTheDocument()
+
+    await waitFor(() => {
+      expect(scrollToTopMock).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('сбрасывает страницу задач при поиске', async () => {
+    const user = userEvent.setup()
+
+    server.use(http.get('*/admin/openTasks', () => HttpResponse.json(createTasks(11))))
+
+    renderAdminPanel('/?page=2')
+
+    expect(await screen.findByText('Задача 11')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Найти' }))
+
+    expect(await screen.findByText('Задача 1')).toBeInTheDocument()
+    expect(screen.queryByText('Задача 11')).not.toBeInTheDocument()
   })
 })

@@ -51,6 +51,10 @@ public class TokenService implements OneTimeTokenService {
         User user = userRepository.findByTokenValue(authenticationToken.getTokenValue())
                 .orElseThrow(() -> new BadCredentialsException("Invalid token"));
 
+        if (!user.isEnabled()) {
+            throw new BadCredentialsException("Invalid token");
+        }
+
         if (user.getTokenExpiresAt().isBefore(Instant.now())) {
             throw new BadCredentialsException("Expired token");
         }
