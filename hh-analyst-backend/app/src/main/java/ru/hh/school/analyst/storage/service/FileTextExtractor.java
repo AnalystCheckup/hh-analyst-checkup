@@ -79,7 +79,10 @@ public class FileTextExtractor {
 
             return text;
         } catch (Exception e) {
-            logger.atWarn().addKeyValue("file", originalName).log("Failed to extract text from PDF, returning empty result");
+            logger.atWarn()
+                .addKeyValue("file", originalName)
+                .setCause(e)
+                .log("Failed to extract text from PDF, returning empty result");
             return "";
         }
     }
@@ -106,7 +109,10 @@ public class FileTextExtractor {
 
             return result.toString().strip();
         } catch (Exception e) {
-            logger.atWarn().addKeyValue("file", originalName).log("Failed to extract text from XLSX, returning empty result");
+            logger.atWarn()
+                .addKeyValue("file", originalName)
+                .setCause(e)
+                .log("Failed to extract text from XLSX, returning empty result");
             return "";
         }
     }
@@ -121,7 +127,10 @@ public class FileTextExtractor {
         try {
             root = OBJECT_MAPPER.readTree(content);
         } catch (Exception e) {
-            logger.atWarn().addKeyValue("file", originalName).log("Failed to parse .ipynb file, returning empty result");
+            logger.atWarn()
+                .addKeyValue("file", originalName)
+                .setCause(e)
+                .log("Failed to parse .ipynb file, returning empty result");
             return "";
         }
 
