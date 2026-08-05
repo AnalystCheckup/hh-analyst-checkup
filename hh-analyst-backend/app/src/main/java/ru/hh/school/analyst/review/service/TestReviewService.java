@@ -32,6 +32,7 @@ public class TestReviewService {
 
   @Transactional
   public void reviewTestsByCandidate(Long candidateId) {
+    userRepository.acquireLock(candidateId);
     List<TestAssignment> tests = testAssignmentRepository.findAllWithoutReviewByStatusAndUserId(TestAssignmentStatus.FINISHED, candidateId);
 
     tests.forEach(this::reviewTest);
@@ -61,8 +62,11 @@ public class TestReviewService {
   }
 
   private Integer reviewTestTask(
-      TestTaskAnswer testTaskAnswer, Integer maxScore, Set<TestAnswerOption> answerOptions
+      TestTaskAnswer testTaskAnswer, Integer maxScore, List<TestAnswerOption> answerOptions
   ) {
+    if (testTaskAnswer == null) {
+      return 0;
+    }
     if (testTaskAnswer.getScore() != null) {
       return testTaskAnswer.getScore();
     }
@@ -85,7 +89,7 @@ public class TestReviewService {
   }
 
   private boolean isCorrectAnswer(
-      Set<TestAnswerOption> answerOptions,
+      List<TestAnswerOption> answerOptions,
       Set<TestAnswerOption> selectedOptions
   ) {
     Set<Long> selectedOptionIds = selectedOptions.stream()

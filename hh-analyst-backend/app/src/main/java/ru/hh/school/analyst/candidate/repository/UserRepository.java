@@ -32,13 +32,30 @@ public interface UserRepository extends JpaRepository<User, Long> {
   void acquireLock(@Param("userId") Long userId);
 
   @Query("""
-      SELECT new ru.hh.school.analyst.candidate.dto.CandidateDashboardRow(u.id, u.firstName, u.lastName, u.middleName, u.email, u.selectionResult, u.birthDate, uni.name, COALESCE(SUM(r.score), 0L), COALESCE(SUM(tr.score), 0L))
+      SELECT new ru.hh.school.analyst.candidate.dto.CandidateDashboardRow(
+          u.id,
+          u.firstName,
+          u.lastName,
+          u.middleName,
+          u.email,
+          u.selectionResult,
+          u.birthDate,
+          uni.name,
+          (
+              SELECT COALESCE(SUM(r.score), 0)
+              FROM OpenTaskReview r
+              WHERE r.answer.candidateTaskAssignment.accountUser = u
+          ),
+          (
+              SELECT COALESCE(SUM(tr.score), 0)
+              FROM TestReview tr
+              WHERE tr.testAssignment.accountUser = u
+          )
+      )
       FROM User u
       LEFT JOIN University uni ON uni.id = u.universityId
-      LEFT JOIN OpenTaskReview r ON r.answer.candidateTaskAssignment.accountUser = u
-      LEFT JOIN TestReview tr ON tr.testAssignment.accountUser = u
-      WHERE u.role = 'CANDIDATE' AND (:status IS NULL OR u.selectionResult = :status)
-      GROUP BY u.id, u.firstName, u.lastName, u.middleName, u.email, u.selectionResult, u.birthDate, uni.name
+      WHERE u.role = 'CANDIDATE'
+        AND (:status IS NULL OR u.selectionResult = :status)
       """)
   List<CandidateDashboardRow> findDashboardCandidates(@Param("status") SelectionResult status);
 }

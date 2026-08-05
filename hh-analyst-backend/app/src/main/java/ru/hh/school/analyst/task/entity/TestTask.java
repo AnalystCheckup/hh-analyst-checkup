@@ -15,9 +15,9 @@ import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Set;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 
 @Entity
@@ -43,7 +43,7 @@ public class TestTask {
 
   @OneToMany(mappedBy = "task", fetch = FetchType.LAZY)
   @SQLRestriction("deleted_at IS NULL")
-  private Set<TestAnswerOption> answerOptions = new HashSet<>();
+  private List<TestAnswerOption> answerOptions = new ArrayList<>();
 
   @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)
@@ -140,7 +140,7 @@ public class TestTask {
     return archivedAt;
   }
 
-  public Set<TestAnswerOption> getAnswerOptions() {
-    return Collections.unmodifiableSet(answerOptions);
+  public List<TestAnswerOption> getAnswerOptions() {
+    return Collections.unmodifiableList(answerOptions);
   }
 }

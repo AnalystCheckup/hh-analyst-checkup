@@ -25,11 +25,11 @@ public class TestAnswerOptionMapper {
     );
   }
 
-  public List<TestAnswerOptionResponse> toList(Set<TestAnswerOption> options) {
+  public List<TestAnswerOptionResponse> toList(List<TestAnswerOption> options) {
     return options.stream().map(this::map).toList();
   }
 
-  public List<TestAnswerOptionForCandidateResponse> toListForCandidate(Set<TestAnswerOption> options) {
+  public List<TestAnswerOptionForCandidateResponse> toListForCandidate(List<TestAnswerOption> options) {
     return options.stream().map(this::mapForCandidate).toList();
   }
 }

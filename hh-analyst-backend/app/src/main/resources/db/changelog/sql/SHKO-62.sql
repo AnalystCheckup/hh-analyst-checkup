@@ -9,7 +9,4 @@ create table test_review
     reviewed_at        timestamp with time zone not null default now()
 );
 
-create index idx_test_review_assignment_id
-    on test_review (test_assignment_id);
-
 --rollback drop table test_review;

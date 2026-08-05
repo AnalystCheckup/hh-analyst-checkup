@@ -181,8 +181,7 @@ public class CandidateTaskAssignmentService {
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
   }
 
-  @Transactional(readOnly = true)
-  public TestAssignment getTestByIdAndUserIdOrThrow(Long assignmentId, Long userId) {
+  private TestAssignment getTestByIdAndUserIdOrThrow(Long assignmentId, Long userId) {
     return testAssignmentRepository.findByIdAndAccountUserId(assignmentId, userId)
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(assignmentId));
   }
