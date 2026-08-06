@@ -28,6 +28,7 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
 
   private static final String PROFILE_PATH = "/api/profile";
   private static final String COMPLETE_PROFILE_PATH = "/api/profile/complete";
+  private static final String UNIVERSITIES_PATH = "/api/universities";
   private static final String LOGOUT_PATH = "/logout";
   private static final Set<String> PUBLIC_PATH_PREFIXES = Set.of(
       "/swagger-ui", "/v3/api-docs", "/api/auth"
@@ -118,7 +119,7 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
     String path = request.getServletPath();
     String method = request.getMethod();
 
-    return isGetProfile(method, path) || isCompleteProfile(method, path) || isLogout(method, path);
+    return isGetProfile(method, path) || isCompleteProfile(method, path) || isGetUniversities(method, path) || isLogout(method, path);
   }
 
   private boolean isGetProfile(String method, String path) {
@@ -127,6 +128,10 @@ public class CandidateSessionFilter extends OncePerRequestFilter {
 
   private boolean isCompleteProfile(String method, String path) {
     return HttpMethod.POST.matches(method) && COMPLETE_PROFILE_PATH.equals(path);
+  }
+
+  private boolean isGetUniversities(String method, String path) {
+    return HttpMethod.GET.matches(method) && UNIVERSITIES_PATH.equals(path);
   }
 
   private boolean isLogout(String method, String path) {

@@ -27,22 +27,25 @@ public class AnswerScheduler {
   private static final Logger log = LoggerFactory.getLogger(AnswerScheduler.class);
   private final TaskScheduler taskScheduler;
   private final OpenTaskAnswerService openTaskAnswerService;
+  private final TestAssignmentSubmissionService testAssignmentSubmissionService;
   private final UserRepository userRepository;
   private final UserMapper userMapper;
 
-  public AnswerScheduler(TaskScheduler taskScheduler, OpenTaskAnswerService openTaskAnswerService,
-                         UserRepository userRepository, UserMapper userMapper) {
+  public AnswerScheduler(TaskScheduler taskScheduler, OpenTaskAnswerService openTaskAnswerService, TestAssignmentSubmissionService testAssignmentSubmissionService, UserRepository userRepository, UserMapper userMapper) {
     this.taskScheduler = taskScheduler;
     this.openTaskAnswerService = openTaskAnswerService;
+    this.testAssignmentSubmissionService = testAssignmentSubmissionService;
     this.userRepository = userRepository;
     this.userMapper = userMapper;
   }
 
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void onAssignment(AssignmentEvent event) {
-    if (event.user().role() != Role.CANDIDATE ||
-        event.user().tokenExpiresAt() == null ||
-        event.user().tokenExpiresAt().isBefore(Instant.now())) {
+    if (event.user().role() != Role.CANDIDATE || event.user().tokenExpiresAt() == null) {
+      return;
+    }
+    if (!event.user().tokenExpiresAt().isAfter(Instant.now())) {
+      submit(event.user().userId());
       return;
     }
     schedule(event.user());
@@ -55,8 +58,7 @@ public class AnswerScheduler {
       if (candidate.getTokenExpiresAt() == null) {
         continue;
       }
-
-      if (candidate.getTokenExpiresAt().isBefore(Instant.now())) {
+      if (!candidate.getTokenExpiresAt().isAfter(Instant.now())) {
         submit(candidate.getId());
       } else {
         schedule(userMapper.toSnapshot(candidate));
@@ -69,16 +71,46 @@ public class AnswerScheduler {
   }
 
   private void submit(Long candidateId) {
+    submitOpenTaskAnswers(candidateId);
+    submitTestAssignment(candidateId);
+  }
+
+  private void submitOpenTaskAnswers(Long candidateId) {
     try {
       openTaskAnswerService.submitAllAnswers(candidateId);
     } catch (DraftAnswerNotFoundException exception) {
-      log.atInfo().addKeyValue("CandidateId", candidateId).log(exception.getMessage());
+      log.atInfo()
+          .addKeyValue("candidateId", candidateId)
+          .log(exception.getMessage());
     } catch (ProfileIsNotCompletedException exception) {
-      log.atInfo().addKeyValue("CandidateId", candidateId).log(exception.getMessage());
+      log.atInfo()
+          .addKeyValue("candidateId", candidateId)
+          .log(exception.getMessage());
     } catch (AnswersAlreadySubmittedException exception) {
-      log.atInfo().addKeyValue("CandidateId", candidateId).log(exception.getMessage());
+      log.atInfo()
+          .addKeyValue("candidateId", candidateId)
+          .log(exception.getMessage());
     } catch (BusinessRuleSubmissionViolationException exception) {
-      log.atError().addKeyValue("CandidateId", candidateId).log(exception.getMessage());
+      log.atError()
+          .addKeyValue("candidateId", candidateId)
+          .setCause(exception)
+          .log("Failed to submit open task answers");
+    } catch (RuntimeException exception) {
+      log.atError()
+          .addKeyValue("candidateId", candidateId)
+          .setCause(exception)
+          .log("Unexpected error while submitting open task answers");
+    }
+  }
+
+  private void submitTestAssignment(Long candidateId) {
+    try {
+      testAssignmentSubmissionService.submitByDeadline(candidateId);
+    } catch (RuntimeException exception) {
+      log.atError()
+          .addKeyValue("candidateId", candidateId)
+          .setCause(exception)
+          .log("Failed to submit test assignment by deadline");
     }
   }
 }

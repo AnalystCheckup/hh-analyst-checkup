@@ -1,6 +1,7 @@
 package ru.hh.school.analyst.storage.service;
 
 import io.minio.BucketExistsArgs;
+import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
@@ -14,6 +15,7 @@ import ru.hh.school.analyst.config.properties.MinioProperties;
 import ru.hh.school.analyst.storage.exception.FileStorageException;
 import ru.hh.school.analyst.storage.util.FilenameSanitizer;
 
+import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -82,6 +84,21 @@ public class FileStorageService {
         String asciiFallback = FilenameSanitizer.sanitize(originalName);
         String encoded = URLEncoder.encode(originalName, StandardCharsets.UTF_8).replace("+", "%20");
         return "attachment; filename=\"%s\"; filename*=UTF-8''%s".formatted(asciiFallback, encoded);
+    }
+
+    /**
+     * Возвращает поток содержимого файла. Вызывающий код обязан закрыть поток
+     * (например, через try-with-resources).
+     */
+    public InputStream download(String storageKey) {
+        try {
+            return minioClient.getObject(GetObjectArgs.builder()
+                    .bucket(properties.bucket())
+                    .object(storageKey)
+                    .build());
+        } catch (Exception e) {
+            throw new FileStorageException("Failed to download file from MinIO", e);
+        }
     }
 
     public void delete(String fileName) {
