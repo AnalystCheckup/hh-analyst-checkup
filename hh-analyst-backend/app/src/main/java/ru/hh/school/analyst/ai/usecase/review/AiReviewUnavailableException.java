@@ -10,14 +10,7 @@ import ru.hh.school.analyst.ai.usecase.review.dto.ReviewRejection;
  */
 public class AiReviewUnavailableException extends RuntimeException {
 
-  private final ReviewRejection rejection;
-
   public AiReviewUnavailableException(ReviewRejection rejection) {
     super(rejection.message());
-    this.rejection = rejection;
-  }
-
-  public ReviewRejection rejection() {
-    return rejection;
   }
 }

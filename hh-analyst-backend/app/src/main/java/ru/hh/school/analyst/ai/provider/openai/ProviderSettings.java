@@ -29,8 +29,4 @@ public record ProviderSettings(
     /** Провайдер не умеет ни того ни другого: остаётся надеяться на инструкции в промпте. */
     NONE
   }
-
-  public boolean configured() {
-    return apiKey != null && !apiKey.isBlank();
-  }
 }

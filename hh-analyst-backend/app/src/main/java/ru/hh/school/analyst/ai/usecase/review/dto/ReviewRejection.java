@@ -17,7 +17,6 @@ public enum ReviewRejection {
   INVALID_TASK("Задание заполнено не полностью — автоматическая проверка недоступна", false),
   EMPTY_ANSWER("В ответе нет файлов", false),
   EXTRACTION_FAILED("Не удалось прочитать файлы ответа — откройте их вручную", false),
-  CONTENT_UNAVAILABLE("Чтение файлов ответа пока недоступно — оцените вручную", false),
   ANSWER_NOT_SUBMITTED("Ответ ещё не сдан: проверять нечего", false),
   MALFORMED_JSON("Модель вернула неразборчивый ответ", true),
   SEMANTIC_REJECTED("Ответ модели не прошёл проверку согласованности", true),

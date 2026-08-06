@@ -25,7 +25,6 @@ public class OpenTaskAiReviewFacade {
 
   private final ReviewInputLoader inputLoader;
   private final AiReviewMapper mapper;
-  private final AnswerContentProvider contentProvider;
   private final AiReviewService reviewService;
   private final AiReviewRecorder recorder;
   private final ReviewInProgressRegistry inProgress;
@@ -33,14 +32,12 @@ public class OpenTaskAiReviewFacade {
   public OpenTaskAiReviewFacade(
       ReviewInputLoader inputLoader,
       AiReviewMapper mapper,
-      AnswerContentProvider contentProvider,
       AiReviewService reviewService,
       AiReviewRecorder recorder,
       ReviewInProgressRegistry inProgress
   ) {
     this.inputLoader = inputLoader;
     this.mapper = mapper;
-    this.contentProvider = contentProvider;
     this.reviewService = reviewService;
     this.recorder = recorder;
     this.inProgress = inProgress;
@@ -85,10 +82,6 @@ public class OpenTaskAiReviewFacade {
     if (input.isEmpty()) {
       return new AiReviewOutcome.Rejected(ReviewRejection.ANSWER_NOT_SUBMITTED);
     }
-    if (!contentProvider.available()) {
-      return new AiReviewOutcome.Rejected(ReviewRejection.CONTENT_UNAVAILABLE);
-    }
-
     AiReviewOutcome outcome = reviewService.review(input.get());
     if (outcome instanceof AiReviewOutcome.Completed completed) {
       recorder.record(answerId, completed);

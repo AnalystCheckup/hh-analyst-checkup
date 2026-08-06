@@ -49,11 +49,6 @@ public class AiReviewRecorder {
     return repository.findAllByAnswerIdOrderByCreatedAtDesc(answerId);
   }
 
-  @Transactional(readOnly = true)
-  public boolean alreadyReviewed(Long answerId) {
-    return repository.existsByAnswerId(answerId);
-  }
-
   @Transactional
   public OpenTaskAiReview record(Long answerId, AiReviewOutcome.Completed completed) {
     OpenTaskAiReview review = new OpenTaskAiReview();

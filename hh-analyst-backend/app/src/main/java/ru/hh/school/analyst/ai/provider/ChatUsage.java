@@ -5,8 +5,4 @@ package ru.hh.school.analyst.ai.provider;
  * близко запросы подходят к суточному лимиту, — упираются обычно в токены, а не в число запросов.
  */
 public record ChatUsage(int inputTokens, int outputTokens) {
-
-  public int total() {
-    return inputTokens + outputTokens;
-  }
 }

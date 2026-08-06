@@ -30,19 +30,17 @@ class OpenTaskAiReviewFacadeTest {
 
   private final ReviewInputLoader loader = mock(ReviewInputLoader.class);
   private final AiReviewMapper mapper = mock(AiReviewMapper.class);
-  private final AnswerContentProvider contentProvider = mock(AnswerContentProvider.class);
   private final AiReviewService reviewService = mock(AiReviewService.class);
   private final AiReviewRecorder recorder = mock(AiReviewRecorder.class);
   private final ReviewInProgressRegistry inProgress = new ReviewInProgressRegistry();
 
   private final OpenTaskAiReviewFacade facade = new OpenTaskAiReviewFacade(
-      loader, mapper, contentProvider, reviewService, recorder, inProgress);
+      loader, mapper, reviewService, recorder, inProgress);
 
   @Test
   @DisplayName("Проверка запускается заново, даже если вердикт уже есть: это перегенерация")
   void reviewsAgainWhenVerdictAlreadyExists() {
     when(loader.load(1L)).thenReturn(Optional.of(input()));
-    when(contentProvider.available()).thenReturn(true);
     when(reviewService.review(any())).thenReturn(completed());
 
     facade.review(1L);
@@ -65,7 +63,6 @@ class OpenTaskAiReviewFacadeTest {
   @DisplayName("После завершения замок отпускается, следующая проверка проходит")
   void releasesLockAfterCompletion() {
     when(loader.load(1L)).thenReturn(Optional.of(input()));
-    when(contentProvider.available()).thenReturn(true);
     when(reviewService.review(any())).thenReturn(completed());
 
     facade.review(1L);
@@ -94,22 +91,9 @@ class OpenTaskAiReviewFacadeTest {
   }
 
   @Test
-  @DisplayName("Пока содержимое файлов недоступно, проверка честно отказывает")
-  void rejectsWhenContentUnavailable() {
-    when(loader.load(1L)).thenReturn(Optional.of(input()));
-    when(contentProvider.available()).thenReturn(false);
-
-    AiReviewOutcome outcome = facade.review(1L);
-
-    assertThat(((AiReviewOutcome.Rejected) outcome).reason()).isEqualTo(ReviewRejection.CONTENT_UNAVAILABLE);
-    verify(reviewService, never()).review(any());
-  }
-
-  @Test
   @DisplayName("Отказ в историю не пишется: там должны быть только вердикты")
   void doesNotRecordRejection() {
     when(loader.load(1L)).thenReturn(Optional.of(input()));
-    when(contentProvider.available()).thenReturn(true);
     when(reviewService.review(any()))
         .thenReturn(new AiReviewOutcome.Rejected(ReviewRejection.PROVIDERS_EXHAUSTED));
 

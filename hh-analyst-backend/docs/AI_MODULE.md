@@ -378,15 +378,21 @@ HTTP-вход: `POST` запускает проверку либо возвра�
 
 ### AnswerContentProvider
 
-`ai/usecase/review/AnswerContentProvider.java`, `UnavailableAnswerContentProvider.java`
+`ai/usecase/review/AnswerContentProvider.java`,
+`ai/usecase/review/content/StorageAnswerContentProvider.java`
 
-Граница с извлечением текста из файлов — отдельной работой со скачиванием из объектного хранилища
-и разбором PDF, ноутбуков и таблиц. Проверка зависит только от результата.
+Граница с извлечением текста из файлов. Само извлечение живёт в `storage/service/FileTextExtractor`
+и о проверке заданий ничего не знает: скачивает из объектного хранилища и разбирает PDF, ноутбуки
+и таблицы. Проверка зависит только от результата.
 
-Пока реализации нет, и у интерфейса есть `available()`: сценарий должен отличать «файлов нет» от
-«читать их некому» и говорить проверяющему разные вещи. Заглушка отвечает честным отказом
-`CONTENT_UNAVAILABLE`. Условными аннотациями её не подменял: если два бина окажутся в контексте,
-приложение упадёт при старте с внятной ошибкой — это заметнее тихого выбора не той реализации.
+Реализация — единственное место, где две зоны встречаются: она получает текст и размечает его
+`BlockKind` по расширению файла, а от этого зависит и способ нормализации, и очерёдность
+вытеснения при нехватке бюджета. Неизвестное расширение считается прозой: её не вытесняют, и это
+безопаснее, чем случайно отдать содержательную часть ответа под нож.
+
+Файл, который не прочитался, не выбрасывается, а помечается `extractionOk = false` — входной гейт
+должен отличать «ответ без файлов» от «файлы есть, но не открылись». Сбой на одном файле не
+мешает разобрать остальные.
 
 ### AiReviewService
 
@@ -468,10 +474,11 @@ HTTP-вход: `POST` запускает проверку либо возвра�
 
 `ai/usecase/review/AiReviewNotPossibleException.java`,
 `AiReviewUnavailableException.java`,
+`AiReviewAlreadyRunningException.java`,
 `OpenTaskAnswerNotFoundException.java`,
 `controller/AiReviewNotFoundException.java`
 
-Четыре причины, по которым проверка не даёт вердикта, разделённые по тому, что делать клиенту:
+Пять причин, по которым проверка не даёт вердикта, разделённые по тому, что делать клиенту:
 
 | Исключение | Код | Смысл |
 |---|---|---|
@@ -711,6 +718,7 @@ CSV не добавляет ничего к первым двадцати), за
 | `ai/usecase/review/AiReviewServiceTest` | отказ гейта не доходит до площадок — квота не тратится |
 | `ai/usecase/review/OpenTaskAiReviewFacadeTest` | перегенерация, замок от одновременных запусков, отказ не сохраняется |
 | `ai/usecase/review/controller/OpenTaskAiReviewControllerTest` | перевод отказов в коды, плоскость ответа |
+| `ai/usecase/review/content/StorageAnswerContentProviderTest` | разметка BlockKind по расширению, устойчивость к битым файлам |
 | `ai/usecase/review/validation/EvidenceValidatorTest` | выдуманные цитаты отклоняются |
 | `ai/usecase/review/validation/ScoreRangeValidatorTest` | чужая шкала и противоречия градации |
 | `config/AiProvidersConfigTest` | сборка каскада, порядок, площадки без ключа |

@@ -11,14 +11,7 @@ import ru.hh.school.analyst.ai.usecase.review.dto.ReviewRejection;
  */
 public class AiReviewNotPossibleException extends RuntimeException {
 
-  private final ReviewRejection rejection;
-
   public AiReviewNotPossibleException(ReviewRejection rejection) {
     super(rejection.message());
-    this.rejection = rejection;
-  }
-
-  public ReviewRejection rejection() {
-    return rejection;
   }
 }

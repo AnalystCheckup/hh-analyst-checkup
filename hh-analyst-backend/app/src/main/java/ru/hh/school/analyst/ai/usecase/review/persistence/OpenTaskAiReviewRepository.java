@@ -12,6 +12,4 @@ public interface OpenTaskAiReviewRepository extends JpaRepository<OpenTaskAiRevi
 
   /** Вся история проверок ответа, свежие первыми: администратор может выбрать прежнюю оценку. */
   List<OpenTaskAiReview> findAllByAnswerIdOrderByCreatedAtDesc(Long answerId);
-
-  boolean existsByAnswerId(Long answerId);
 }
