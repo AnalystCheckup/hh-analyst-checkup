@@ -66,6 +66,11 @@ export function useTasksBoard() {
   const hasSubmittedAnswers = openTasks.some((task) => task.status === 'SUBMITTED')
   const canShowSubmitButton = totalCount > 0 && (hasDraftAnswers || !hasSubmittedAnswers)
 
+  const summaryTotalCount = openTasks.length + tests.length
+  const summaryCompletedCount =
+    openTasks.filter((task) => task.status !== 'NOT_STARTED').length +
+    tests.filter((test) => test.status === 'SUBMITTED').length
+
   const openSubmitDialog = () => {
     setSubmitError(null)
     setDialogStage(totalCount > 0 && completedCount === totalCount ? 'confirm' : 'incomplete')
@@ -103,6 +108,8 @@ export function useTasksBoard() {
     error,
     totalCount,
     completedCount,
+    summaryTotalCount,
+    summaryCompletedCount,
     canShowSubmitButton,
     isSubmitting,
     submitError,

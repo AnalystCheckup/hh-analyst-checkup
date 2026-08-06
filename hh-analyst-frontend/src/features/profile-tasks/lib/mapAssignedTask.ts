@@ -6,6 +6,7 @@ import type {
   CandidateTestTask,
   TaskKind,
   TaskStatus,
+  TestAssignmentStatus,
 } from '../types'
 
 function toTaskStatus(answerStatus: AnswerStatus | null): TaskStatus {
@@ -13,6 +14,17 @@ function toTaskStatus(answerStatus: AnswerStatus | null): TaskStatus {
     return 'SUBMITTED'
   }
   if (answerStatus === 'DRAFT') {
+    return 'IN_PROGRESS'
+  }
+
+  return 'NOT_STARTED'
+}
+
+function toTestStatus(status: TestAssignmentStatus): TaskStatus {
+  if (status === 'FINISHED') {
+    return 'SUBMITTED'
+  }
+  if (status === 'IN_PROGRESS') {
     return 'IN_PROGRESS'
   }
 
@@ -38,8 +50,9 @@ export function mapAssignedTaskToCandidateTask(
 export function mapTestResponseToCandidateTestTask(dto: CandidateTestResponse): CandidateTestTask {
   return {
     testId: dto.id,
-    status: dto.status,
+    status: toTestStatus(dto.status),
     questionsCount: dto.countTasksForTest,
     durationMinutes: dto.durationMinutesOfTest,
+    expiresAt: dto.expiresAt,
   }
 }

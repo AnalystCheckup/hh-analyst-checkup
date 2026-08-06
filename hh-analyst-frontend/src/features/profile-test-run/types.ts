@@ -16,14 +16,17 @@ export type TestTaskDto = {
 export type AssignedTestTaskDto = {
   id: number
   testTask: TestTaskDto
+  selectedOptionIds: number[]
 }
 
 export type TestRunStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'SUBMITTED'
 
+export type BackendTestAssignmentStatus = 'ASSIGNED' | 'IN_PROGRESS' | 'FINISHED'
+
 export type AssignedTestDetailDto = {
   id: TestId
   durationMinutesOfTest: number
-  status: TestRunStatus
+  status: BackendTestAssignmentStatus
   startedAt: string
   expiresAt: string
   tasks: AssignedTestTaskDto[]

@@ -1,6 +1,7 @@
 import { Avatar, Box, Button, Flex, Tag, Text } from '@hh.ru/magritte-ui'
 import { ArrowRightOutlinedSize16, CheckOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
+import { isTestTimeUp } from '../../lib/isTestTimeUp'
 import { getMinutesLabel } from '../../lib/pluralizeMinutes'
 import { getQuestionsCountLabel } from '../../lib/pluralizeQuestions'
 import type { CandidateTestTask } from '../../types'
@@ -14,6 +15,8 @@ type TestListItemProps = {
 
 export function TestListItem({ test, onAction }: TestListItemProps) {
   const isSubmitted = test.status === 'SUBMITTED'
+  const isTimeUp = !isSubmitted && isTestTimeUp(test.expiresAt)
+  const isInProgress = test.status === 'IN_PROGRESS' && !isTimeUp
 
   const handleClick = () => {
     onAction(test)
@@ -69,6 +72,13 @@ export function TestListItem({ test, onAction }: TestListItemProps) {
         {isSubmitted ? (
           <Button mode="secondary" size="medium" stretched disabled>
             Выполнено
+          </Button>
+        ) : isInProgress ? (
+          <Button mode="primary" size="medium" stretched onClick={handleClick}>
+            <Flex align="center" justify="center" gap={6}>
+              Продолжить
+              <ArrowRightOutlinedSize16 initialColor="contrast" />
+            </Flex>
           </Button>
         ) : (
           <Button mode="primary" style="accent" size="medium" stretched onClick={handleClick}>

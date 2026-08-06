@@ -52,8 +52,8 @@ export function SubmitTasksDialog({
       <>
         <Text typography="title-3-semibold">Выполнены не все задания!</Text>
         <Text style="secondary">
-          Добавлено {completedCount} из {totalCount}. После отправки вернуться к заданиям будет
-          нельзя
+          Добавлено {completedCount} из {totalCount}. После отправки открытых заданий вернуться к
+          ним будет нельзя
         </Text>
         {error ? <Text style="negative">{error}</Text> : null}
         <Flex direction="column" gap={12} width="100%">

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Box, Button, Flex, Text } from '@hh.ru/magritte-ui'
 import { ClockOutlinedSize24 } from '@hh.ru/magritte-ui/icon'
 
@@ -7,6 +8,7 @@ import { useTestTimer } from '../model/useTestTimer'
 
 import { AnswerOptionRow } from './AnswerOptionRow'
 import { QuestionNav } from './QuestionNav'
+import { TestExpiredDialog } from './TestExpiredDialog'
 import { TestSubmitDialog } from './TestSubmitDialog'
 
 import './TestRun.scss'
@@ -20,6 +22,7 @@ type TestRunProps = {
 }
 
 export function TestRun({ testId }: TestRunProps) {
+  const navigate = useNavigate()
   const {
     test,
     isLoading,
@@ -31,18 +34,30 @@ export function TestRun({ testId }: TestRunProps) {
     isLastQuestion,
     answers,
     isSubmitted,
+    isSubmitting,
+    submitError,
     selectAnswer,
     goToQuestion,
     goNext,
     submit,
   } = useTestRun(testId)
 
-  const { remainingSeconds } = useTestTimer(test?.expiresAt ?? null)
+  const { remainingSeconds, isExpired } = useTestTimer(test?.expiresAt ?? null)
   const [isSubmitDialogOpen, setIsSubmitDialogOpen] = useState(false)
 
-  const isTestInProgress = !isLoading && !error && totalCount > 0 && !isSubmitted
+  const isTestInProgress = !isLoading && !error && totalCount > 0 && !isSubmitted && !isExpired
 
   usePreventTabClose(isTestInProgress)
+
+  useEffect(() => {
+    if (isSubmitted) {
+      void navigate('/profile/tasks')
+    }
+  }, [isSubmitted, navigate])
+
+  const handleGoToTasksAfterExpiration = () => {
+    void navigate('/profile/tasks')
+  }
 
   if (isLoading) {
     return null
@@ -54,6 +69,10 @@ export function TestRun({ testId }: TestRunProps) {
         <Text style="negative">{error}</Text>
       </Box>
     )
+  }
+
+  if (isExpired && !isSubmitted && !isSubmitting) {
+    return <TestExpiredDialog onGoToTasks={handleGoToTasksAfterExpiration} />
   }
 
   if (totalCount === 0 || !currentTask) {
@@ -77,8 +96,7 @@ export function TestRun({ testId }: TestRunProps) {
   }
 
   const handleConfirmSubmit = () => {
-    setIsSubmitDialogOpen(false)
-    submit()
+    void submit()
   }
 
   const handleCancelSubmit = () => {
@@ -142,7 +160,9 @@ export function TestRun({ testId }: TestRunProps) {
       </Flex>
 
       <TestSubmitDialog
-        isOpen={isSubmitDialogOpen}
+        isOpen={isSubmitDialogOpen && !isSubmitted}
+        isSubmitting={isSubmitting}
+        error={submitError}
         onConfirm={handleConfirmSubmit}
         onCancel={handleCancelSubmit}
       />

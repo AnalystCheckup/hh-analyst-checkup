@@ -18,8 +18,8 @@ export function TasksBoard() {
     deadline,
     isLoading,
     error,
-    totalCount,
-    completedCount,
+    summaryTotalCount,
+    summaryCompletedCount,
     canShowSubmitButton,
     isSubmitting,
     submitError,
@@ -33,9 +33,13 @@ export function TasksBoard() {
     void navigate(`/profile/tasks/${task.taskId.toString()}`)
   }
 
-  // Страница прохождения теста появится позже — роут пока не зарегистрирован в AppRouter.
   const handleTestAction = (test: CandidateTestTask) => {
-    void navigate(`/profile/tests/${test.testId.toString()}`)
+    const path =
+      test.status === 'IN_PROGRESS'
+        ? `/profile/tests/${test.testId.toString()}/run`
+        : `/profile/tests/${test.testId.toString()}`
+
+    void navigate(path)
   }
 
   const handleGoToProfile = () => {
@@ -62,8 +66,8 @@ export function TasksBoard() {
     <Flex direction="column" gap={30} className="tasks-board">
       <TasksSummaryCard
         deadline={deadline}
-        completedCount={completedCount}
-        totalCount={totalCount}
+        completedCount={summaryCompletedCount}
+        totalCount={summaryTotalCount}
       />
 
       <Flex direction="column" gap={16}>
@@ -104,8 +108,8 @@ export function TasksBoard() {
 
       <SubmitTasksDialog
         stage={dialogStage}
-        completedCount={completedCount}
-        totalCount={totalCount}
+        completedCount={summaryCompletedCount}
+        totalCount={summaryTotalCount}
         isSubmitting={isSubmitting}
         error={submitError}
         onConfirm={handleConfirmSubmit}

@@ -20,13 +20,13 @@ const TASK_KIND_DISPLAY: Record<TaskKind, TaskKindDisplay> = {
     label: 'Логика и статистика',
     avatarStyle: 'tertiary',
     tag: '1 задание',
-    description: 'Задание с текстовым ответом на открытый вопрос',
+    description: 'Задание с текстовым ответом',
   },
   CODE: {
     label: 'Анализ датасета',
     avatarStyle: 'constant',
     tag: 'Python/SQL',
-    description: 'Задание с загрузкой кода и объяснения решения',
+    description: 'Задание с загрузкой кода и объяснением решения',
   },
 }
 

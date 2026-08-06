@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { startAssignedTest } from '../api/test-run.api'
+import { saveTestTaskAnswer, startAssignedTest, submitTest } from '../api/test-run.api'
+import { type AnswerSaveQueue, createAnswerSaveQueue } from '../lib/answerSaveQueue'
 import { clearSavedAnswers, readSavedAnswers, saveAnswers } from '../lib/answersStorage'
+import { mergeAnswers } from '../lib/mergeAnswers'
 import type { AssignedTestDetailDto, SelectedAnswers } from '../types'
 
 import type { TestId } from '@/shared/types/ids'
@@ -13,6 +15,18 @@ export function useTestRun(testId: TestId) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<SelectedAnswers>({})
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const answerQueueRef = useRef<AnswerSaveQueue | null>(null)
+
+  const getAnswerQueue = useCallback((): AnswerSaveQueue => {
+    answerQueueRef.current ??= createAnswerSaveQueue((taskAssignmentId, selectedOptionIds) =>
+      saveTestTaskAnswer({ testTaskAssignmentId: taskAssignmentId, selectedOptionIds }),
+    )
+
+    return answerQueueRef.current
+  }, [])
 
   useEffect(() => {
     let isCancelled = false
@@ -28,8 +42,19 @@ export function useTestRun(testId: TestId) {
           return
         }
 
+        const serverAnswers: SelectedAnswers = Object.fromEntries(
+          response.tasks.map((task) => [task.id, task.selectedOptionIds]),
+        )
+        const localAnswers = readSavedAnswers(testId)
+        const { answers: mergedAnswers, unsynced } = mergeAnswers(serverAnswers, localAnswers)
+
         setTest(response)
-        setAnswers(readSavedAnswers(testId))
+        setAnswers(mergedAnswers)
+        saveAnswers(testId, mergedAnswers)
+
+        unsynced.forEach(({ taskId, selectedOptionIds }) => {
+          getAnswerQueue().enqueue(taskId, selectedOptionIds)
+        })
       } catch {
         if (!isCancelled) {
           setError('Не удалось загрузить тест. Попробуйте обновить страницу.')
@@ -46,7 +71,7 @@ export function useTestRun(testId: TestId) {
     return () => {
       isCancelled = true
     }
-  }, [testId])
+  }, [testId, getAnswerQueue])
 
   const tasks = test?.tasks ?? []
   const totalCount = tasks.length
@@ -64,12 +89,14 @@ export function useTestRun(testId: TestId) {
           : [optionId]
 
         const next = { ...current, [taskId]: nextSelection }
+
         saveAnswers(testId, next)
+        getAnswerQueue().enqueue(taskId, nextSelection)
 
         return next
       })
     },
-    [testId],
+    [testId, getAnswerQueue],
   )
 
   const goToQuestion = useCallback(
@@ -83,10 +110,40 @@ export function useTestRun(testId: TestId) {
     setCurrentIndex((current) => Math.min(current + 1, totalCount - 1))
   }, [totalCount])
 
-  const submit = useCallback(() => {
-    clearSavedAnswers(testId)
-    setIsSubmitted(true)
-  }, [testId])
+  const submit = useCallback(async () => {
+    if (isSubmitting) {
+      return
+    }
+
+    setIsSubmitting(true)
+    setSubmitError(null)
+
+    try {
+      const queue = getAnswerQueue()
+
+      await queue.waitForAll()
+
+      if (queue.getFailedTaskAssignmentIds().length > 0) {
+        await queue.retryFailed()
+      }
+
+      if (queue.getFailedTaskAssignmentIds().length > 0) {
+        setSubmitError(
+          'Не удалось сохранить часть ответов. Проверьте подключение к интернету и попробуйте снова.',
+        )
+        return
+      }
+
+      await submitTest(testId)
+
+      clearSavedAnswers(testId)
+      setIsSubmitted(true)
+    } catch {
+      setSubmitError('Не удалось отправить тест. Попробуйте снова.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }, [isSubmitting, testId, getAnswerQueue])
 
   return {
     test,
@@ -99,6 +156,8 @@ export function useTestRun(testId: TestId) {
     isLastQuestion,
     answers,
     isSubmitted,
+    isSubmitting,
+    submitError,
     selectAnswer,
     goToQuestion,
     goNext,
