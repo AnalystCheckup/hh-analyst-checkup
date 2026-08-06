@@ -2,17 +2,25 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { getAnswerStatus, getAssignedTasks, submitAllAnswers } from '../api/tasks.api'
 import { getSubmitAllErrorMessage } from '../lib/getSubmitAllErrorMessage'
-import { mapAssignedTaskToCandidateTask } from '../lib/mapAssignedTask'
-import type { CandidateTask, SubmitTasksDialogStage } from '../types'
+import {
+  mapAssignedTaskToCandidateTask,
+  mapTestResponseToCandidateTestTask,
+} from '../lib/mapAssignedTask'
+import type { CandidateTask, CandidateTestTask, SubmitTasksDialogStage } from '../types'
 
 import { useAppSelector } from '@/app/store'
 import { selectSessionUser } from '@/entities/session'
+
+export type TasksBoardItem =
+  | { type: 'TEST'; data: CandidateTestTask }
+  | { type: 'OPEN_TASK'; data: CandidateTask }
 
 export function useTasksBoard() {
   const sessionUser = useAppSelector(selectSessionUser)
   const deadline = sessionUser?.tokenExpiresAt ?? null
 
-  const [tasks, setTasks] = useState<CandidateTask[]>([])
+  const [openTasks, setOpenTasks] = useState<CandidateTask[]>([])
+  const [tests, setTests] = useState<CandidateTestTask[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -24,16 +32,17 @@ export function useTasksBoard() {
     setError(null)
 
     try {
-      const assignedTasks = await getAssignedTasks()
+      const { openTasks: assignedOpenTasks, tests: assignedTests } = await getAssignedTasks()
       const statuses = await Promise.all(
-        assignedTasks.map((task) => getAnswerStatus(task.assignmentId)),
+        assignedOpenTasks.map((task) => getAnswerStatus(task.assignmentId)),
       )
 
-      setTasks(
-        assignedTasks.map((task, index) =>
+      setOpenTasks(
+        assignedOpenTasks.map((task, index) =>
           mapAssignedTaskToCandidateTask(task, statuses[index] ?? null),
         ),
       )
+      setTests(assignedTests.map(mapTestResponseToCandidateTestTask))
     } catch {
       setError('Не удалось загрузить задания. Попробуйте обновить страницу.')
     } finally {
@@ -46,11 +55,21 @@ export function useTasksBoard() {
     void loadTasks()
   }, [loadTasks])
 
-  const totalCount = tasks.length
-  const completedCount = tasks.filter((task) => task.status !== 'NOT_STARTED').length
-  const hasDraftAnswers = tasks.some((task) => task.status === 'IN_PROGRESS')
-  const hasSubmittedAnswers = tasks.some((task) => task.status === 'SUBMITTED')
+  const items: TasksBoardItem[] = [
+    ...tests.map((test): TasksBoardItem => ({ type: 'TEST', data: test })),
+    ...openTasks.map((task): TasksBoardItem => ({ type: 'OPEN_TASK', data: task })),
+  ]
+
+  const totalCount = openTasks.length
+  const completedCount = openTasks.filter((task) => task.status !== 'NOT_STARTED').length
+  const hasDraftAnswers = openTasks.some((task) => task.status === 'IN_PROGRESS')
+  const hasSubmittedAnswers = openTasks.some((task) => task.status === 'SUBMITTED')
   const canShowSubmitButton = totalCount > 0 && (hasDraftAnswers || !hasSubmittedAnswers)
+
+  const summaryTotalCount = openTasks.length + tests.length
+  const summaryCompletedCount =
+    openTasks.filter((task) => task.status !== 'NOT_STARTED').length +
+    tests.filter((test) => test.status === 'SUBMITTED').length
 
   const openSubmitDialog = () => {
     setSubmitError(null)
@@ -83,12 +102,14 @@ export function useTasksBoard() {
   }
 
   return {
-    tasks,
+    items,
     deadline,
     isLoading,
     error,
     totalCount,
     completedCount,
+    summaryTotalCount,
+    summaryCompletedCount,
     canShowSubmitButton,
     isSubmitting,
     submitError,
