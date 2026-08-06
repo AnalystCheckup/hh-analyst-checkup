@@ -44,7 +44,7 @@ export function FileItem({
   deleteVerb = 'Удалить',
 }: FileItemProps) {
   return (
-    <Flex align="center" justify="space-between" gap={12} className="file-item">
+    <Flex align="center" justify="space-between" gap={12} className="file-item" width="100%">
       {file.url ? (
         <a
           href={file.url}

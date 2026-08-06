@@ -122,7 +122,7 @@ export function CandidateItem({
                   Возраст: {age ?? 'не указан'}
                 </Text>
                 <Text typography="label-2-regular" style="secondary">
-                  Вуз: {candidateUniversity ?? 'не указан'}
+                  ВУЗ: {candidateUniversity ?? 'не указан'}
                 </Text>
               </Flex>
             </Flex>

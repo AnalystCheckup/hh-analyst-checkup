@@ -201,7 +201,15 @@ describe('AdminPanel', () => {
     expect(await screen.findByText('Задача 1')).toBeInTheDocument()
     expect(screen.queryByText('Задача 11')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Следующая страница' }))
+    const [nextPageButton] = screen.getAllByRole('button', {
+      name: 'Следующая страница',
+    })
+
+    if (nextPageButton === undefined) {
+      return
+    }
+
+    await user.click(nextPageButton)
 
     expect(await screen.findByText('Задача 11')).toBeInTheDocument()
 

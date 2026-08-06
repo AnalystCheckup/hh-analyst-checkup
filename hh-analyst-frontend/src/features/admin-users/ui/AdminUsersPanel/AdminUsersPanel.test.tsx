@@ -226,7 +226,15 @@ describe('AdminUsersPanel', () => {
     expect(screen.getByText('candidate-1@example.com')).toBeInTheDocument()
     expect(screen.queryByText('candidate-11@example.com')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Следующая страница' }))
+    const [nextPageButton] = screen.getAllByRole('button', {
+      name: 'Следующая страница',
+    })
+
+    if (nextPageButton === undefined) {
+      return
+    }
+
+    await user.click(nextPageButton)
 
     expect(updateParams).toHaveBeenCalledWith({ page: 2 })
   })
@@ -269,7 +277,15 @@ describe('AdminUsersPanel', () => {
 
     const { rerender } = renderAdminUsersPanel()
 
-    await user.click(screen.getByRole('button', { name: 'Следующая страница' }))
+    const [nextPageButton] = screen.getAllByRole('button', {
+      name: 'Следующая страница',
+    })
+
+    if (nextPageButton === undefined) {
+      return
+    }
+
+    await user.click(nextPageButton)
 
     expect(scrollToTopMock).not.toHaveBeenCalled()
 

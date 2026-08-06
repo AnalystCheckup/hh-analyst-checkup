@@ -44,6 +44,7 @@ export function AdminUsersPanel() {
     pageCount,
     hasPagination,
     items: paginatedCandidates,
+    goToPage,
     goToPreviousPage,
     goToNextPage,
   } = usePagination({
@@ -103,6 +104,17 @@ export function AdminUsersPanel() {
         >
           {candidates.length > 0 ? (
             <>
+              {hasPagination && (
+                <Pagination
+                  position={'flex-start'}
+                  currentPage={currentPage}
+                  onNextPage={goToNextPage}
+                  onPageChange={goToPage}
+                  onPreviousPage={goToPreviousPage}
+                  pageCount={pageCount}
+                  dataQa="pagination-admin-users"
+                />
+              )}
               <CandidatesTable
                 candidates={paginatedCandidates}
                 onCandidateDisable={handleCandidateDisable}
@@ -111,8 +123,10 @@ export function AdminUsersPanel() {
 
               {hasPagination && (
                 <Pagination
+                  position={'center'}
                   currentPage={currentPage}
                   onNextPage={goToNextPage}
+                  onPageChange={goToPage}
                   onPreviousPage={goToPreviousPage}
                   pageCount={pageCount}
                   dataQa="pagination-admin-users"
