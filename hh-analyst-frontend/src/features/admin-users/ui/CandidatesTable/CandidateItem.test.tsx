@@ -68,7 +68,9 @@ describe('CandidateItem', () => {
     expect(screen.getByText('Иванов Иван Иванович')).toBeInTheDocument()
     expect(screen.getByText('candidate@example.com')).toBeInTheDocument()
     expect(screen.getByText('Возраст: 22')).toBeInTheDocument()
-    expect(screen.getByText('Вуз: МГУ')).toBeInTheDocument()
+    expect(
+      screen.getByText((_, element) => element?.textContent === 'ВУЗ: МГУ'),
+    ).toBeInTheDocument()
     expect(screen.getByText('Балл')).toBeInTheDocument()
     expect(screen.getByText('45')).toBeInTheDocument()
   })
@@ -122,7 +124,8 @@ describe('CandidateItem', () => {
         status: 'COMPLETED',
         birthDate: null,
         age: null,
-        university: null,
+        universityId: null,
+        universityName: null,
         tokenExpiresAt: '2030-01-01T00:00:00.000Z',
       }),
     )

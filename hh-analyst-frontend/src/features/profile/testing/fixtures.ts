@@ -10,7 +10,7 @@ export const updateProfileRequestFixture: UpdateProfileRequest = {
   lastName: 'Иванов',
   middleName: 'Иванович',
   birthDate: '2002-04-12',
-  university: 'МГУ',
+  universityId: toId(1, 'University'),
 }
 
 export const cvFileFixture: CvFile = {
@@ -49,7 +49,8 @@ export const sessionUserFixture: SessionUser = {
   status: 'COMPLETED',
   birthDate: '2002-04-12',
   age: 24,
-  university: 'МГУ',
+  universityId: toId(1, 'University'),
+  universityName: 'МГУ',
   tokenExpiresAt: '2026-07-03T00:00:00Z',
 }
 
@@ -60,5 +61,6 @@ export const updatedSessionUserFixture: SessionUser = {
   middleName: null,
   birthDate: '2000-05-20',
   age: 26,
-  university: 'СПбГУ',
+  universityId: toId(2, 'University'),
+  universityName: 'СПбГУ',
 }

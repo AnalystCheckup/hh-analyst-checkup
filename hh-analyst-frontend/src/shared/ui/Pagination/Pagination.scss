@@ -1,0 +1,22 @@
+.pagination {
+  &__pages {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  &__page {
+    flex: 0 0 auto;
+
+    [class*='magritte-button-view'] {
+      min-width: 32px;
+      padding-inline: 10px;
+    }
+
+    &_active {
+      [class*='magritte-button-view'] {
+        color: var(--magritte-color-primary, #1785e5);
+        font-weight: 700;
+      }
+    }
+  }
+}

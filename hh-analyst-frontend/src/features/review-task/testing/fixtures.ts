@@ -11,7 +11,8 @@ export const reviewerFixture: SessionAdmin = {
   status: 'COMPLETED',
   birthDate: null,
   age: null,
-  university: null,
+  universityId: null,
+  universityName: null,
   tokenExpiresAt: '2026-07-10T14:00:00Z',
 }
 

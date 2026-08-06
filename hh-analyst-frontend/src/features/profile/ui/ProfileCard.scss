@@ -1,13 +1,12 @@
 .profile-card {
   border: 2px solid var(--magritte-color-stroke-phantom-v24-7-0);
   border-radius: 24px;
-  padding: 20px 20px 20px 40px;
+  padding: 20px;
+  width: 100%;
 
   &__fields {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
     width: 100%;
+    min-width: 0;
   }
 
   &__university,
@@ -46,4 +45,20 @@
       grid-column: auto;
     }
   }
+}
+
+.profile-card__personal-fields {
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-card__birth-date,
+.profile-card__university {
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-card__birth-date > *,
+.profile-card__university > * {
+  width: 100%;
 }

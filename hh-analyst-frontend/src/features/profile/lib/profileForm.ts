@@ -1,3 +1,5 @@
+import type { UniversityId } from '@/shared/types/ids'
+
 const NAME_PATTERN = /^[A-Za-zА-Яа-яЁё -]+$/
 
 export type ProfileFormValues = {
@@ -5,7 +7,7 @@ export type ProfileFormValues = {
   lastName: string
   middleName: string | null
   birthDate: string | null
-  university: string | null
+  universityId: UniversityId | null
 }
 
 const normalizeNullableText = (value: string | null): string | null => {
@@ -22,7 +24,7 @@ export const normalizeProfileValues = (values: ProfileFormValues): ProfileFormVa
   lastName: values.lastName.trim(),
   middleName: normalizeNullableText(values.middleName),
   birthDate: normalizeNullableText(values.birthDate),
-  university: normalizeNullableText(values.university),
+  universityId: values.universityId,
 })
 
 export const getProfileValidationError = (values: ProfileFormValues): string | null => {
@@ -40,10 +42,6 @@ export const getProfileValidationError = (values: ProfileFormValues): string | n
 
   if (values.middleName !== null && values.middleName.length > 255) {
     return 'Отчество не должно превышать 255 символов'
-  }
-
-  if (values.university !== null && values.university.length > 255) {
-    return 'Название вуза не должно превышать 255 символов'
   }
 
   if (values.birthDate !== null) {
