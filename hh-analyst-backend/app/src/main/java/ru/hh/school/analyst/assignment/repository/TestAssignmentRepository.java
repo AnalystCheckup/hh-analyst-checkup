@@ -16,6 +16,8 @@ public interface TestAssignmentRepository extends JpaRepository<TestAssignment, 
 
   boolean existsByAccountUserId(Long accountUserId);
 
+  boolean existsByAccountUserIdAndStatus(Long accountUserId, TestAssignmentStatus status);
+
   List<TestAssignment> findAllByAccountUserId(Long id);
 
   @EntityGraph(attributePaths = {"tasks"})

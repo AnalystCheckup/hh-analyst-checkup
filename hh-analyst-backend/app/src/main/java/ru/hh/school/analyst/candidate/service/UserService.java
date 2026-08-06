@@ -49,7 +49,7 @@ public class UserService implements UserDetailsService {
     public User createIfNotExists(String email) {
         return userRepository.findByEmail(email).orElseGet(() -> {
             User newUser = new User(email, null, null, Role.CANDIDATE, Status.INVITED, null, null);
-            newUser.setSelectionResult(SelectionResult.PENDING);
+            newUser.setSelectionResult(SelectionResult.NOT_SUBMITTED);
             userRepository.save(newUser);
             logger.atInfo().addKeyValue("email", email).log("Created new user");
             return newUser;
@@ -110,6 +110,10 @@ public class UserService implements UserDetailsService {
 
         if (user.getRole() != Role.CANDIDATE) {
             throw new CandidateSelectionResultException("Selection result can be assigned only to a candidate");
+        }
+
+        if (selectionResult != SelectionResult.PASS && selectionResult != SelectionResult.REJECT) {
+            throw new CandidateSelectionResultException("Only PASS or REJECT can be assigned manually");
         }
 
         user.setSelectionResult(selectionResult);

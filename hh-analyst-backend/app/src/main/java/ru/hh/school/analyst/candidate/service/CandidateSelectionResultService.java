@@ -158,5 +158,9 @@ public class CandidateSelectionResultService {
     if (candidate.getRole() != Role.CANDIDATE) {
       throw new CandidateSelectionResultException("Selection result can be calculated only for a candidate");
     }
+
+    if (candidate.getSelectionResult() != SelectionResult.PENDING) {
+      throw new CandidateSelectionResultException("Selection result can be calculated only for a candidate under review");
+    }
   }
 }

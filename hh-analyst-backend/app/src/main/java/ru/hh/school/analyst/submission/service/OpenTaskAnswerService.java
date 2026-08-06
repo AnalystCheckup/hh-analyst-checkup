@@ -12,6 +12,7 @@ import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
+import ru.hh.school.analyst.candidate.service.CandidateSubmissionStatusService;
 import ru.hh.school.analyst.candidate.service.UserService;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
@@ -40,12 +41,13 @@ public class OpenTaskAnswerService {
   private final SubmissionFilesValidator submissionFilesValidator;
   private final UserService userService;
   private final AnswerMapper answerMapper;
+  private final CandidateSubmissionStatusService submissionStatusService;
 
   public OpenTaskAnswerService(
       OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentRepository assignmentRepository,
       UserRepository userRepository, FileService fileService,
       SubmissionFilesValidator submissionFilesValidator, UserService userService,
-      AnswerMapper answerMapper
+      AnswerMapper answerMapper, CandidateSubmissionStatusService submissionStatusService
   ) {
     this.answerRepository = answerRepository;
     this.assignmentRepository = assignmentRepository;
@@ -54,6 +56,7 @@ public class OpenTaskAnswerService {
     this.submissionFilesValidator = submissionFilesValidator;
     this.userService = userService;
     this.answerMapper = answerMapper;
+    this.submissionStatusService = submissionStatusService;
   }
 
   @Transactional
@@ -120,6 +123,7 @@ public class OpenTaskAnswerService {
     }
 
     answers.forEach(OpenTaskAnswer::submit);
+    submissionStatusService.markPendingIfAllTasksSubmitted(userId);
     log.info("User answers submitted: userId={}", userId);
   }
 

@@ -3,5 +3,6 @@ package ru.hh.school.analyst.candidate.entity;
 public enum SelectionResult {
   PASS,
   REJECT,
-  PENDING
+  PENDING,
+  NOT_SUBMITTED
 }

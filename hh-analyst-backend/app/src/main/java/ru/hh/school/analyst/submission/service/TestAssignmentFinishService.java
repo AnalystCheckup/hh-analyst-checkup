@@ -8,6 +8,7 @@ import ru.hh.school.analyst.assignment.entity.TestTaskAssignment;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
 import ru.hh.school.analyst.assignment.repository.TestAssignmentRepository;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
+import ru.hh.school.analyst.candidate.service.CandidateSubmissionStatusService;
 import ru.hh.school.analyst.submission.entity.TestTaskAnswer;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
 import ru.hh.school.analyst.submission.repository.TestTaskAnswerRepository;
@@ -26,11 +27,13 @@ public class TestAssignmentFinishService {
   private final TestAssignmentRepository testAssignmentRepository;
   private final TestTaskAnswerRepository answerRepository;
   private final UserRepository userRepository;
+  private final CandidateSubmissionStatusService submissionStatusService;
 
-  public TestAssignmentFinishService(TestAssignmentRepository testAssignmentRepository, TestTaskAnswerRepository answerRepository, UserRepository userRepository) {
+  public TestAssignmentFinishService(TestAssignmentRepository testAssignmentRepository, TestTaskAnswerRepository answerRepository, UserRepository userRepository, CandidateSubmissionStatusService submissionStatusService) {
     this.testAssignmentRepository = testAssignmentRepository;
     this.answerRepository = answerRepository;
     this.userRepository = userRepository;
+    this.submissionStatusService = submissionStatusService;
   }
 
   @Transactional
@@ -56,6 +59,7 @@ public class TestAssignmentFinishService {
     }
 
     assignment.finish();
+    submissionStatusService.markPendingIfAllTasksSubmitted(userId);
     return true;
   }
 
@@ -76,7 +80,7 @@ public class TestAssignmentFinishService {
 
     createMissingAnswersWithZeroScore(assignment);
     assignment.finish();
-
+    submissionStatusService.markPendingIfAllTasksSubmitted(userId);
     return true;
   }
 
@@ -103,7 +107,7 @@ public class TestAssignmentFinishService {
 
     createMissingAnswersWithZeroScore(assignment);
     assignment.finish();
-
+    submissionStatusService.markPendingIfAllTasksSubmitted(candidateId);
     return Optional.of(assignment.getId());
   }
 

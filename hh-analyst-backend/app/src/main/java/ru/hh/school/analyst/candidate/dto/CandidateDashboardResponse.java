@@ -26,7 +26,7 @@ public record CandidateDashboardResponse(
     @Schema(description = "ВУЗ абитуриента. Может отсутствовать", example = "МГУ имени М. В. Ломоносова")
     String university,
 
-    @Schema(description = "Результат отбора: PASS, REJECT или PENDING (на рассмотрении)", example = "PASS")
+    @Schema(description = "Результат отбора: PASS, REJECT, PENDING, NOT_SUBMITTED", example = "PASS")
     SelectionResult selectionResult,
 
     @Schema(description = "Суммарный балл за все проверенные задания", example = "185")
