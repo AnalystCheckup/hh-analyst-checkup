@@ -6,7 +6,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
-import ru.hh.school.analyst.submission.event.OpenTaskAnswersSubmittedEvent;
+import ru.hh.school.analyst.submission.dto.OpenTaskAnswersSubmittedEvent;
 
 /**
  * Запускает предварительную проверку сразу после сдачи ответов.

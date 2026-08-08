@@ -8,7 +8,9 @@
 -- Актуальным считается самый свежий по created_at.
 create table open_task_ai_review (
     id bigserial primary key,
-    open_task_answer_id bigint not null references open_task_answer(id),
+    -- restrict, как у open_task_review: вердикты нужны для сверки машинных оценок с
+    -- человеческими, и терять их вместе с ответом не стоит.
+    open_task_answer_id bigint not null references open_task_answer(id) on delete restrict,
 
     verdict varchar(16) not null,
     confidence varchar(16) not null,

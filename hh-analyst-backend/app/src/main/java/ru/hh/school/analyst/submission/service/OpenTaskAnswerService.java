@@ -25,7 +25,7 @@ import ru.hh.school.analyst.submission.dto.OpenTaskAnswerRequest;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerShortResponse;
 import ru.hh.school.analyst.submission.entity.AnswerStatus;
 import ru.hh.school.analyst.submission.entity.OpenTaskAnswer;
-import ru.hh.school.analyst.submission.event.OpenTaskAnswersSubmittedEvent;
+import ru.hh.school.analyst.submission.dto.OpenTaskAnswersSubmittedEvent;
 import ru.hh.school.analyst.submission.mapper.AnswerMapper;
 import ru.hh.school.analyst.submission.repository.OpenTaskAnswerRepository;
 import ru.hh.school.analyst.task.entity.OpenTask;

@@ -1,4 +1,4 @@
-package ru.hh.school.analyst.submission.event;
+package ru.hh.school.analyst.submission.dto;
 
 import java.util.List;
 
