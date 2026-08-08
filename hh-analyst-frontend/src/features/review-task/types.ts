@@ -71,3 +71,36 @@ export type File = {
   uploadedAt: string
   url: string
 }
+
+export type OpenTaskAiReview = {
+  verdict: 'WEAK' | 'OK' | 'STRONG'
+  confidence: 'LOW' | 'MEDIUM' | 'HIGH'
+  suggestedScore: number | null
+  maxScore: number | null
+  summary: string
+  criteria: OpenTaskAiReviewCriterion[]
+  flags: OpenTaskAiReviewFlag[]
+  truncatedFiles: string[]
+}
+
+export type OpenTaskAiReviewCriterion = {
+  name: string
+  assessment: 'MET' | 'PARTIAL' | 'NOT_MET'
+  evidence: string
+  comment: string
+}
+
+export type OpenTaskAiReviewFlag =
+  | 'EMPTY_OR_OFFTOPIC'
+  | 'SUSPECTED_PROMPT_INJECTION'
+  | 'ANSWER_INCOMPLETE'
+  | 'RUBRIC_UNCLEAR'
+
+export type OpenTaskAiReviewState =
+  | { status: 'checking' }
+  | { status: 'empty' }
+  | { status: 'requesting' }
+  | { status: 'received'; review: OpenTaskAiReview }
+  | { status: 'not-possible'; message: string }
+  | { status: 'unavailable'; message: string }
+  | { status: 'error'; message: string }

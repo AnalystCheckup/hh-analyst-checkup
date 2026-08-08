@@ -70,6 +70,7 @@ export function ReviewTask({ candidateId }: Props) {
   }
 
   const reviewedCount = review.candidate.answers.filter((answer) => answer.review !== null).length
+  const selectedAnswer = review.selectedAnswer
 
   return (
     <Flex className="review-task" px={!isMobile ? 32 : 16} py={!isMobile ? 32 : 20} width="100%">
@@ -97,12 +98,12 @@ export function ReviewTask({ candidateId }: Props) {
           <div className="review-task__workspace">
             <ReviewsOfUser
               answers={review.candidate.answers}
-              selectedAnswerId={review.selectedAnswer?.answerId ?? null}
+              selectedAnswerId={selectedAnswer?.answerId ?? null}
               onSelect={review.selectAnswer}
             />
-            {review.selectedAnswer ? (
+            {selectedAnswer ? (
               <ReviewEditor
-                answer={review.selectedAnswer}
+                answer={selectedAnswer}
                 score={review.form.score}
                 comment={review.form.comment}
                 formError={review.formError}
@@ -110,13 +111,19 @@ export function ReviewTask({ candidateId }: Props) {
                 isSaving={review.isSaving}
                 isSaved={review.isSaved}
                 readOnly={review.isReviewCompleted}
+                aiReviewState={review.selectedAiReviewState}
                 onScoreChange={(score) => {
                   review.updateForm({ score })
                 }}
                 onCommentChange={(comment) => {
                   review.updateForm({ comment })
                 }}
-                onSave={() => void review.saveReview()}
+                onSave={() => {
+                  void review.saveReview()
+                }}
+                onRequestAiReview={() => {
+                  void review.requestAiReview(selectedAnswer.answerId)
+                }}
               />
             ) : (
               <ReviewMessage

@@ -31,6 +31,7 @@ import {
   getAssignedTasksHandler,
   submitAllAnswersHandler,
 } from '@features/profile-tasks/testing/handlers'
+import { reviewTaskHandlers } from '@features/review-task/testing/handlers'
 
 const adminPanelHandlers = [
   getTasksHandler,
@@ -107,4 +108,5 @@ export const commonHandlers = [
   ...adminPanelHandlers,
   ...profileTasksHandlers,
   ...profileOpenTasksHandlers,
+  ...reviewTaskHandlers,
 ]

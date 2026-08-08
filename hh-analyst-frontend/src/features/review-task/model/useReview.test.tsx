@@ -1,7 +1,13 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { reviewerFixture } from '../testing/fixtures'
+import {
+  aiReviewAlreadyRunningErrorFixture,
+  aiReviewFixture,
+  aiReviewNotPossibleErrorFixture,
+  aiReviewUnavailableErrorFixture,
+  reviewerFixture,
+} from '../testing/fixtures'
 import type { AnswersOfUser, CandidateSelectionResult, File, Review } from '../types'
 
 import { useReview } from './useReview'
@@ -14,6 +20,34 @@ vi.mock('@/shared/api', () => ({
 }))
 
 const mockApiRequest = vi.mocked(apiRequest)
+const aiReviewNotFoundError = {
+  isAxiosError: true,
+  response: {
+    status: 404,
+    data: {
+      message: 'Проверка не проводилась',
+    },
+  },
+}
+
+const createAiReviewRequestError = (status: number, message: string) => ({
+  isAxiosError: true,
+  response: {
+    status,
+    data: {
+      message,
+    },
+  },
+})
+
+const waitForAiReviewLookup = async () => {
+  await waitFor(() => {
+    expect(mockApiRequest).toHaveBeenCalledWith({
+      method: 'GET',
+      url: '/admin/openTaskAiReviews/101',
+    })
+  })
+}
 
 const candidateFixture: AnswersOfUser = {
   candidateId: toId(21, 'Candidate'),
@@ -66,6 +100,8 @@ describe('useReview', () => {
         { userId: 21, selectionResult: 'PENDING', age: 23, university: 'МГУ' },
       ])
       .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(aiReviewNotFoundError)
+      .mockResolvedValueOnce(aiReviewFixture)
       .mockResolvedValueOnce(savedReview)
 
     const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
@@ -74,6 +110,8 @@ describe('useReview', () => {
       expect(result.current.selectedAnswer?.answerId).toBe(101)
     })
     expect(result.current.isReviewCompleted).toBe(false)
+
+    await waitForAiReviewLookup()
 
     act(() => {
       result.current.updateForm({ score: '8', comment: 'Решение корректное' })
@@ -111,6 +149,7 @@ describe('useReview', () => {
       ])
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([taskFile])
+      .mockRejectedValueOnce(aiReviewNotFoundError)
 
     const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
 
@@ -118,7 +157,7 @@ describe('useReview', () => {
       expect(result.current.selectedAnswer?.taskFiles).toEqual([taskFile])
     })
 
-    expect(mockApiRequest).toHaveBeenLastCalledWith({
+    expect(mockApiRequest).toHaveBeenCalledWith({
       method: 'GET',
       url: '/tasks/301/files',
     })
@@ -150,6 +189,8 @@ describe('useReview', () => {
         { userId: 21, selectionResult: 'PENDING', age: 23, university: 'МГУ' },
       ])
       .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(aiReviewNotFoundError)
+      .mockResolvedValueOnce(aiReviewFixture)
       .mockResolvedValueOnce(completionResult)
 
     const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
@@ -157,6 +198,7 @@ describe('useReview', () => {
     await waitFor(() => {
       expect(result.current.canCompleteReview).toBe(true)
     })
+    await waitForAiReviewLookup()
 
     await act(async () => {
       expect(await result.current.completeCandidateReview()).toBe(true)
@@ -173,29 +215,161 @@ describe('useReview', () => {
       await result.current.saveReview()
     })
 
-    expect(mockApiRequest).toHaveBeenCalledTimes(4)
+    expect(mockApiRequest).toHaveBeenCalledTimes(6)
   })
 
-  it('восстанавливает завершённое состояние из статуса кандидата', async () => {
+  it.each(['PASS', 'REJECT'] as const)(
+    'не обращается к AI-ревью для кандидата с финальным статусом %s',
+    async (selectionResult) => {
+      mockApiRequest
+        .mockResolvedValueOnce(candidateFixture)
+        .mockResolvedValueOnce([{ userId: 21, selectionResult, age: 23, university: 'МГУ' }])
+        .mockResolvedValueOnce([])
+
+      const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
+
+      await waitFor(() => {
+        expect(result.current.candidate?.selectionResult).toBe(selectionResult)
+      })
+
+      expect(result.current.isReviewCompleted).toBe(true)
+      expect(result.current.candidate).toMatchObject({
+        age: 23,
+        university: 'МГУ',
+        cvFiles: [],
+        cvLoadFailed: false,
+      })
+
+      expect(mockApiRequest).toHaveBeenCalledTimes(3)
+      expect(result.current.selectedAiReviewState).toEqual({ status: 'empty' })
+      expect(
+        mockApiRequest.mock.calls.some(([config]) =>
+          config.url?.includes('/admin/openTaskAiReviews/'),
+        ),
+      ).toBe(false)
+
+      await act(async () => {
+        await result.current.requestAiReview(toId(101, 'Answer'))
+      })
+
+      expect(mockApiRequest).toHaveBeenCalledTimes(3)
+    },
+  )
+
+  it('автоматически запрашивает AI-ревью после 404 и сохраняет полученный ответ', async () => {
+    const aiReview = {
+      verdict: 'OK' as const,
+      confidence: 'MEDIUM' as const,
+      suggestedScore: 8,
+      maxScore: 10,
+      summary: 'Ответ можно оценить выше среднего.',
+      criteria: [],
+      flags: [],
+      truncatedFiles: [],
+    }
+
     mockApiRequest
       .mockResolvedValueOnce(candidateFixture)
       .mockResolvedValueOnce([
-        { userId: 21, selectionResult: 'REJECT', age: 23, university: 'МГУ' },
+        { userId: 21, selectionResult: 'PENDING', age: 23, university: 'МГУ' },
       ])
       .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(aiReviewNotFoundError)
+      .mockResolvedValueOnce(aiReview)
 
     const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
 
     await waitFor(() => {
-      expect(result.current.candidate?.selectionResult).toBe('REJECT')
+      expect(result.current.selectedAnswer?.answerId).toBe(101)
     })
 
-    expect(result.current.isReviewCompleted).toBe(true)
-    expect(result.current.candidate).toMatchObject({
-      age: 23,
-      university: 'МГУ',
-      cvFiles: [],
-      cvLoadFailed: false,
+    await waitFor(() => {
+      expect(mockApiRequest).toHaveBeenCalledWith({
+        method: 'GET',
+        url: '/admin/openTaskAiReviews/101',
+      })
+    })
+
+    await waitFor(() => {
+      expect(mockApiRequest).toHaveBeenCalledWith({
+        method: 'POST',
+        url: '/admin/openTaskAiReviews/101',
+      })
+    })
+
+    await waitFor(() => {
+      expect(result.current.selectedAiReviewState).toEqual({
+        status: 'received',
+        review: aiReview,
+      })
+    })
+
+    expect(mockApiRequest).toHaveBeenCalledTimes(5)
+  })
+
+  it.each([
+    [
+      422,
+      aiReviewNotPossibleErrorFixture.message,
+      { status: 'not-possible', message: aiReviewNotPossibleErrorFixture.message },
+    ],
+    [
+      503,
+      aiReviewUnavailableErrorFixture.message,
+      { status: 'unavailable', message: aiReviewUnavailableErrorFixture.message },
+    ],
+  ] as const)(
+    'показывает корректное состояние для ошибки AI-ревью %s',
+    async (status, message, state) => {
+      mockApiRequest
+        .mockResolvedValueOnce(candidateFixture)
+        .mockResolvedValueOnce([
+          { userId: 21, selectionResult: 'PENDING', age: 23, university: 'МГУ' },
+        ])
+        .mockResolvedValueOnce([])
+        .mockRejectedValueOnce(aiReviewNotFoundError)
+        .mockRejectedValueOnce(createAiReviewRequestError(status, message))
+
+      const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
+
+      await waitFor(() => {
+        expect(result.current.selectedAiReviewState).toEqual(state)
+      })
+    },
+  )
+
+  it('после 409 дожидается выполняющегося AI-ревью через повторный GET', async () => {
+    mockApiRequest
+      .mockResolvedValueOnce(candidateFixture)
+      .mockResolvedValueOnce([
+        { userId: 21, selectionResult: 'PENDING', age: 23, university: 'МГУ' },
+      ])
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(aiReviewNotFoundError)
+      .mockRejectedValueOnce(
+        createAiReviewRequestError(409, aiReviewAlreadyRunningErrorFixture.message),
+      )
+      .mockResolvedValueOnce(aiReviewFixture)
+
+    const { result } = renderHook(() => useReview(toId(21, 'Candidate')))
+
+    await waitFor(() => {
+      expect(result.current.selectedAiReviewState).toEqual({ status: 'checking' })
+    })
+
+    await waitFor(
+      () => {
+        expect(result.current.selectedAiReviewState).toEqual({
+          status: 'received',
+          review: aiReviewFixture,
+        })
+      },
+      { timeout: 3_000 },
+    )
+
+    expect(mockApiRequest).toHaveBeenLastCalledWith({
+      method: 'GET',
+      url: '/admin/openTaskAiReviews/101',
     })
   })
 })
