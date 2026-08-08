@@ -18,6 +18,8 @@ public interface TestAssignmentRepository extends JpaRepository<TestAssignment, 
 
   List<TestAssignment> findAllByAccountUserId(Long id);
 
+  List<TestAssignment> findAllByAccountUserIdAndStatusIn(Long accountUserId, Collection<TestAssignmentStatus> statuses);
+
   @EntityGraph(attributePaths = {"tasks"})
   Optional<TestAssignment> findByIdAndAccountUserId(Long id, Long accountId);
 
@@ -52,5 +54,24 @@ public interface TestAssignmentRepository extends JpaRepository<TestAssignment, 
       """)
   Optional<Long> findAccountUserIdById(
       @Param("assignmentId") Long assignmentId
+  );
+
+  @Query("""
+      select distinct ta
+      from TestAssignment ta
+      join fetch ta.tasks tta
+      join fetch tta.testTask tt
+      left join fetch tta.answer ans
+      where ta.status = :status
+        and ta.accountUser.id = :userId
+        and not exists (
+            select tr.id
+            from TestReview tr
+            where tr.testAssignment = ta
+        )
+      """)
+  List<TestAssignment> findAllWithoutReviewByStatusAndUserId(
+      @Param("status") TestAssignmentStatus status,
+      @Param("userId") Long userId
   );
 }
