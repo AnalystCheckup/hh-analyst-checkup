@@ -2,7 +2,16 @@ import { http, HttpResponse } from 'msw'
 
 import type { Configuration, ConfigurationUpdate } from '../types'
 
-import { adminSettingsConfigurationFixture } from './fixtures'
+import {
+  adminSettingsConfigurationFixture,
+  adminSettingsInviteEmailHtmlFixture,
+  createAdminSettingsInviteEmailHtmlFixture,
+} from './fixtures'
+
+const htmlResponse = (html: string) =>
+  HttpResponse.text(html, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  })
 
 export const createGetAdminSettingsHandler = (
   configuration: Configuration = adminSettingsConfigurationFixture,
@@ -13,6 +22,10 @@ export const updateAdminSettingsHandler = http.patch('*/settings', () => HttpRes
 export const startSelectionHandler = http.post('*/settings/startSelection', () =>
   HttpResponse.json(null),
 )
+
+export const createPreviewInviteEmailHandler = (
+  html: string = adminSettingsInviteEmailHtmlFixture,
+) => http.get('*/settings/previewInviteEmail', () => htmlResponse(html))
 
 export const createAdminSettingsFlowHandlers = (
   initialConfiguration: Configuration = adminSettingsConfigurationFixture,
@@ -39,6 +52,9 @@ export const createAdminSettingsFlowHandlers = (
 
       return HttpResponse.json(null)
     }),
+    http.get('*/settings/previewInviteEmail', () =>
+      htmlResponse(createAdminSettingsInviteEmailHtmlFixture(configuration.inviteMessage)),
+    ),
   ]
 }
 
@@ -46,4 +62,5 @@ export const adminSettingsHandlers = [
   createGetAdminSettingsHandler(),
   updateAdminSettingsHandler,
   startSelectionHandler,
+  createPreviewInviteEmailHandler(),
 ]

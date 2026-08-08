@@ -1,9 +1,20 @@
-import { Box, Flex, Loader, NumberInput, Tag, Text } from '@hh.ru/magritte-ui'
+import {
+  Box,
+  Flex,
+  Loader,
+  NumberInput,
+  Tag,
+  Text,
+  TextArea,
+  TextAreaGrowLimiter,
+  useBreakpoint,
+} from '@hh.ru/magritte-ui'
 
 import { selectionStatusView } from '../model/constants'
 import type { useAdminSettings } from '../model/useAdminSettings'
 
 import { AdminSettingsDeadlineInput } from './AdminSettingsDeadlineInput'
+import { AdminSettingsInviteEmailPreview } from './AdminSettingsInviteEmailPreview'
 
 type AdminSettingsModalContentProps = {
   settings: ReturnType<typeof useAdminSettings>
@@ -14,6 +25,7 @@ export function AdminSettingsModalContent({ settings }: AdminSettingsModalConten
     ? selectionStatusView[settings.configuration.status]
     : selectionStatusView.SETUP
   const isDisabled = settings.isLoading || settings.isSaving || settings.isStarting
+  const { isMobile } = useBreakpoint()
 
   if (settings.isLoading) {
     return (
@@ -24,7 +36,7 @@ export function AdminSettingsModalContent({ settings }: AdminSettingsModalConten
   }
 
   return (
-    <Flex direction="column" gap={24}>
+    <Flex direction="column" gap={isMobile ? 12 : 24}>
       <Flex
         align={{ xs: 'flex-start', m: 'center' }}
         justify="space-between"
@@ -65,6 +77,49 @@ export function AdminSettingsModalContent({ settings }: AdminSettingsModalConten
           disabled={isDisabled || settings.isSelectionActive}
         />
       </Flex>
+      <Flex direction={{ xs: 'column', m: 'row' }} gap={12}>
+        <NumberInput
+          value={settings.form.countTasksForTest}
+          onChange={settings.setCountTasksForTest}
+          placeholder="Тестовых задач"
+          elevatePlaceholder
+          size="large"
+          min={0}
+          disabled={isDisabled || settings.isSelectionActive}
+        />
+        <NumberInput
+          value={settings.form.durationMinutesOfTest}
+          onChange={settings.setDurationMinutesOfTest}
+          placeholder="Длительность теста, мин."
+          elevatePlaceholder
+          size="large"
+          min={0}
+          disabled={isDisabled || settings.isSelectionActive}
+        />
+      </Flex>
+
+      <div>
+        <TextAreaGrowLimiter>
+          <TextArea
+            value={settings.form.inviteMessage}
+            placeholder="Текст приглашения"
+            layout="hug"
+            size="large"
+            elevatePlaceholder
+            minHeight={112}
+            disabled={isDisabled || settings.isSelectionActive}
+            onChange={(event) => {
+              settings.setInviteMessage(event.currentTarget.value)
+            }}
+          />
+        </TextAreaGrowLimiter>
+      </div>
+
+      <AdminSettingsInviteEmailPreview
+        html={settings.inviteEmailHtml}
+        isLoading={settings.isInviteEmailPreviewLoading}
+        error={settings.inviteEmailPreviewError}
+      />
 
       <Box height={24}>
         {settings.error ? (

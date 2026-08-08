@@ -1,120 +1,36 @@
 import { useEffect, useState } from 'react'
 
-import { changeConfiguration, getConfiguration, startSelection } from '../api/settings'
+import {
+  changeConfiguration,
+  getConfiguration,
+  previewInviteEmail,
+  startSelection,
+} from '../api/settings'
+import {
+  getDeadlineParts,
+  toDateTimeInputValue,
+  toDateTimeLocalValue,
+  toIsoDateTime,
+} from '../lib/date'
+import { getNonNegativeInteger } from '../lib/number'
 import type { Configuration, ConfigurationUpdate } from '../types'
 
 type AdminSettingsForm = {
   deadline: string
   countTasksWithCoding: string
   countTasksWithoutCoding: string
+  countTasksForTest: string
+  durationMinutesOfTest: string
+  inviteMessage: string
 }
 
 const initialForm: AdminSettingsForm = {
   deadline: '',
   countTasksWithCoding: '',
   countTasksWithoutCoding: '',
-}
-
-function toDateTimeLocalValue(value: string): string {
-  if (!value) {
-    return ''
-  }
-
-  const date = new Date(value)
-
-  if (Number.isNaN(date.getTime())) {
-    return ''
-  }
-
-  const day = date.getDate().toString().padStart(2, '0')
-  const month = (date.getMonth() + 1).toString().padStart(2, '0')
-  const year = date.getFullYear().toString()
-  const hours = date.getHours().toString().padStart(2, '0')
-  const minutes = date.getMinutes().toString().padStart(2, '0')
-
-  return `${day}.${month}.${year}, ${hours}:${minutes}`
-}
-
-function toDateTimeInputValue(date: Date, hours: string, minutes: string): string {
-  const day = date.getDate().toString().padStart(2, '0')
-  const month = (date.getMonth() + 1).toString().padStart(2, '0')
-  const year = date.getFullYear().toString()
-
-  return `${day}.${month}.${year}, ${hours}:${minutes}`
-}
-
-function getDeadlineParts(value: string): {
-  date: Date | null
-  hours: string
-  minutes: string
-} {
-  const match = /^(\d{2})\.(\d{2})\.(\d{4}),\s(\d{2}):(\d{2})$/.exec(value)
-
-  if (!match) {
-    return {
-      date: null,
-      hours: '23',
-      minutes: '59',
-    }
-  }
-
-  const day = match[1] ?? ''
-  const month = match[2] ?? ''
-  const year = match[3] ?? ''
-  const hours = match[4] ?? '23'
-  const minutes = match[5] ?? '59'
-  const date = new Date(Number(year), Number(month) - 1, Number(day))
-
-  if (
-    Number.isNaN(date.getTime()) ||
-    date.getDate().toString().padStart(2, '0') !== day ||
-    (date.getMonth() + 1).toString().padStart(2, '0') !== month ||
-    date.getFullYear().toString() !== year
-  ) {
-    return {
-      date: null,
-      hours,
-      minutes,
-    }
-  }
-
-  return {
-    date,
-    hours,
-    minutes,
-  }
-}
-
-function toIsoDateTime(value: string): string | null {
-  const match = /^(\d{2})\.(\d{2})\.(\d{4}),\s(\d{2}):(\d{2})$/.exec(value)
-
-  if (!match) {
-    return null
-  }
-
-  const day = match[1] ?? ''
-  const month = match[2] ?? ''
-  const year = match[3] ?? ''
-  const hours = match[4] ?? ''
-  const minutes = match[5] ?? ''
-  const date = new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    Number(hours),
-    Number(minutes),
-  )
-
-  if (
-    Number.isNaN(date.getTime()) ||
-    date.getDate().toString().padStart(2, '0') !== day ||
-    (date.getMonth() + 1).toString().padStart(2, '0') !== month ||
-    date.getFullYear().toString() !== year
-  ) {
-    return null
-  }
-
-  return date.toISOString()
+  inviteMessage: '',
+  countTasksForTest: '',
+  durationMinutesOfTest: '',
 }
 
 function toForm(configuration: Configuration): AdminSettingsForm {
@@ -122,23 +38,27 @@ function toForm(configuration: Configuration): AdminSettingsForm {
     deadline: configuration.deadline ? toDateTimeLocalValue(configuration.deadline) : '',
     countTasksWithCoding: configuration.countTasksWithCoding?.toString() ?? '',
     countTasksWithoutCoding: configuration.countTasksWithoutCoding?.toString() ?? '',
+    inviteMessage: configuration.inviteMessage,
+    countTasksForTest: configuration.countTasksForTest?.toString() ?? '',
+    durationMinutesOfTest: configuration.durationMinutesOfTest?.toString() ?? '',
   }
-}
-
-function getNonNegativeInteger(value: string): number | null {
-  if (!/^\d+$/.test(value)) {
-    return null
-  }
-
-  return Number(value)
 }
 
 function getConfigurationUpdate(form: AdminSettingsForm): ConfigurationUpdate | null {
   const countTasksWithCoding = getNonNegativeInteger(form.countTasksWithCoding)
   const countTasksWithoutCoding = getNonNegativeInteger(form.countTasksWithoutCoding)
   const deadline = toIsoDateTime(form.deadline)
+  const inviteMessage = form.inviteMessage
+  const countTasksForTest = getNonNegativeInteger(form.countTasksForTest)
+  const durationMinutesOfTest = getNonNegativeInteger(form.durationMinutesOfTest)
 
-  if (!deadline || countTasksWithCoding === null || countTasksWithoutCoding === null) {
+  if (
+    !deadline ||
+    countTasksWithCoding === null ||
+    countTasksWithoutCoding === null ||
+    countTasksForTest === null ||
+    durationMinutesOfTest === null
+  ) {
     return null
   }
 
@@ -146,6 +66,9 @@ function getConfigurationUpdate(form: AdminSettingsForm): ConfigurationUpdate | 
     deadline,
     countTasksWithCoding,
     countTasksWithoutCoding,
+    inviteMessage,
+    countTasksForTest,
+    durationMinutesOfTest,
   }
 }
 
@@ -157,13 +80,31 @@ export function useAdminSettings(isOpen: boolean) {
   const [isLoading, setIsLoading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
+  const [inviteEmailHtml, setInviteEmailHtml] = useState('')
+  const [inviteEmailPreviewError, setInviteEmailPreviewError] = useState<string | null>(null)
+  const [isInviteEmailPreviewLoading, setIsInviteEmailPreviewLoading] = useState(false)
 
   const isSelectionActive = configuration?.status === 'ACTIVE'
   const deadlineDate = getDeadlineParts(form.deadline).date
   const isFormComplete =
     toIsoDateTime(form.deadline) !== null &&
     getNonNegativeInteger(form.countTasksWithCoding) !== null &&
-    getNonNegativeInteger(form.countTasksWithoutCoding) !== null
+    getNonNegativeInteger(form.countTasksWithoutCoding) !== null &&
+    getNonNegativeInteger(form.countTasksForTest) !== null &&
+    getNonNegativeInteger(form.durationMinutesOfTest) !== null
+
+  const refreshInviteEmailPreview = async () => {
+    setIsInviteEmailPreviewLoading(true)
+    setInviteEmailPreviewError(null)
+
+    try {
+      setInviteEmailHtml(await previewInviteEmail())
+    } catch {
+      setInviteEmailPreviewError('Не удалось загрузить предпросмотр письма')
+    } finally {
+      setIsInviteEmailPreviewLoading(false)
+    }
+  }
 
   useEffect(() => {
     if (!isOpen) {
@@ -174,27 +115,36 @@ export function useAdminSettings(isOpen: boolean) {
 
     const loadSettings = async () => {
       setIsLoading(true)
+      setIsInviteEmailPreviewLoading(true)
       setError(null)
       setSuccess(null)
+      setInviteEmailPreviewError(null)
 
-      try {
-        const nextConfiguration = await getConfiguration()
+      const [configurationResult, inviteEmailPreviewResult] = await Promise.allSettled([
+        getConfiguration(),
+        previewInviteEmail(),
+      ])
 
-        if (!isActual) {
-          return
-        }
-
-        setConfiguration(nextConfiguration)
-        setForm(toForm(nextConfiguration))
-      } catch {
-        if (isActual) {
-          setError('Не удалось загрузить настройки отбора')
-        }
-      } finally {
-        if (isActual) {
-          setIsLoading(false)
-        }
+      if (!isActual) {
+        return
       }
+
+      if (configurationResult.status === 'fulfilled') {
+        setConfiguration(configurationResult.value)
+        setForm(toForm(configurationResult.value))
+      } else {
+        setError('Не удалось загрузить настройки отбора')
+      }
+
+      if (inviteEmailPreviewResult.status === 'fulfilled') {
+        setInviteEmailHtml(inviteEmailPreviewResult.value)
+      } else {
+        setInviteEmailHtml('')
+        setInviteEmailPreviewError('Не удалось загрузить предпросмотр письма')
+      }
+
+      setIsLoading(false)
+      setIsInviteEmailPreviewLoading(false)
     }
 
     void loadSettings()
@@ -243,6 +193,7 @@ export function useAdminSettings(isOpen: boolean) {
       setConfiguration(nextConfiguration)
       setForm(toForm(nextConfiguration))
       setSuccess('Настройки сохранены')
+      void refreshInviteEmailPreview()
     } catch {
       setError('Не удалось сохранить настройки')
     } finally {
@@ -269,6 +220,7 @@ export function useAdminSettings(isOpen: boolean) {
       setConfiguration(nextConfiguration)
       setForm(toForm(nextConfiguration))
       setSuccess('Отбор запущен')
+      void refreshInviteEmailPreview()
     } catch {
       setError('Не удалось запустить отбор')
     } finally {
@@ -284,6 +236,9 @@ export function useAdminSettings(isOpen: boolean) {
     isLoading,
     isSaving,
     isStarting,
+    inviteEmailHtml,
+    inviteEmailPreviewError,
+    isInviteEmailPreviewLoading,
     isSelectionActive,
     deadlineDate,
     isFormComplete,
@@ -293,8 +248,17 @@ export function useAdminSettings(isOpen: boolean) {
     setCountTasksWithCoding: (value: string) => {
       updateField('countTasksWithCoding', value)
     },
+    setCountTasksForTest: (value: string) => {
+      updateField('countTasksForTest', value)
+    },
+    setDurationMinutesOfTest: (value: string) => {
+      updateField('durationMinutesOfTest', value)
+    },
     setCountTasksWithoutCoding: (value: string) => {
       updateField('countTasksWithoutCoding', value)
+    },
+    setInviteMessage: (value: string) => {
+      updateField('inviteMessage', value)
     },
     setDeadlineDate,
     save: () => void save(),
