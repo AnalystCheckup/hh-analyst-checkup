@@ -2,6 +2,11 @@
 
 система отбора в школу аналитиков hh.ru
 
+## Документация
+
+- **Бэкенд:** [hh-analyst-backend/README.md](hh-analyst-backend/README.md), документы — в [hh-analyst-backend/docs](hh-analyst-backend/docs)
+- **Фронтенд:** [hh-analyst-frontend/docs](hh-analyst-frontend/docs)
+
 ## Docker
 
 Команды выполняются из корня репозитория.
