@@ -15,6 +15,8 @@ public record SettingsSnapshot(
 
     Integer countTasksForTest,
 
-    Integer durationMinutesOfTest
+    Integer durationMinutesOfTest,
+
+    String inviteMessage
 ) {
 }

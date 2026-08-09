@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -95,5 +96,20 @@ public class SettingController {
   ) {
     settingService.startSelection();
     return ResponseEntity.ok().build();
+  }
+
+  @Operation(
+      summary = "Предпросмотр пригласительного письма"
+  )
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Письмо получено"),
+      @ApiResponse(responseCode = "401", description = "Не аутентифицирован",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Недостаточно прав",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+  })
+  @GetMapping(value = "/previewInviteEmail", produces = MediaType.TEXT_HTML_VALUE)
+  public ResponseEntity<String> preview() {
+    return ResponseEntity.ok(settingService.previewInviteEmail());
   }
 }

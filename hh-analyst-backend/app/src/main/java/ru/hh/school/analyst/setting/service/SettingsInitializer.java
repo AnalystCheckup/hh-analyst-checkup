@@ -51,6 +51,17 @@ public class SettingsInitializer implements ApplicationRunner {
         SettingKey.SELECTION_STATUS,
         SelectionStatus.SETUP.name()
     );
+
+    createIfAbsent(
+        SettingKey.INVITE_MESSAGE,
+        """
+          Здравствуйте!
+
+          Воспользуйтесь этой ссылкой для доступа к личному кабинету.
+
+          Если вы не запрашивали это письмо, пожалуйста, проигнорируйте его!
+          """
+    );
   }
 
   private void createIfAbsent(SettingKey key, String value) {
