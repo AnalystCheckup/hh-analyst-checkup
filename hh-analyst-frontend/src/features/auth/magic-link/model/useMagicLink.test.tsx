@@ -32,6 +32,7 @@ import { useMagicLink } from './useMagicLink'
 
 import { setSessionUser } from '@/entities/session'
 import { apiRequest } from '@/shared/api'
+import { toId } from '@/shared/types/ids'
 
 const mockCompleteMagicLink = vi.mocked(completeMagicLink)
 const mockApiRequest = vi.mocked(apiRequest)
@@ -44,7 +45,8 @@ const adminUser = {
   status: 'COMPLETED' as const,
   birthDate: null,
   age: null,
-  university: null,
+  universityId: null,
+  universityName: null,
   tokenExpiresAt: '2030-01-01T00:00:00.000Z',
 }
 
@@ -61,7 +63,8 @@ const candidateUser = {
   status: 'COMPLETED' as const,
   birthDate: '2002-04-12',
   age: 24,
-  university: 'МГУ',
+  universityId: toId(1, 'University'),
+  universityName: 'МГУ',
   tokenExpiresAt: '2030-01-01T00:00:00.000Z',
 }
 

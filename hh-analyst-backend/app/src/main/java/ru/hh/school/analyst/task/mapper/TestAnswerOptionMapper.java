@@ -6,6 +6,7 @@ import ru.hh.school.analyst.task.dto.testAnswerOption.TestAnswerOptionResponse;
 import ru.hh.school.analyst.task.entity.TestAnswerOption;
 
 import java.util.List;
+import java.util.Set;
 
 @Component
 public class TestAnswerOptionMapper {

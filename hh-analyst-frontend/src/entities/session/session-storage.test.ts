@@ -22,7 +22,8 @@ const validUser = {
   status: 'COMPLETED' as const,
   birthDate: null,
   age: null,
-  university: null,
+  universityId: null,
+  universityName: null,
   tokenExpiresAt: '2030-01-01T00:00:00.000Z',
 }
 

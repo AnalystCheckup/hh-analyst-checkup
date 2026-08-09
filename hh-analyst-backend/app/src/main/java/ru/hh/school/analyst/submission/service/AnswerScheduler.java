@@ -11,12 +11,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import ru.hh.school.analyst.candidate.dto.UserSnapshot;
 import ru.hh.school.analyst.candidate.entity.Role;
 import ru.hh.school.analyst.candidate.entity.User;
-import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.candidate.mapper.UserMapper;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.submission.dto.AssignmentEvent;
 import ru.hh.school.analyst.submission.exception.AnswersAlreadySubmittedException;
-import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
 import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 
 import java.time.Instant;
@@ -26,15 +24,14 @@ import java.util.List;
 public class AnswerScheduler {
   private static final Logger log = LoggerFactory.getLogger(AnswerScheduler.class);
   private final TaskScheduler taskScheduler;
-  private final OpenTaskAnswerService openTaskAnswerService;
-  private final TestAssignmentSubmissionService testAssignmentSubmissionService;
+  private final TaskAnswerService taskAnswerService;
   private final UserRepository userRepository;
   private final UserMapper userMapper;
 
-  public AnswerScheduler(TaskScheduler taskScheduler, OpenTaskAnswerService openTaskAnswerService, TestAssignmentSubmissionService testAssignmentSubmissionService, UserRepository userRepository, UserMapper userMapper) {
+  public AnswerScheduler(TaskScheduler taskScheduler,TaskAnswerService taskAnswerService,
+                         UserRepository userRepository, UserMapper userMapper) {
     this.taskScheduler = taskScheduler;
-    this.openTaskAnswerService = openTaskAnswerService;
-    this.testAssignmentSubmissionService = testAssignmentSubmissionService;
+    this.taskAnswerService = taskAnswerService;
     this.userRepository = userRepository;
     this.userMapper = userMapper;
   }
@@ -71,18 +68,9 @@ public class AnswerScheduler {
   }
 
   private void submit(Long candidateId) {
-    submitOpenTaskAnswers(candidateId);
-    submitTestAssignment(candidateId);
-  }
-
-  private void submitOpenTaskAnswers(Long candidateId) {
     try {
-      openTaskAnswerService.submitAllAnswers(candidateId);
+      taskAnswerService.submitAnswers(candidateId);
     } catch (DraftAnswerNotFoundException exception) {
-      log.atInfo()
-          .addKeyValue("candidateId", candidateId)
-          .log(exception.getMessage());
-    } catch (ProfileIsNotCompletedException exception) {
       log.atInfo()
           .addKeyValue("candidateId", candidateId)
           .log(exception.getMessage());
@@ -90,27 +78,11 @@ public class AnswerScheduler {
       log.atInfo()
           .addKeyValue("candidateId", candidateId)
           .log(exception.getMessage());
-    } catch (BusinessRuleSubmissionViolationException exception) {
-      log.atError()
-          .addKeyValue("candidateId", candidateId)
-          .setCause(exception)
-          .log("Failed to submit open task answers");
     } catch (RuntimeException exception) {
       log.atError()
           .addKeyValue("candidateId", candidateId)
           .setCause(exception)
-          .log("Unexpected error while submitting open task answers");
-    }
-  }
-
-  private void submitTestAssignment(Long candidateId) {
-    try {
-      testAssignmentSubmissionService.submitByDeadline(candidateId);
-    } catch (RuntimeException exception) {
-      log.atError()
-          .addKeyValue("candidateId", candidateId)
-          .setCause(exception)
-          .log("Failed to submit test assignment by deadline");
+          .log("Unexpected error while submitting task answers");
     }
   }
 }

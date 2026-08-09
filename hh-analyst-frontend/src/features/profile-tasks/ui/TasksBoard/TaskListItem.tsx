@@ -12,11 +12,22 @@ type TaskKindDisplay = {
   label: string
   avatarStyle: AvatarIconStyle
   tag: string
+  description: string
 }
 
 const TASK_KIND_DISPLAY: Record<TaskKind, TaskKindDisplay> = {
-  WRITTEN: { label: 'Логика и статистика', avatarStyle: 'tertiary', tag: '1 задание' },
-  CODE: { label: 'Анализ датасета', avatarStyle: 'constant', tag: 'Python/SQL' },
+  WRITTEN: {
+    label: 'Логика и статистика',
+    avatarStyle: 'tertiary',
+    tag: '1 задание',
+    description: 'Задание с текстовым ответом',
+  },
+  CODE: {
+    label: 'Анализ датасета',
+    avatarStyle: 'constant',
+    tag: 'Python/SQL',
+    description: 'Задание с загрузкой кода и объяснением решения',
+  },
 }
 
 const TASK_STATUS_ACTION_LABEL: Record<TaskStatus, string> = {
@@ -47,17 +58,9 @@ export function TaskListItem({ task, onAction }: TaskListItemProps) {
       gap={20}
       className="task-list-item"
     >
-      <Flex align={{ xs: 'start', m: 'center' }} gap={16}>
-        <Avatar
-          mode="icon"
-          icon={TASK_KIND_ICON[task.kind]}
-          style={kindDisplay.avatarStyle}
-          shapeCircle
-          size={48}
-          aria-label={kindDisplay.label}
-        />
-
-        <Flex direction="column" gap={8} justify="center" minHeight={80}>
+      <Flex direction="column" gap={0}>
+        <Flex align="center" gap={16}>
+          <Box width={48} />
           <Flex align="center" gap={8} wrap="wrap">
             <span className="task-list-item__type-badge">
               <Text typography="label-3-regular" style="constant">
@@ -68,8 +71,25 @@ export function TaskListItem({ task, onAction }: TaskListItemProps) {
               {kindDisplay.tag}
             </Tag>
           </Flex>
+        </Flex>
 
+        <Flex align="center" gap={16}>
+          <Avatar
+            mode="icon"
+            icon={TASK_KIND_ICON[task.kind]}
+            style={kindDisplay.avatarStyle}
+            shapeCircle
+            size={48}
+            aria-label={kindDisplay.label}
+          />
           <Text typography="title-4-semibold">{task.title}</Text>
+        </Flex>
+
+        <Flex align="center" gap={16}>
+          <Box width={48} />
+          <Text typography="label-2-regular" style="secondary">
+            {kindDisplay.description}
+          </Text>
         </Flex>
       </Flex>
 

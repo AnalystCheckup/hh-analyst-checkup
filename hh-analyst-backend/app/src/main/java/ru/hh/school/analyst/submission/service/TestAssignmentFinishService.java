@@ -15,14 +15,12 @@ import ru.hh.school.analyst.submission.repository.TestTaskAnswerRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 public class TestAssignmentFinishService {
 
-  private static final List<TestAssignmentStatus> ACTIVE_STATUSES = List.of(TestAssignmentStatus.ASSIGNED, TestAssignmentStatus.IN_PROGRESS);
   private final TestAssignmentRepository testAssignmentRepository;
   private final TestTaskAnswerRepository answerRepository;
   private final UserRepository userRepository;
@@ -45,11 +43,7 @@ public class TestAssignmentFinishService {
       return false;
     }
 
-    if (assignment.getStatus() != TestAssignmentStatus.IN_PROGRESS) {
-      throw new BusinessRuleSubmissionViolationException("Only a test in progress can be submitted");
-    }
-
-    if (isExpired(assignment)) {
+    if (isExpired(assignment) || assignment.getStatus() == TestAssignmentStatus.ASSIGNED) {
       createMissingAnswersWithZeroScore(assignment);
     } else {
       validateAllQuestionsAnswered(assignment);
@@ -78,33 +72,6 @@ public class TestAssignmentFinishService {
     assignment.finish();
 
     return true;
-  }
-
-
-  @Transactional
-  public Optional<Long> finishByDeadline(Long candidateId) {
-    userRepository.acquireLock(candidateId);
-
-    Optional<TestAssignment> assignmentOptional = testAssignmentRepository.findByAccountUserIdAndStatusIn(
-        candidateId,
-        ACTIVE_STATUSES
-    );
-
-    if (assignmentOptional.isEmpty()) {
-      return Optional.empty();
-    }
-
-    TestAssignment assignment = assignmentOptional.get();
-    Instant commonDeadline = assignment.getAccountUser().getTokenExpiresAt();
-
-    if (commonDeadline == null || commonDeadline.isAfter(Instant.now())) {
-      return Optional.empty();
-    }
-
-    createMissingAnswersWithZeroScore(assignment);
-    assignment.finish();
-
-    return Optional.of(assignment.getId());
   }
 
   private void createMissingAnswersWithZeroScore(TestAssignment assignment) {

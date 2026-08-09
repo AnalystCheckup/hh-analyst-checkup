@@ -8,8 +8,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
+import ru.hh.school.analyst.submission.entity.TestTaskAnswer;
 import ru.hh.school.analyst.task.entity.TestTask;
 
 import java.time.Instant;
@@ -24,6 +26,9 @@ public class TestTaskAssignment {
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "test_assignment_id", nullable = false)
   private TestAssignment testAssignment;
+
+  @OneToOne(mappedBy = "testTaskAssignment", fetch = FetchType.LAZY)
+  private TestTaskAnswer answer;
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "test_task_id", nullable = false)
@@ -51,6 +56,10 @@ public class TestTaskAssignment {
 
   public TestTask getTestTask() {
     return testTask;
+  }
+
+  public TestTaskAnswer getAnswer() {
+    return answer;
   }
 
   public Instant getCreatedAt() {

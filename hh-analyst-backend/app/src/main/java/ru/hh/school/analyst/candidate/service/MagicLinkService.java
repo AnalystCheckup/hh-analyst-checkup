@@ -16,6 +16,7 @@ import ru.hh.school.analyst.candidate.dto.UserShortResponse;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.mapper.UserMapper;
 import ru.hh.school.analyst.mail.dto.MailMessage;
+import ru.hh.school.analyst.mail.entity.InvitationType;
 import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
 import ru.hh.school.analyst.setting.entity.SelectionStatus;
 import ru.hh.school.analyst.setting.exception.SelectionNotStartedException;
@@ -81,15 +82,7 @@ public class MagicLinkService {
           .queryParam("token", token.getTokenValue())
           .toUriString();
 
-      String text = String.format("""
-          Здравствуйте!
-
-          Воспользуйтесь этой ссылкой для доступа к личному кабинету: %s
-
-          Если вы не запрашивали это письмо, пожалуйста, проигнорируйте его!
-          """, url);
-
-      var mailMessage = new MailMessage(email, "Invite link", text);
+      var mailMessage = new MailMessage(email, "Invite link", url, InvitationType.CANDIDATE);
       eventPublisher.publishEvent(mailMessage);
       users.add(new UserShortResponse(user.getId(), email));
       if (assigned) {

@@ -1,34 +1,53 @@
 package ru.hh.school.analyst.setting.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.HtmlUtils;
+import ru.hh.school.analyst.mail.exception.EmailTemplateException;
 import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
 import ru.hh.school.analyst.setting.dto.SettingUpdateRequest;
 import ru.hh.school.analyst.setting.entity.SelectionStatus;
 import ru.hh.school.analyst.setting.entity.Setting;
 import ru.hh.school.analyst.setting.entity.SettingKey;
-import ru.hh.school.analyst.setting.exception.DeadlineExpiredException;
-import ru.hh.school.analyst.setting.exception.SelectionAlreadyStartedException;
-import ru.hh.school.analyst.setting.exception.SettingNotFoundException;
-import ru.hh.school.analyst.setting.exception.SettingsLockedException;
+import ru.hh.school.analyst.setting.exception.*;
 import ru.hh.school.analyst.setting.repository.SettingRepository;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 public class SettingService {
+  private static final Logger logger = LoggerFactory.getLogger(SettingService.class);
   private final SettingRepository settingRepository;
+  private final String appBaseUrl;
 
-  public SettingService(SettingRepository settingRepository) {
+  public SettingService(SettingRepository settingRepository,
+                        @Value("${app.base-url}") String appBaseUrl) {
     this.settingRepository = settingRepository;
+    this.appBaseUrl = appBaseUrl;
   }
 
   @Transactional
   public void updateSettings(SettingUpdateRequest updateRequest) {
+    if (updateRequest.inviteMessage() != null) {
+      setInviteMessage(updateRequest.inviteMessage());
+      if (getSettings().status() == SelectionStatus.ACTIVE) {
+        return;
+      }
+    }
+
     if (getSettings().status() != SelectionStatus.SETUP) {
       throw new SettingsLockedException("Settings cannot be modified while the selection is active.");
     }
@@ -81,6 +100,48 @@ public class SettingService {
         snapshot.deadline().isBefore(Instant.now())) {
       setSelectionStatus(SelectionStatus.SETUP);
     }
+  }
+
+  public String previewInviteEmail() {
+    Resource resource = new ClassPathResource("templates/email.html");
+
+    String html;
+    try (InputStream inputStream = resource.getInputStream()) {
+      html = new String(
+          inputStream.readAllBytes(),
+          StandardCharsets.UTF_8
+      );
+    } catch (IOException e) {
+      logger.atError()
+          .setCause(e)
+          .log("Failed to read email template");
+
+      throw new EmailTemplateException("Failed to read email template: " + e);
+    }
+
+    String invitationText = getSettings().inviteMessage();
+
+    Resource logo = new ClassPathResource("templates/logo.png");
+
+    String logoDataUri;
+    try {
+      logoDataUri = "data:image/png;base64,"
+          + Base64.getEncoder().encodeToString(logo.getContentAsByteArray());
+    } catch (IOException e) {
+      logger.atError()
+          .setCause(e)
+          .log("Failed to read logo image");
+
+      throw new EmailTemplateException("Failed to read logo image: " + e.getMessage());
+    }
+
+
+    html = html.replace("{{message_text}}", HtmlUtils.htmlEscape(invitationText))
+        .replace("{{invite_url}}", "#")
+        .replace("{{logo}}", logoDataUri)
+        .replace("{{base_url}}", appBaseUrl);
+
+    return html;
   }
 
   private void validateDeadlineNotExpired(Instant deadline, Instant now) {
@@ -148,6 +209,11 @@ public class SettingService {
     saveSetting(SettingKey.SELECTION_STATUS, status.name());
   }
 
+  @Transactional
+  public void setInviteMessage(String message) {
+    saveSetting(SettingKey.INVITE_MESSAGE, message);
+  }
+
   private void saveSetting(SettingKey key, String value) {
     Setting setting = settingRepository.findById(key)
         .orElse(new Setting(key, null));
@@ -180,6 +246,9 @@ public class SettingService {
 
         Optional.ofNullable(settings.get(SettingKey.DURATION_MINUTES_OF_TEST))
             .map(Integer::parseInt)
+            .orElse(null),
+
+        Optional.ofNullable(settings.get(SettingKey.INVITE_MESSAGE))
             .orElse(null)
     );
   }

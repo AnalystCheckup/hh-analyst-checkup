@@ -41,17 +41,23 @@ export function ResumeCard() {
           <Loader size={24} aria-label="Загрузка списка файлов" />
         </Flex>
       ) : (
-        <Flex direction="column" className="resume-card__list">
-          {files.map((file) => (
-            <FileItem
-              key={file.id}
-              file={{ name: file.originalName, sizeBytes: file.sizeBytes, url: file.url }}
-              isDeleting={deletingId === file.id}
-              onDelete={() => {
-                handleDelete(file.id)
-              }}
-            />
-          ))}
+        <Flex direction="column" className="resume-card__list" align="center" height={'100%'}>
+          {files.length > 0 ? (
+            files.map((file) => (
+              <FileItem
+                key={file.id}
+                file={{ name: file.originalName, sizeBytes: file.sizeBytes, url: file.url }}
+                isDeleting={deletingId === file.id}
+                onDelete={() => {
+                  handleDelete(file.id)
+                }}
+              />
+            ))
+          ) : (
+            <Flex justify="center" align="center" height={'100%'}>
+              <Text style="secondary">Файлов нет</Text>
+            </Flex>
+          )}
         </Flex>
       )}
     </Flex>

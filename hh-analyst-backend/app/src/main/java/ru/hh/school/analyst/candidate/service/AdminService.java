@@ -19,6 +19,7 @@ import ru.hh.school.analyst.candidate.exception.UserNotFoundException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.candidate.util.PasswordGenerator;
 import ru.hh.school.analyst.mail.dto.MailMessage;
+import ru.hh.school.analyst.mail.entity.InvitationType;
 
 import java.util.List;
 import java.util.Locale;
@@ -82,7 +83,7 @@ public class AdminService {
 
         Рекомендуем сменить пароль после первого входа.
         """, admin.getEmail(), generatedPassword);
-    eventPublisher.publishEvent(new MailMessage(admin.getEmail(), "Учётная запись администратора создана", text));
+    eventPublisher.publishEvent(new MailMessage(admin.getEmail(), "Учётная запись администратора создана", text, InvitationType.ADMIN));
 
     return new UserShortResponse(admin.getId(), admin.getEmail());
   }

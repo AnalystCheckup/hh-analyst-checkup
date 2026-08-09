@@ -63,7 +63,7 @@ describe('CandidateReviewHeader', () => {
     expect(screen.getByText('1 из 2 проверено')).toBeInTheDocument()
     expect(screen.getByText('Петрова Анна Сергеевна')).toBeInTheDocument()
     expect(screen.getByText('Возраст: 23')).toBeInTheDocument()
-    expect(screen.getByText('Вуз: МГУ')).toBeInTheDocument()
+    expect(screen.getByText('ВУЗ: МГУ')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Показать резюме' }))
     expect(screen.getByRole('link', { name: 'Скачать резюме resume.pdf' })).toHaveAttribute(
       'href',
@@ -97,7 +97,7 @@ describe('CandidateReviewHeader', () => {
     )
 
     expect(screen.getByText('Возраст: не указан')).toBeInTheDocument()
-    expect(screen.getByText('Вуз: не указан')).toBeInTheDocument()
+    expect(screen.getByText('ВУЗ: не указан')).toBeInTheDocument()
     expect(screen.getByText('Резюме не загружено')).toBeInTheDocument()
   })
 })

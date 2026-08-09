@@ -1,11 +1,13 @@
 import { getProfileValidationError, normalizeProfileValues } from './profileForm'
 
+import { toId } from '@/shared/types/ids'
+
 const validValues = {
   firstName: 'Иван',
   lastName: 'Иванов',
   middleName: 'Иванович',
   birthDate: '2002-04-12',
-  university: 'МГУ',
+  universityId: toId(1, 'University'),
 }
 
 describe('profileForm', () => {
@@ -16,14 +18,14 @@ describe('profileForm', () => {
         lastName: ' Иванов ',
         middleName: ' ',
         birthDate: '',
-        university: ' МГУ ',
+        universityId: toId(1, 'University'),
       }),
     ).toEqual({
       firstName: 'Иван',
       lastName: 'Иванов',
       middleName: null,
       birthDate: null,
-      university: 'МГУ',
+      universityId: toId(1, 'University'),
     })
   })
 
