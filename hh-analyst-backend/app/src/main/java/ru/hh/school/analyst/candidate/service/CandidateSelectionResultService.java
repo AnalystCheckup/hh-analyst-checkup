@@ -70,9 +70,7 @@ public class CandidateSelectionResultService {
         answerRepository.findAllByCandidateTaskAssignmentIdInAndStatus(assignmentIds, AnswerStatus.SUBMITTED)
             .stream()
             .collect(Collectors.toMap(
-                answer -> answer
-                    .getCandidateTaskAssignment()
-                    .getId(),
+                answer -> answer.getCandidateTaskAssignment().getId(),
                 Function.identity()
             ));
 
@@ -114,17 +112,20 @@ public class CandidateSelectionResultService {
       throw new CandidateSelectionResultException("Total maximum score must be greater than zero");
     }
 
-    SelectionResult selectionResult = totalScore * 100 >= totalMaxScore * properties.passPercentage()
-        ? SelectionResult.PASS
-        : SelectionResult.REJECT;
+    SelectionResult selectionResult = totalScore * 100 >= totalMaxScore * properties.passPercentage() ? SelectionResult.PASS : SelectionResult.REJECT;
 
     BigDecimal percentage = BigDecimal.valueOf(totalScore)
         .multiply(BigDecimal.valueOf(100))
-        .divide(BigDecimal.valueOf(totalMaxScore), 2, RoundingMode.HALF_UP);
+        .divide(
+            BigDecimal.valueOf(totalMaxScore),
+            2,
+            RoundingMode.HALF_UP
+        );
 
     candidate.setSelectionResult(selectionResult);
 
-    log.info("Candidate review completed: candidateId={}, totalScore={}, totalMaxScore={}, percentage={}, selectionResult={}",
+    log.info(
+        "Candidate review completed: candidateId={}, totalScore={}, totalMaxScore={}, percentage={}, selectionResult={}",
         candidateId,
         totalScore,
         totalMaxScore,
@@ -159,8 +160,10 @@ public class CandidateSelectionResultService {
       throw new CandidateSelectionResultException("Selection result can be calculated only for a candidate");
     }
 
-    if (candidate.getSelectionResult() != SelectionResult.PENDING) {
-      throw new CandidateSelectionResultException("Selection result can be calculated only for a candidate under review");
+    SelectionResult selectionResult = candidate.getSelectionResult();
+
+    if (selectionResult != SelectionResult.PENDING && selectionResult != SelectionResult.PASS && selectionResult != SelectionResult.REJECT) {
+      throw new CandidateSelectionResultException("Selection result cannot be calculated before candidate submission");
     }
   }
 }

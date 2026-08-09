@@ -8,20 +8,13 @@ import org.springframework.web.multipart.MultipartFile;
 import ru.hh.school.analyst.assignment.entity.CandidateTaskAssignment;
 import ru.hh.school.analyst.assignment.exception.CandidateTaskAssignmentNotFoundException;
 import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentRepository;
-import ru.hh.school.analyst.candidate.entity.Status;
 import ru.hh.school.analyst.candidate.entity.User;
-import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
-import ru.hh.school.analyst.candidate.service.CandidateSubmissionStatusService;
 import ru.hh.school.analyst.candidate.service.UserService;
-import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
-import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.service.FileService;
-import ru.hh.school.analyst.submission.exception.AnswersAlreadySubmittedException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
-import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerRequest;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerShortResponse;
@@ -42,9 +35,7 @@ public class OpenTaskAnswerService {
   private final FileService fileService;
   private final SubmissionFilesValidator submissionFilesValidator;
   private final UserService userService;
-  private final SettingService settingService;
   private final AnswerMapper answerMapper;
-  private final CandidateSubmissionStatusService submissionStatusService;
 
   public OpenTaskAnswerService(
       OpenTaskAnswerRepository answerRepository,
@@ -53,9 +44,7 @@ public class OpenTaskAnswerService {
       FileService fileService,
       SubmissionFilesValidator submissionFilesValidator,
       UserService userService,
-      SettingService settingService,
-      AnswerMapper answerMapper,
-      CandidateSubmissionStatusService submissionStatusService
+      AnswerMapper answerMapper
   ) {
     this.answerRepository = answerRepository;
     this.assignmentRepository = assignmentRepository;
@@ -63,9 +52,7 @@ public class OpenTaskAnswerService {
     this.fileService = fileService;
     this.submissionFilesValidator = submissionFilesValidator;
     this.userService = userService;
-    this.settingService = settingService;
     this.answerMapper = answerMapper;
-    this.submissionStatusService = submissionStatusService;
   }
 
   @Transactional
@@ -111,26 +98,14 @@ public class OpenTaskAnswerService {
 
   @Transactional
   public void submitAllAnswers(Long userId) {
-    User candidate = userService.getByIdOrThrow(userId);
+    userService.getByIdOrThrow(userId);
     userRepository.acquireLock(userId);
-
-    List<OpenTaskAnswer> submittedAnswers = answerRepository.findAllByUserIdAndStatus(candidate.getId(), AnswerStatus.SUBMITTED);
-
-    if (!submittedAnswers.isEmpty()) {
-      throw new AnswersAlreadySubmittedException("Answers already submitted");
-    }
 
     List<OpenTaskAnswer> answers = answerRepository
         .findAllByUserIdAndStatus(userId, AnswerStatus.DRAFT);
 
-    SettingsSnapshot snapshot = settingService.getSettings();
-    int countOpenTasksBySetting = snapshot.countTasksWithCoding() + snapshot.countTasksWithoutCoding();
-    if (answers.isEmpty() && countOpenTasksBySetting != 0) {
-      throw new DraftAnswerNotFoundException("There are no answers in DRAFT status to submit");
-    }
-
     answers.forEach(OpenTaskAnswer::submit);
-    submissionStatusService.markPendingIfAllTasksSubmitted(userId);
+
     log.info("User answers submitted: userId={}", userId);
   }
 
