@@ -98,8 +98,9 @@ export function BirthDateInput({ value, disabled, onChange }: BirthDateInputProp
   }, [])
 
   return (
-    <Box>
+    <Box width={'100%'}>
       <DateTimeInput
+        width={'100%'}
         dateMask="dd.mm.yyyy"
         value={inputValue}
         onChange={(nextValue) => {

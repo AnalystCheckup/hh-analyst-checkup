@@ -3,12 +3,19 @@ import { http, HttpResponse } from 'msw'
 import { cvFileFixture, cvFilesFixture, cvUploadErrorFixture } from './fixtures'
 
 import type { SessionUser } from '@/entities/session'
-import type { UpdateProfileRequest } from '@/features/profile/types'
+import type { University, UpdateProfileRequest } from '@/features/profile/types'
+import { toId } from '@/shared/types/ids'
 
 const PROFILE_URL = '*/api/profile'
 const UPDATE_PROFILE_URL = '*/api/profile/update'
+const UNIVERSITIES_URL = '*/api/universities'
 const CV_URL = '*/api/profile/cv'
 const CV_ITEM_URL = '*/api/profile/cv/:id'
+
+export const universitiesFixture: University[] = [
+  { id: toId(1, 'University'), name: 'МГУ' },
+  { id: toId(2, 'University'), name: 'СПбГУ' },
+]
 
 export const updateProfileSuccessHandler = http.patch(
   UPDATE_PROFILE_URL,
@@ -40,3 +47,7 @@ export const deleteCvSuccessHandler = http.delete(
 
 export const getProfileHandler = (user: SessionUser) =>
   http.get(PROFILE_URL, () => HttpResponse.json(user))
+
+export const getUniversitiesHandler = http.get(UNIVERSITIES_URL, () =>
+  HttpResponse.json(universitiesFixture),
+)

@@ -14,6 +14,8 @@ import ru.hh.school.analyst.candidate.exception.ProfileIsNotCompletedException;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.candidate.service.CandidateSubmissionStatusService;
 import ru.hh.school.analyst.candidate.service.UserService;
+import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
+import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.service.FileService;
@@ -40,14 +42,20 @@ public class OpenTaskAnswerService {
   private final FileService fileService;
   private final SubmissionFilesValidator submissionFilesValidator;
   private final UserService userService;
+  private final SettingService settingService;
   private final AnswerMapper answerMapper;
   private final CandidateSubmissionStatusService submissionStatusService;
 
   public OpenTaskAnswerService(
-      OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentRepository assignmentRepository,
-      UserRepository userRepository, FileService fileService,
-      SubmissionFilesValidator submissionFilesValidator, UserService userService,
-      AnswerMapper answerMapper, CandidateSubmissionStatusService submissionStatusService
+      OpenTaskAnswerRepository answerRepository,
+      CandidateTaskAssignmentRepository assignmentRepository,
+      UserRepository userRepository,
+      FileService fileService,
+      SubmissionFilesValidator submissionFilesValidator,
+      UserService userService,
+      SettingService settingService,
+      AnswerMapper answerMapper,
+      CandidateSubmissionStatusService submissionStatusService
   ) {
     this.answerRepository = answerRepository;
     this.assignmentRepository = assignmentRepository;
@@ -55,6 +63,7 @@ public class OpenTaskAnswerService {
     this.fileService = fileService;
     this.submissionFilesValidator = submissionFilesValidator;
     this.userService = userService;
+    this.settingService = settingService;
     this.answerMapper = answerMapper;
     this.submissionStatusService = submissionStatusService;
   }
@@ -107,10 +116,6 @@ public class OpenTaskAnswerService {
 
     List<OpenTaskAnswer> submittedAnswers = answerRepository.findAllByUserIdAndStatus(candidate.getId(), AnswerStatus.SUBMITTED);
 
-    if (candidate.getStatus().equals(Status.INVITED)) {
-      throw new ProfileIsNotCompletedException("Profile is not completed");
-    }
-
     if (!submittedAnswers.isEmpty()) {
       throw new AnswersAlreadySubmittedException("Answers already submitted");
     }
@@ -118,7 +123,9 @@ public class OpenTaskAnswerService {
     List<OpenTaskAnswer> answers = answerRepository
         .findAllByUserIdAndStatus(userId, AnswerStatus.DRAFT);
 
-    if (answers.isEmpty()) {
+    SettingsSnapshot snapshot = settingService.getSettings();
+    int countOpenTasksBySetting = snapshot.countTasksWithCoding() + snapshot.countTasksWithoutCoding();
+    if (answers.isEmpty() && countOpenTasksBySetting != 0) {
       throw new DraftAnswerNotFoundException("There are no answers in DRAFT status to submit");
     }
 

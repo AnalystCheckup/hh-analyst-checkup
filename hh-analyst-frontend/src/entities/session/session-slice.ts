@@ -1,5 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
+import type { UniversityId } from '@/shared/types/ids'
+
 export type UserRole = 'ADMIN' | 'CANDIDATE' | 'SUPER_ADMIN'
 export type UserStatus = 'PENDING' | 'COMPLETED' | 'INVITED' | 'DISABLED'
 
@@ -9,7 +11,8 @@ type BaseSessionUser = {
   middleName: string | null
   birthDate: string | null
   age: number | null
-  university: string | null
+  universityId: UniversityId | null
+  universityName: string | null
   tokenExpiresAt: string
 }
 

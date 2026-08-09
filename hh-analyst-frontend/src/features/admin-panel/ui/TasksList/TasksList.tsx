@@ -24,7 +24,7 @@ export function TasksList({ tasks, chooseTask, isLoading }: TasksListProps) {
       gap={12}
       align="center"
       minHeight={250}
-      mb={15}
+      my={15}
       justify={tasks.length === 0 ? 'center' : 'flex-start'}
     >
       {tasks.length > 0 ? (

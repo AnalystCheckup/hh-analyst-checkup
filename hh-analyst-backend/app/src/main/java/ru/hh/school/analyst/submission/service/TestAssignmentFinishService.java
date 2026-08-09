@@ -23,7 +23,9 @@ import java.util.stream.Collectors;
 @Service
 public class TestAssignmentFinishService {
 
-  private static final List<TestAssignmentStatus> ACTIVE_STATUSES = List.of(TestAssignmentStatus.ASSIGNED, TestAssignmentStatus.IN_PROGRESS);
+  private static final List<TestAssignmentStatus> ACTIVE_STATUSES =
+      List.of(TestAssignmentStatus.ASSIGNED, TestAssignmentStatus.IN_PROGRESS);
+
   private final TestAssignmentRepository testAssignmentRepository;
   private final TestTaskAnswerRepository answerRepository;
   private final UserRepository userRepository;
@@ -48,11 +50,7 @@ public class TestAssignmentFinishService {
       return false;
     }
 
-    if (assignment.getStatus() != TestAssignmentStatus.IN_PROGRESS) {
-      throw new BusinessRuleSubmissionViolationException("Only a test in progress can be submitted");
-    }
-
-    if (isExpired(assignment)) {
+    if (isExpired(assignment) || assignment.getStatus() == TestAssignmentStatus.ASSIGNED) {
       createMissingAnswersWithZeroScore(assignment);
     } else {
       validateAllQuestionsAnswered(assignment);
@@ -68,6 +66,7 @@ public class TestAssignmentFinishService {
     Long userId = testAssignmentRepository
         .findAccountUserIdById(testAssignmentId)
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(testAssignmentId));
+
     userRepository.acquireLock(userId);
 
     TestAssignment assignment = testAssignmentRepository
@@ -84,15 +83,15 @@ public class TestAssignmentFinishService {
     return true;
   }
 
-
   @Transactional
   public Optional<Long> finishByDeadline(Long candidateId) {
     userRepository.acquireLock(candidateId);
 
-    Optional<TestAssignment> assignmentOptional = testAssignmentRepository.findByAccountUserIdAndStatusIn(
-        candidateId,
-        ACTIVE_STATUSES
-    );
+    Optional<TestAssignment> assignmentOptional =
+        testAssignmentRepository.findByAccountUserIdAndStatusIn(
+            candidateId,
+            ACTIVE_STATUSES
+        );
 
     if (assignmentOptional.isEmpty()) {
       return Optional.empty();
@@ -111,13 +110,12 @@ public class TestAssignmentFinishService {
     return Optional.of(assignment.getId());
   }
 
+
   private void createMissingAnswersWithZeroScore(TestAssignment assignment) {
     Map<Long, TestTaskAnswer> existingAnswers = getAnswersByTaskAssignment(assignment.getId());
 
     List<TestTaskAnswer> missingAnswers = assignment.getTasks().stream()
-        .filter(task ->
-                !existingAnswers.containsKey(task.getId())
-        )
+        .filter(task -> !existingAnswers.containsKey(task.getId()))
         .map(this::createEmptyAnswerWithZeroScore)
         .toList();
 
@@ -133,11 +131,11 @@ public class TestAssignmentFinishService {
     return answerRepository.findAllByTestTaskAssignmentTestAssignmentId(testAssignmentId)
         .stream()
         .collect(Collectors.toMap(
-            answer ->
-                answer.getTestTaskAssignment().getId(),
+            answer -> answer.getTestTaskAssignment().getId(),
             Function.identity()
         ));
   }
+
 
   private TestTaskAnswer createEmptyAnswerWithZeroScore(TestTaskAssignment taskAssignment) {
     TestTaskAnswer answer = new TestTaskAnswer(taskAssignment);

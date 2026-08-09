@@ -86,7 +86,7 @@ export function CandidateReviewHeader({
               Возраст: {candidate.age ?? 'не указан'}
             </Text>
             <Text typography="label-2-regular" style="secondary">
-              Вуз: {university}
+              ВУЗ: {university}
             </Text>
           </Flex>
           <Flex gap={8} align="center" wrap="wrap" className="review-task__progress">

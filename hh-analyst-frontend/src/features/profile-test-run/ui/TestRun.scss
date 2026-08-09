@@ -1,0 +1,27 @@
+.test-run {
+  &__timer {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border: 1px solid var(--magritte-color-stroke-phantom-v24-7-0);
+    border-radius: 40px;
+  }
+
+  &__body {
+    align-items: flex-start;
+  }
+
+  &__card {
+    width: 720px;
+    max-width: 100%;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border: 2px solid var(--magritte-color-stroke-phantom-v24-7-0);
+    border-radius: 24px;
+    padding: 24px 32px;
+  }
+
+  &__options {
+    margin-top: 16px;
+  }
+}

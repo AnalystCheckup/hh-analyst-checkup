@@ -98,6 +98,7 @@ export function AdminPanel() {
     pageCount,
     hasPagination,
     items: paginatedTasks,
+    goToPage,
     goToPreviousPage,
     goToNextPage,
   } = usePagination({
@@ -164,13 +165,27 @@ export function AdminPanel() {
       </Flex>
 
       <Box>
+        {!isLoading && hasPagination && (
+          <Pagination
+            position={'left'}
+            currentPage={currentPage}
+            dataQa="pagination-admin-panel"
+            onNextPage={goToNextPage}
+            onPageChange={goToPage}
+            onPreviousPage={goToPreviousPage}
+            pageCount={pageCount}
+          />
+        )}
+
         <TasksList tasks={paginatedTasks} chooseTask={openTask} isLoading={isLoading} />
 
         {!isLoading && hasPagination && (
           <Pagination
+            position={'center'}
             currentPage={currentPage}
             dataQa="pagination-admin-panel"
             onNextPage={goToNextPage}
+            onPageChange={goToPage}
             onPreviousPage={goToPreviousPage}
             pageCount={pageCount}
           />
