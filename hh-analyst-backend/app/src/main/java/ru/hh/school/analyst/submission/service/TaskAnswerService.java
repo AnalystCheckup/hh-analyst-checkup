@@ -19,6 +19,7 @@ public class TaskAnswerService {
   }
 
   public void submitAnswers(Long userId) {
+    submissionStatusService.validateCanSubmit(userId);
     openTaskAnswerService.submitAllAnswers(userId);
     testAssignmentSubmissionService.submitAll(userId);
     submissionStatusService.markPendingAfterSubmission(userId);

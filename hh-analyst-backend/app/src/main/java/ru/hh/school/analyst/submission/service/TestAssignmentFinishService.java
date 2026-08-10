@@ -15,7 +15,6 @@ import ru.hh.school.analyst.submission.repository.TestTaskAnswerRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -77,33 +76,6 @@ public class TestAssignmentFinishService {
     assignment.finish();
     return true;
   }
-
-  @Transactional
-  public Optional<Long> finishByDeadline(Long candidateId) {
-    userRepository.acquireLock(candidateId);
-
-    Optional<TestAssignment> assignmentOptional =
-        testAssignmentRepository.findByAccountUserIdAndStatusIn(
-            candidateId,
-            ACTIVE_STATUSES
-        );
-
-    if (assignmentOptional.isEmpty()) {
-      return Optional.empty();
-    }
-
-    TestAssignment assignment = assignmentOptional.get();
-    Instant commonDeadline = assignment.getAccountUser().getTokenExpiresAt();
-
-    if (commonDeadline == null || commonDeadline.isAfter(Instant.now())) {
-      return Optional.empty();
-    }
-
-    createMissingAnswersWithZeroScore(assignment);
-    assignment.finish();
-    return Optional.of(assignment.getId());
-  }
-
 
   private void createMissingAnswersWithZeroScore(TestAssignment assignment) {
     Map<Long, TestTaskAnswer> existingAnswers = getAnswersByTaskAssignment(assignment.getId());
