@@ -1,0 +1,38 @@
+name: Backend CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  # Позволяет запустить сборку вручную из вкладки Actions на любой ветке —
+  # чтобы проверять сам workflow, не открывая ради этого пул-реквест.
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Build and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hh-analyst-backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      # Через wrapper, а не через системный mvn: версия Maven тогда задаётся репозиторием,
+      # а сборка не зависит от того, что оказалось предустановлено на раннере.
+      # chmod нужен потому, что флаг исполнения теряется при работе из Windows — там его
+      # не хранит файловая система, и пересозданный wrapper приезжает без него.
+      - name: Build and run tests
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B --no-transfer-progress verify

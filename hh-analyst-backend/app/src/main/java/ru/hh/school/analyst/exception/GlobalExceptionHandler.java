@@ -12,6 +12,11 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import ru.hh.school.analyst.ai.usecase.review.AiReviewAlreadyRunningException;
+import ru.hh.school.analyst.ai.usecase.review.AiReviewNotPossibleException;
+import ru.hh.school.analyst.ai.usecase.review.AiReviewUnavailableException;
+import ru.hh.school.analyst.ai.usecase.review.controller.AiReviewNotFoundException;
+import ru.hh.school.analyst.ai.usecase.review.OpenTaskAnswerNotFoundException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -907,6 +912,97 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body(response);
+  }
+
+  @ExceptionHandler(OpenTaskAnswerNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleOpenTaskAnswerNotFound(
+      OpenTaskAnswerNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  /**
+   * Проверить ответ нельзя, и повтор ничего не изменит. Отдельный код от 503 нужен клиенту:
+   * здесь надо отправлять проверяющего оценивать вручную, а не предлагать кнопку повтора.
+   */
+  @ExceptionHandler(AiReviewNotPossibleException.class)
+  public ResponseEntity<ErrorResponse> handleAiReviewNotPossible(
+      AiReviewNotPossibleException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.UNPROCESSABLE_ENTITY.value(),
+        HttpStatus.UNPROCESSABLE_ENTITY.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.UNPROCESSABLE_ENTITY)
+        .body(response);
+  }
+
+  /** Площадки недоступны или исчерпали квоту — повторить имеет смысл. */
+  @ExceptionHandler(AiReviewUnavailableException.class)
+  public ResponseEntity<ErrorResponse> handleAiReviewUnavailable(
+      AiReviewUnavailableException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.SERVICE_UNAVAILABLE.value(),
+        HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.SERVICE_UNAVAILABLE)
+        .body(response);
+  }
+
+  @ExceptionHandler(AiReviewNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleAiReviewNotFound(
+      AiReviewNotFoundException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.NOT_FOUND.value(),
+        HttpStatus.NOT_FOUND.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(response);
+  }
+
+  /** Проверка ответа уже идёт: ждать осмысленно, результат появится через секунды. */
+  @ExceptionHandler(AiReviewAlreadyRunningException.class)
+  public ResponseEntity<ErrorResponse> handleAiReviewAlreadyRunning(
+      AiReviewAlreadyRunningException exception,
+      HttpServletRequest request
+  ) {
+    ErrorResponse response = ErrorResponse.of(
+        HttpStatus.CONFLICT.value(),
+        HttpStatus.CONFLICT.getReasonPhrase(),
+        exception.getMessage(),
+        request.getRequestURI()
+    );
+
+    return ResponseEntity
+        .status(HttpStatus.CONFLICT)
         .body(response);
   }
 }

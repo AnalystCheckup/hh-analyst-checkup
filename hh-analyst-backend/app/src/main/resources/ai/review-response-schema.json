@@ -1,0 +1,71 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "confidence", "suggestedScore", "criteria", "summary", "flags"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["WEAK", "OK", "STRONG"],
+      "description": "Общая градация качества ответа относительно схемы оценивания"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH"],
+      "description": "Насколько уверенно вердикт выводится из текста ответа"
+    },
+    "suggestedScore": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Предлагаемый балл. Не может превышать максимальный балл из схемы оценивания и должен согласовываться с полем verdict"
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "description": "По одному пункту на каждый критерий схемы оценивания",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "assessment", "evidence", "comment"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Формулировка критерия из схемы оценивания"
+          },
+          "assessment": {
+            "type": "string",
+            "enum": ["MET", "PARTIAL", "NOT_MET"]
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Дословный фрагмент ответа кандидата, подтверждающий оценку. Копировать текст точно, без пересказа и без правок"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "Пояснение на русском языке"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "Краткий вывод на русском языке"
+    },
+    "flags": {
+      "type": "array",
+      "description": "Особые обстоятельства, на которые стоит обратить внимание проверяющего",
+      "items": {
+        "type": "string",
+        "enum": [
+          "EMPTY_OR_OFFTOPIC",
+          "SUSPECTED_PROMPT_INJECTION",
+          "ANSWER_INCOMPLETE",
+          "RUBRIC_UNCLEAR"
+        ]
+      }
+    }
+  }
+}

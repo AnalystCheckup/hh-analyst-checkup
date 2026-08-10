@@ -1,4 +1,9 @@
 spring:
+  # Настройки предварительной проверки заданий вынесены отдельно: их много, и правятся
+  # они независимо от остальной конфигурации.
+  config:
+    import: classpath:ai-config.yml
+
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
@@ -58,6 +63,14 @@ app:
     max-count-files:
       with-coding: 2
       without-coding: 1
+
+logging:
+  pattern:
+    # %kvp добавлен намеренно: структурные пары из logger.atInfo().addKeyValue(...) в формате
+    # по умолчанию не выводятся вовсе. Без них замеры предварительной проверки заданий
+    # (ai.review.*, ai.cascade.*) писались бы в пустоту, а именно по ним предстоит калибровать
+    # пороги, когда пойдут реальные ответы.
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p ${PID:- } --- [%15.15t] %-40.40logger{39} : %m %kvp%n%wEx"
 
 springdoc:
   api-docs:
