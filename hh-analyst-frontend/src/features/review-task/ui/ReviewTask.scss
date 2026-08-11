@@ -152,16 +152,87 @@
       background: var(--magritte-color-component-input-background-state-field-disabled-v24-7-0);
     }
   }
+
+  &__ai-review {
+    padding: 12px;
+    border: 1px solid var(--magritte-ui-border-secondary, #dcdfe5);
+    border-radius: 12px;
+    background: var(--magritte-color-background-primary-v24-7-0);
+
+    &--disabled {
+      background: var(--magritte-color-component-input-background-state-field-disabled-v24-7-0);
+      opacity: 0.72;
+    }
+  }
+
+  &__ai-review-text {
+    min-width: 220px;
+    flex: 1;
+  }
 }
 
 .review-editor__edit {
   position: relative;
 }
 
+.review-editor__edit-header {
+  min-height: 32px;
+}
+
+.ai__container {
+  position: relative;
+
+  & svg {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+  }
+}
+
+.ai__review-panel {
+  position: relative;
+  border: 1px solid var(--magritte-color-component-button-background-special-v24-7-0);
+  border-radius: 16px;
+  box-shadow: 0 0 0 3px
+    color-mix(
+      in srgb,
+      var(--magritte-color-component-button-background-special-v24-7-0) 10%,
+      transparent
+    );
+}
+
+.ai__review-title-icon {
+  flex-shrink: 0;
+}
+
+.ai__review-score {
+  min-width: 104px;
+  padding: 8px 12px;
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--magritte-color-component-button-background-special-v24-7-0) 24%,
+      transparent
+    );
+  border-radius: 12px;
+  background: color-mix(
+    in srgb,
+    var(--magritte-color-component-button-background-special-v24-7-0) 7%,
+    var(--magritte-color-background-primary-v24-7-0)
+  );
+}
+
+.ai__review-criterion {
+  padding-top: 16px;
+
+  &--divided {
+    margin-top: 16px;
+    border-top: 1px solid var(--magritte-ui-border-secondary, #dcdfe5);
+  }
+}
+
 .review-editor__is-saved {
-  position: absolute;
-  top: 0;
-  right: 0;
+  position: static;
 }
 
 .review-resume-menu {

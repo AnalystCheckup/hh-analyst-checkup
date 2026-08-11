@@ -15,9 +15,11 @@ const defaultProps = {
   isSaving: false,
   isSaved: false,
   readOnly: false,
+  aiReviewState: { status: 'empty' } as const,
   onScoreChange: vi.fn(),
   onCommentChange: vi.fn(),
   onSave: vi.fn(),
+  onRequestAiReview: vi.fn(),
 }
 
 describe('ReviewEditor', () => {
@@ -127,8 +129,91 @@ describe('ReviewEditor', () => {
       'explanation.PDF',
       'solution.sql',
       'notebook.ipynb',
+      'Запросить AI-ревью',
       'Сохранить ревью',
     ])
+  })
+
+  it('показывает полученное AI-ревью без повторного запроса', () => {
+    renderWithProviders(
+      <ReviewEditor
+        {...defaultProps}
+        answer={textAnswer}
+        score="4"
+        comment="Хорошая структура ответа"
+        formError={null}
+        aiReviewState={{
+          status: 'received',
+          review: {
+            verdict: 'OK',
+            confidence: 'MEDIUM',
+            suggestedScore: 4,
+            maxScore: 5,
+            summary: 'Ответ в целом корректный, стоит проверить выводы по данным.',
+            criteria: [
+              {
+                name: 'Сделаны выводы',
+                assessment: 'MET',
+                evidence: 'Конверсия снизилась на этапе оплаты',
+                comment: 'Кандидат указал проблемный этап.',
+              },
+            ],
+            flags: ['ANSWER_INCOMPLETE'],
+            truncatedFiles: ['analysis.pdf'],
+          },
+        }}
+      />,
+    )
+
+    expect(
+      screen.getByText('Ответ в целом корректный, стоит проверить выводы по данным.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('4 из 5')).toBeInTheDocument()
+    expect(screen.getByText('Оценка AI')).toBeInTheDocument()
+    expect(screen.queryByText('Нормальный ответ')).not.toBeInTheDocument()
+    expect(screen.queryByText('Средняя уверенность')).not.toBeInTheDocument()
+    expect(screen.getByText('Ответ неполный')).toBeInTheDocument()
+    expect(screen.getByText('Сделаны выводы')).toBeInTheDocument()
+    expect(screen.getByText('Конверсия снизилась на этапе оплаты')).toBeInTheDocument()
+    expect(screen.getByText('Некоторые файлы обработаны не полностью')).toBeInTheDocument()
+    expect(screen.getAllByText('analysis.pdf')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: 'AI-ревью' })).not.toBeInTheDocument()
+  })
+
+  it('скрывает предложенный AI-балл до ручного ревью', () => {
+    renderWithProviders(
+      <ReviewEditor
+        {...defaultProps}
+        answer={codingAnswer}
+        aiReviewState={{
+          status: 'received',
+          review: {
+            verdict: 'STRONG',
+            confidence: 'HIGH',
+            suggestedScore: 9,
+            maxScore: 10,
+            summary: 'Ответ сильный.',
+            criteria: [],
+            flags: [],
+            truncatedFiles: [],
+          },
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Ответ сильный.')).toBeInTheDocument()
+    expect(screen.queryByText('Сильный ответ')).not.toBeInTheDocument()
+    expect(screen.queryByText('Высокая уверенность')).not.toBeInTheDocument()
+    expect(screen.queryByText('9 из 10')).not.toBeInTheDocument()
+  })
+
+  it('показывает кнопку AI-ревью рядом с заголовком без нижнего блока до запроса', () => {
+    renderWithProviders(<ReviewEditor {...defaultProps} answer={codingAnswer} />)
+
+    expect(screen.getByRole('button', { name: 'Запросить AI-ревью' })).toBeInTheDocument()
+    expect(
+      screen.queryByText('Можно запросить предварительную проверку ответа.'),
+    ).not.toBeInTheDocument()
   })
 
   it('показывает понятные состояния для отсутствующих данных и файлов', () => {
@@ -194,6 +279,8 @@ describe('ReviewEditor', () => {
 
     expect(screen.getByRole('spinbutton')).toBeDisabled()
     expect(screen.getByRole('textbox')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Запросить AI-ревью' })).toBeDisabled()
+    expect(screen.queryByText('Проверяем наличие AI-ревью')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Сохранить изменения' })).not.toBeInTheDocument()
     expect(screen.getByText('Редактирование закрыто')).toBeInTheDocument()
     expect(screen.getByText('Последняя проверка').closest('.review-editor__reviewer')).toHaveClass(

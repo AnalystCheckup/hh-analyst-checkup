@@ -2,7 +2,10 @@ import type { ChangeEvent } from 'react'
 import { Button, Card, Flex, NumberInput, Tag, Text, TextArea } from '@hh.ru/magritte-ui'
 
 import type { Answer } from '../types'
+import type { OpenTaskAiReviewState } from '../types'
 
+import { AiReviewPanel } from './AiReviewPanel'
+import { AiReviewAction } from './AiReviewSection'
 import { CodingAnswerView } from './CodingAnswerView'
 import { InlineEmpty } from './InlineEmpty'
 import { ReviewAuthor } from './ReviewAuthor'
@@ -21,9 +24,11 @@ type Props = {
   isSaving: boolean
   isSaved: boolean
   readOnly: boolean
+  aiReviewState: OpenTaskAiReviewState
   onScoreChange: (score: string) => void
   onCommentChange: (comment: string) => void
   onSave: () => void
+  onRequestAiReview: () => void
 }
 
 export function ReviewEditor(props: Props) {
@@ -104,18 +109,34 @@ export function ReviewEditor(props: Props) {
             aria-label="Ревью ответа"
           >
             <Flex direction="column" gap={14} className="review-editor__edit">
-              <Flex align="center" justify="space-between" gap={12} wrap="wrap">
+              <Flex
+                align="center"
+                justify="space-between"
+                gap={12}
+                wrap="wrap"
+                width={'100%'}
+                className="review-editor__edit-header"
+              >
                 <Text typography="subtitle-1-semibold">
                   {answer.review ? 'Ревью' : 'Оставить ревью'}
                 </Text>
-                {props.isSaved ? (
-                  <Flex className="review-editor__is-saved">
-                    <Tag size="medium" style="positive">
-                      Сохранено
-                    </Tag>
-                  </Flex>
-                ) : null}
+                <AiReviewAction
+                  state={props.aiReviewState}
+                  disabled={props.readOnly}
+                  onRequest={props.onRequestAiReview}
+                />
               </Flex>
+              <AiReviewPanel
+                state={props.aiReviewState}
+                disabled={props.readOnly}
+                showSuggestedScore={answer.review !== null}
+              />
+              {props.aiReviewState.status === 'received' && (
+                <Text style="secondary" typography="paragraph-3-regular">
+                  Ревью сгенерировано ИИ и может содержать неточности. Принимайте финальное решение
+                  самостоятельно.
+                </Text>
+              )}
               {answer.review ? (
                 <ReviewAuthor review={answer.review} disabled={props.readOnly} />
               ) : null}
