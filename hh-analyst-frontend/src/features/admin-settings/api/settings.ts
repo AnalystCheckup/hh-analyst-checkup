@@ -23,3 +23,10 @@ export function startSelection(): Promise<void> {
     url: '/settings/startSelection',
   })
 }
+
+export function previewInviteEmail(): Promise<string> {
+  return apiRequest<string>({
+    method: 'GET',
+    url: '/settings/previewInviteEmail',
+  })
+}

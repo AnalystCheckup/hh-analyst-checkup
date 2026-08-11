@@ -19,6 +19,14 @@ async function replaceNumberInputValue(textbox: Locator, value: string) {
   await expect(textbox).toHaveValue(value)
 }
 
+async function clearNumberInputValue(textbox: Locator) {
+  await textbox.click()
+  await textbox.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
+  await textbox.press('Backspace')
+  await textbox.blur()
+  await expect(textbox).toHaveValue('')
+}
+
 test.describe('Admin Settings', () => {
   test('открывает настройки из хедера и сохраняет текущие query-параметры', async ({
     page,
@@ -50,6 +58,9 @@ test.describe('Admin Settings', () => {
       deadline: new Date(2026, 7, 5, 18, 30).toISOString(),
       countTasksWithCoding: 5,
       countTasksWithoutCoding: 4,
+      countTasksForTest: 5,
+      durationMinutesOfTest: 8,
+      inviteMessage: adminSettingsConfigurationFixture.inviteMessage,
     }
 
     await mockGetCandidates(page, mockApi)
@@ -66,9 +77,20 @@ test.describe('Admin Settings', () => {
       expectedUpdate.countTasksWithCoding.toString(),
     )
     await replaceNumberInputValue(
+      dialog.getByRole('textbox', { name: 'Тестовых задач', exact: true }),
+      expectedUpdate.countTasksForTest.toString(),
+    )
+
+    await replaceNumberInputValue(
+      dialog.getByRole('textbox', { name: 'Длительность теста, мин.', exact: true }),
+      expectedUpdate.durationMinutesOfTest.toString(),
+    )
+
+    await replaceNumberInputValue(
       dialog.getByRole('textbox', { name: 'Без кода', exact: true }),
       expectedUpdate.countTasksWithoutCoding.toString(),
     )
+
     await page.getByRole('button', { name: 'Сохранить' }).click()
 
     await expect.poll(() => flow.getUpdates().at(-1)).toEqual(expectedUpdate)
@@ -85,6 +107,9 @@ test.describe('Admin Settings', () => {
       deadline: new Date(2026, 7, 6, 19, 45).toISOString(),
       countTasksWithCoding: 6,
       countTasksWithoutCoding: 3,
+      countTasksForTest: 3,
+      durationMinutesOfTest: 4,
+      inviteMessage: adminSettingsConfigurationFixture.inviteMessage,
     }
 
     await mockGetCandidates(page, mockApi)
@@ -104,6 +129,16 @@ test.describe('Admin Settings', () => {
       dialog.getByRole('textbox', { name: 'Без кода', exact: true }),
       expectedUpdate.countTasksWithoutCoding.toString(),
     )
+    await replaceNumberInputValue(
+      dialog.getByRole('textbox', { name: 'Тестовых задач', exact: true }),
+      expectedUpdate.countTasksForTest.toString(),
+    )
+
+    await replaceNumberInputValue(
+      dialog.getByRole('textbox', { name: 'Длительность теста, мин.', exact: true }),
+      expectedUpdate.durationMinutesOfTest.toString(),
+    )
+
     await page.getByRole('button', { name: 'Начать отбор' }).click()
 
     await expect.poll(() => flow.getUpdates().at(-1)).toEqual(expectedUpdate)
@@ -113,5 +148,36 @@ test.describe('Admin Settings', () => {
       status: 'ACTIVE',
       ...expectedUpdate,
     })
+  })
+
+  test('не запускает отбор без параметров теста и принимает нулевые значения', async ({
+    page,
+    mockApi,
+  }) => {
+    await mockAdminSettingsFlow(page, mockApi)
+    await mockGetCandidates(page, mockApi)
+    await page.goto('/admin-panel/users?modal=settings')
+
+    const dialog = await waitForAdminSettingsModal(page)
+    const startButton = dialog.getByRole('button', { name: 'Начать отбор' })
+    const testTasksInput = dialog.getByRole('textbox', { name: 'Тестовых задач', exact: true })
+    const durationInput = dialog.getByRole('textbox', {
+      name: 'Длительность теста, мин.',
+      exact: true,
+    })
+
+    await expect(startButton).toBeEnabled()
+
+    await clearNumberInputValue(testTasksInput)
+    await expect(startButton).toBeDisabled()
+
+    await replaceNumberInputValue(testTasksInput, '0')
+    await expect(startButton).toBeEnabled()
+
+    await clearNumberInputValue(durationInput)
+    await expect(startButton).toBeDisabled()
+
+    await replaceNumberInputValue(durationInput, '0')
+    await expect(startButton).toBeEnabled()
   })
 })
