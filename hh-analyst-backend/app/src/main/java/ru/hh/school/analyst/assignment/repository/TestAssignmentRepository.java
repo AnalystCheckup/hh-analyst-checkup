@@ -76,4 +76,7 @@ public interface TestAssignmentRepository extends JpaRepository<TestAssignment, 
       @Param("status") TestAssignmentStatus status,
       @Param("userId") Long userId
   );
+
+  @EntityGraph(attributePaths = {"tasks", "tasks.testTask"})
+  List<TestAssignment> findAllByAccountUserIdAndStatus(Long accountUserId, TestAssignmentStatus status);
 }
