@@ -10,6 +10,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import ru.hh.school.analyst.candidate.dto.UserSnapshot;
 import ru.hh.school.analyst.candidate.entity.Role;
+import ru.hh.school.analyst.candidate.entity.SelectionResult;
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.mapper.UserMapper;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
@@ -50,7 +51,7 @@ public class AnswerScheduler {
 
   @EventListener(ApplicationReadyEvent.class)
   public void init() {
-    List<User> candidates = userRepository.findAllByRole(Role.CANDIDATE);
+    List<User> candidates = userRepository.findAllByRoleAndSelectionResult(Role.CANDIDATE, SelectionResult.NOT_SUBMITTED);
     for (User candidate : candidates) {
       if (candidate.getTokenExpiresAt() == null) {
         continue;

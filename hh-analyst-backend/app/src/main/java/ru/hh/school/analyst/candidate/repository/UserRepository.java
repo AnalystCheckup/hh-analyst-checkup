@@ -28,6 +28,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
   User save(User user);
 
+  List<User> findAllByRoleAndSelectionResult(Role role, SelectionResult selectionResult);
+
   @Query(value = "SELECT pg_advisory_xact_lock(:userId)", nativeQuery = true)
   void acquireLock(@Param("userId") Long userId);
 
