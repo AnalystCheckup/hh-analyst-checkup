@@ -12,14 +12,10 @@ import ru.hh.school.analyst.assignment.repository.CandidateTaskAssignmentReposit
 import ru.hh.school.analyst.candidate.entity.User;
 import ru.hh.school.analyst.candidate.repository.UserRepository;
 import ru.hh.school.analyst.candidate.service.UserService;
-import ru.hh.school.analyst.setting.dto.SettingsSnapshot;
-import ru.hh.school.analyst.setting.service.SettingService;
 import ru.hh.school.analyst.storage.entity.File;
 import ru.hh.school.analyst.storage.entity.FileEntityType;
 import ru.hh.school.analyst.storage.service.FileService;
-import ru.hh.school.analyst.submission.exception.AnswersAlreadySubmittedException;
 import ru.hh.school.analyst.submission.exception.BusinessRuleSubmissionViolationException;
-import ru.hh.school.analyst.submission.exception.DraftAnswerNotFoundException;
 import ru.hh.school.analyst.submission.exception.SubmissionNotFoundException;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerRequest;
 import ru.hh.school.analyst.submission.dto.OpenTaskAnswerShortResponse;
@@ -42,14 +38,16 @@ public class OpenTaskAnswerService {
   private final FileService fileService;
   private final SubmissionFilesValidator submissionFilesValidator;
   private final UserService userService;
-  private final SettingService settingService;
   private final AnswerMapper answerMapper;
 
   public OpenTaskAnswerService(
-      OpenTaskAnswerRepository answerRepository, CandidateTaskAssignmentRepository assignmentRepository,
-      UserRepository userRepository, FileService fileService,
-      SubmissionFilesValidator submissionFilesValidator, UserService userService,
-      SettingService settingService, AnswerMapper answerMapper,
+      OpenTaskAnswerRepository answerRepository,
+      CandidateTaskAssignmentRepository assignmentRepository,
+      UserRepository userRepository,
+      FileService fileService,
+      SubmissionFilesValidator submissionFilesValidator,
+      UserService userService,
+      AnswerMapper answerMapper,
       ApplicationEventPublisher events
   ) {
     this.answerRepository = answerRepository;
@@ -58,7 +56,6 @@ public class OpenTaskAnswerService {
     this.fileService = fileService;
     this.submissionFilesValidator = submissionFilesValidator;
     this.userService = userService;
-    this.settingService = settingService;
     this.answerMapper = answerMapper;
     this.events = events;
   }
@@ -106,31 +103,25 @@ public class OpenTaskAnswerService {
 
   @Transactional
   public void submitAllAnswers(Long userId) {
-    User candidate = userService.getByIdOrThrow(userId);
+    userService.getByIdOrThrow(userId);
     userRepository.acquireLock(userId);
-
-    List<OpenTaskAnswer> submittedAnswers = answerRepository.findAllByUserIdAndStatus(candidate.getId(), AnswerStatus.SUBMITTED);
-
-    if (!submittedAnswers.isEmpty()) {
-      throw new AnswersAlreadySubmittedException("Answers already submitted");
-    }
 
     List<OpenTaskAnswer> answers = answerRepository
         .findAllByUserIdAndStatus(userId, AnswerStatus.DRAFT);
 
-    SettingsSnapshot snapshot = settingService.getSettings();
-    int countOpenTasksBySetting = snapshot.countTasksWithCoding() + snapshot.countTasksWithoutCoding();
-    if (answers.isEmpty() && countOpenTasksBySetting != 0) {
-      throw new DraftAnswerNotFoundException("There are no answers in DRAFT status to submit");
-    }
-
     answers.forEach(OpenTaskAnswer::submit);
+
     log.info("User answers submitted: userId={}", userId);
 
-    // Подписчики вызываются после коммита и в фоне: предварительная проверка занимает до минуты,
-    // и кандидат не должен ждать её, нажав «сдать».
-    events.publishEvent(new OpenTaskAnswersSubmittedEvent(
-        answers.stream().map(OpenTaskAnswer::getId).toList()));
+    if (!answers.isEmpty()) {
+      // Подписчики вызываются после коммита и в фоне: предварительная проверка занимает до минуты,
+      // и кандидат не должен ждать её, нажав «сдать».
+      events.publishEvent(new OpenTaskAnswersSubmittedEvent(
+          answers.stream()
+              .map(OpenTaskAnswer::getId)
+              .toList()
+      ));
+    }
   }
 
   public OpenTaskAnswer getByIdOrThrow(Long id) {

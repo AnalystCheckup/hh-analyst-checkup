@@ -58,7 +58,7 @@ public class DashboardController {
   @GetMapping("/candidates")
   public List<CandidateDashboardResponse> getCandidates(
       @RequestParam(required = false)
-      @Parameter(description = "Фильтр по результату отбора: PASS, REJECT или PENDING. Если не указан — возвращаются все кандидаты")
+      @Parameter(description = "Фильтр по результату отбора: PASS, REJECT, PENDING, NOT_SUBMITTED. Если не указан — возвращаются все кандидаты")
       SelectionResult status,
 
       @RequestParam(required = false, defaultValue = "TOTAL_SCORE")

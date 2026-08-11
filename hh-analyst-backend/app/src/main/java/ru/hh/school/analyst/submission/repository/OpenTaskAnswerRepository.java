@@ -17,6 +17,8 @@ public interface OpenTaskAnswerRepository extends JpaRepository<OpenTaskAnswer, 
 
   boolean existsByCandidateTaskAssignmentId(Long assignmentId);
 
+  long countByCandidateTaskAssignmentAccountUserIdAndStatus(Long accountUserId, AnswerStatus status);
+
   Optional<OpenTaskAnswer> findByCandidateTaskAssignmentIdAndStatusIn(Long candidateTaskAssignmentId, List<AnswerStatus> statuses);
 
   Optional<OpenTaskAnswer> findByCandidateTaskAssignmentId(Long assignmentId);

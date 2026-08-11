@@ -21,6 +21,9 @@ import java.util.stream.Collectors;
 @Service
 public class TestAssignmentFinishService {
 
+  private static final List<TestAssignmentStatus> ACTIVE_STATUSES =
+      List.of(TestAssignmentStatus.ASSIGNED, TestAssignmentStatus.IN_PROGRESS);
+
   private final TestAssignmentRepository testAssignmentRepository;
   private final TestTaskAnswerRepository answerRepository;
   private final UserRepository userRepository;
@@ -58,6 +61,7 @@ public class TestAssignmentFinishService {
     Long userId = testAssignmentRepository
         .findAccountUserIdById(testAssignmentId)
         .orElseThrow(() -> new CandidateTaskAssignmentNotFoundException(testAssignmentId));
+
     userRepository.acquireLock(userId);
 
     TestAssignment assignment = testAssignmentRepository
@@ -70,7 +74,6 @@ public class TestAssignmentFinishService {
 
     createMissingAnswersWithZeroScore(assignment);
     assignment.finish();
-
     return true;
   }
 
@@ -78,9 +81,7 @@ public class TestAssignmentFinishService {
     Map<Long, TestTaskAnswer> existingAnswers = getAnswersByTaskAssignment(assignment.getId());
 
     List<TestTaskAnswer> missingAnswers = assignment.getTasks().stream()
-        .filter(task ->
-                !existingAnswers.containsKey(task.getId())
-        )
+        .filter(task -> !existingAnswers.containsKey(task.getId()))
         .map(this::createEmptyAnswerWithZeroScore)
         .toList();
 
@@ -96,11 +97,11 @@ public class TestAssignmentFinishService {
     return answerRepository.findAllByTestTaskAssignmentTestAssignmentId(testAssignmentId)
         .stream()
         .collect(Collectors.toMap(
-            answer ->
-                answer.getTestTaskAssignment().getId(),
+            answer -> answer.getTestTaskAssignment().getId(),
             Function.identity()
         ));
   }
+
 
   private TestTaskAnswer createEmptyAnswerWithZeroScore(TestTaskAssignment taskAssignment) {
     TestTaskAnswer answer = new TestTaskAnswer(taskAssignment);
