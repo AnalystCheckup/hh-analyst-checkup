@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { renderHook } from '@testing-library/react'
+import { AxiosError } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockNavigate = vi.fn()
@@ -36,6 +37,14 @@ import { toId } from '@/shared/types/ids'
 
 const mockCompleteMagicLink = vi.mocked(completeMagicLink)
 const mockApiRequest = vi.mocked(apiRequest)
+
+const unauthorizedError = {
+  status: 401,
+  error: 'Unauthorized',
+  message: 'Magic link is invalid or expired',
+  path: '/auth/magicLink',
+  fieldErrors: null,
+}
 
 const adminUser = {
   firstName: 'Иван',
@@ -154,7 +163,7 @@ describe('useMagicLink', () => {
   })
 
   it('редиректит на /401 если completeMagicLink вернул ошибку (невалидный токен)', async () => {
-    mockCompleteMagicLink.mockRejectedValueOnce(new Error('401 Unauthorized'))
+    mockCompleteMagicLink.mockRejectedValueOnce(unauthorizedError)
 
     renderHook(
       () => {
@@ -172,7 +181,7 @@ describe('useMagicLink', () => {
 
   it('редиректит на /401 если GET /profile вернул ошибку', async () => {
     mockCompleteMagicLink.mockResolvedValueOnce(undefined)
-    mockApiRequest.mockRejectedValueOnce(new Error('401 Unauthorized'))
+    mockApiRequest.mockRejectedValueOnce(unauthorizedError)
 
     renderHook(
       () => {
@@ -186,6 +195,21 @@ describe('useMagicLink', () => {
     await vi.waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/401', { replace: true })
     })
+  })
+
+  it('показывает понятную ошибку, если сервер недоступен', async () => {
+    mockCompleteMagicLink.mockRejectedValueOnce(new AxiosError('Network Error'))
+
+    const { result } = renderHook(() => useMagicLink(), {
+      wrapper: wrapper(['/?token=valid-token']),
+    })
+
+    await vi.waitFor(() => {
+      expect(result.current.error).toBe(
+        'Не удалось выполнить вход. Проверьте подключение и попробуйте открыть ссылку ещё раз.',
+      )
+    })
+    expect(mockNavigate).not.toHaveBeenCalled()
   })
 
   it('не запускает авторизацию дважды (защита от double-invoke)', async () => {

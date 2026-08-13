@@ -9,8 +9,8 @@ export type CreateTaskModalProps = {
   isOpen: boolean
   taskType: Type | null
   onClose: () => void
-  onSaveDraft: (values: OpenTaskFormValues) => void
-  onSubmit: (values: OpenTaskFormValues) => void
+  onSaveDraft: (values: OpenTaskFormValues) => void | Promise<void>
+  onSubmit: (values: OpenTaskFormValues) => void | Promise<void>
   onTestTaskCreated?: (task: DetailedTestTask) => void
   isSaving?: boolean
   isPublishing?: boolean

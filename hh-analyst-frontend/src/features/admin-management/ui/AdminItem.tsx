@@ -6,6 +6,7 @@ import type { AdminUser } from '../types'
 
 import './AdminManagementPanel.scss'
 
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { UserId } from '@/shared/types/ids'
 import { DisableButton } from '@/shared/ui/DisableButton'
 import { DisableUserDialog } from '@/shared/ui/DisableUserDialog'
@@ -53,8 +54,10 @@ export function AdminItem({ admin, canDisable, onDisable }: AdminItemProps) {
     try {
       await onDisable(admin.userId)
       closeDisableDialog()
-    } catch {
-      setDisableError('Не удалось отключить администратора. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setDisableError(
+        getErrorMessage(requestError, 'Не удалось отключить администратора. Попробуйте ещё раз.'),
+      )
     } finally {
       setIsDisabling(false)
     }

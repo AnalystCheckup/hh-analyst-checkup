@@ -15,6 +15,8 @@ import {
 import { getNonNegativeInteger } from '../lib/number'
 import type { Configuration, ConfigurationUpdate } from '../types'
 
+import { getErrorMessage } from '@/shared/lib/errors'
+
 type AdminSettingsForm = {
   deadline: string
   countTasksWithCoding: string
@@ -99,8 +101,10 @@ export function useAdminSettings(isOpen: boolean) {
 
     try {
       setInviteEmailHtml(await previewInviteEmail())
-    } catch {
-      setInviteEmailPreviewError('Не удалось загрузить предпросмотр письма')
+    } catch (requestError) {
+      setInviteEmailPreviewError(
+        getErrorMessage(requestError, 'Не удалось загрузить предпросмотр письма'),
+      )
     } finally {
       setIsInviteEmailPreviewLoading(false)
     }
@@ -133,14 +137,21 @@ export function useAdminSettings(isOpen: boolean) {
         setConfiguration(configurationResult.value)
         setForm(toForm(configurationResult.value))
       } else {
-        setError('Не удалось загрузить настройки отбора')
+        setError(
+          getErrorMessage(configurationResult.reason, 'Не удалось загрузить настройки отбора'),
+        )
       }
 
       if (inviteEmailPreviewResult.status === 'fulfilled') {
         setInviteEmailHtml(inviteEmailPreviewResult.value)
       } else {
         setInviteEmailHtml('')
-        setInviteEmailPreviewError('Не удалось загрузить предпросмотр письма')
+        setInviteEmailPreviewError(
+          getErrorMessage(
+            inviteEmailPreviewResult.reason,
+            'Не удалось загрузить предпросмотр письма',
+          ),
+        )
       }
 
       setIsLoading(false)
@@ -194,8 +205,8 @@ export function useAdminSettings(isOpen: boolean) {
       setForm(toForm(nextConfiguration))
       setSuccess('Настройки сохранены')
       void refreshInviteEmailPreview()
-    } catch {
-      setError('Не удалось сохранить настройки')
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, 'Не удалось сохранить настройки'))
     } finally {
       setIsSaving(false)
     }
@@ -221,8 +232,8 @@ export function useAdminSettings(isOpen: boolean) {
       setForm(toForm(nextConfiguration))
       setSuccess('Отбор запущен')
       void refreshInviteEmailPreview()
-    } catch {
-      setError('Не удалось запустить отбор')
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, 'Не удалось запустить отбор'))
     } finally {
       setIsStarting(false)
     }

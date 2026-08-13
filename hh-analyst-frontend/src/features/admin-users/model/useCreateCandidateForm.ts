@@ -4,6 +4,7 @@ import { sendMagicLinks, sendMagicLinksViaFile } from '../api/admins'
 import { isValidEmail } from '../lib/email'
 import type { ShortCandidate } from '../types'
 
+import { getErrorMessage } from '@/shared/lib/errors'
 import { EMAILS_FILE_POLICY, validateFile } from '@/shared/lib/files'
 
 const normalizeEmail = (email: string): string => email.trim().toLowerCase()
@@ -99,8 +100,13 @@ export function useCreateCandidateForm({ onSuccess }: UseCreateCandidateFormProp
       setEmail('')
       setEmails([])
       setSelectedFile(null)
-    } catch {
-      setError('Не удалось отправить приглашения. Проверьте список и попробуйте еще раз')
+    } catch (requestError) {
+      setError(
+        getErrorMessage(
+          requestError,
+          'Не удалось отправить приглашения. Проверьте список и попробуйте еще раз',
+        ),
+      )
       return
     } finally {
       setIsSubmitting(false)

@@ -1,9 +1,11 @@
+import { AxiosError, AxiosHeaders } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { answerFileFixture } from '../testing/fixtures'
 
 import { getStagedFileKey, mergeStagedFiles, toUploadableFile } from './answerFiles'
 
+import type { ApiErrorResponse } from '@/shared/api'
 import { apiRequest } from '@/shared/api'
 
 vi.mock('@/shared/api', () => ({
@@ -11,6 +13,16 @@ vi.mock('@/shared/api', () => ({
 }))
 
 const mockApiRequest = vi.mocked(apiRequest)
+
+function createAxiosError(status: number, data: ApiErrorResponse): AxiosError<ApiErrorResponse> {
+  return new AxiosError('Request failed', String(status), undefined, undefined, {
+    status,
+    statusText: data.error,
+    headers: new AxiosHeaders(),
+    config: { headers: new AxiosHeaders() },
+    data,
+  })
+}
 
 describe('getStagedFileKey', () => {
   it('строит одинаковый ключ для одного и того же файла', () => {
@@ -69,6 +81,22 @@ describe('toUploadableFile', () => {
 
   it('бросает понятную ошибку, если скачать файл не удалось', async () => {
     mockApiRequest.mockRejectedValueOnce(new Error('network error'))
+
+    await expect(toUploadableFile(answerFileFixture)).rejects.toThrow(
+      `Не удалось скачать файл ${answerFileFixture.originalName}`,
+    )
+  })
+
+  it('не показывает backend-сообщение, если скачивание файла упало API-ошибкой', async () => {
+    mockApiRequest.mockRejectedValueOnce(
+      createAxiosError(403, {
+        status: 403,
+        error: 'Forbidden',
+        message: 'Файл больше недоступен',
+        path: answerFileFixture.url,
+        fieldErrors: null,
+      }),
+    )
 
     await expect(toUploadableFile(answerFileFixture)).rejects.toThrow(
       `Не удалось скачать файл ${answerFileFixture.originalName}`,

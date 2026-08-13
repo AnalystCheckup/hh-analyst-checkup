@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { isAxiosError } from 'axios'
 
 import { getOpenTaskAIReview, startOpenTaskAIReview } from '../api/ai'
 import {
@@ -15,6 +14,7 @@ import { getAiReviewFailure } from '../lib/getAiReviewFailure'
 import { getReviewErrorMessage } from '../lib/getReviewErrorMessage'
 import type { OpenTaskAiReviewState, ReviewCandidate, ReviewRequest } from '../types'
 
+import { isStatus } from '@/shared/lib/errors'
 import type { AnswerId, CandidateId } from '@/shared/types/ids'
 import type { SelectionResult } from '@/shared/types/selectionResult'
 
@@ -291,8 +291,7 @@ export function useReview(candidateId: CandidateId | null) {
           })
           return
         } catch (requestError) {
-          const isReviewStillPending =
-            isAxiosError(requestError) && requestError.response?.status === 404
+          const isReviewStillPending = isStatus(requestError, 404)
 
           if (!isReviewStillPending) {
             setAiReviewState(answerId, getFailedAiReviewState(requestError))
@@ -393,8 +392,7 @@ export function useReview(candidateId: CandidateId | null) {
             return
           }
 
-          const isReviewNotFound =
-            isAxiosError(requestError) && requestError.response?.status === 404
+          const isReviewNotFound = isStatus(requestError, 404)
 
           if (isReviewNotFound) {
             void requestAiReview(answerId)

@@ -6,6 +6,8 @@ import type { DetailedTestTask } from '../types'
 import { getTestTaskFormValues, getTestTaskRequest } from './testTaskForm'
 import { useTestTaskForm } from './useTestTaskForm'
 
+import { getErrorMessage } from '@/shared/lib/errors'
+
 type TestTaskDraftAction = 'save' | 'publish' | null
 
 export function useTestTaskDraftEditor(task: DetailedTestTask) {
@@ -22,8 +24,10 @@ export function useTestTaskDraftEditor(task: DetailedTestTask) {
       setAction('save')
       setSubmitError(null)
       return await updateDetailedTestTask(task.id, getTestTaskRequest(form.values))
-    } catch {
-      setSubmitError('Не удалось сохранить изменения. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setSubmitError(
+        getErrorMessage(requestError, 'Не удалось сохранить изменения. Попробуйте ещё раз.'),
+      )
       return null
     } finally {
       setAction(null)
@@ -40,8 +44,10 @@ export function useTestTaskDraftEditor(task: DetailedTestTask) {
       setSubmitError(null)
       await updateDetailedTestTask(task.id, getTestTaskRequest(form.values))
       return await publishTestTask(task.id)
-    } catch {
-      setSubmitError('Не удалось опубликовать задание. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setSubmitError(
+        getErrorMessage(requestError, 'Не удалось опубликовать задание. Попробуйте ещё раз.'),
+      )
       return null
     } finally {
       setAction(null)

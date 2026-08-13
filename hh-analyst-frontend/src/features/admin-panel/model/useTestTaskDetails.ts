@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { getDetailedTestTask } from '../api/tasks'
 import type { DetailedTestTask, TestTask } from '../types'
 
+import { getErrorMessage } from '@/shared/lib/errors'
+
 type TestTaskDetailsState = {
   taskId: TestTask['id']
   detailedTask: DetailedTestTask | null
@@ -33,13 +35,16 @@ export function useTestTaskDetails(task: TestTask) {
             error: null,
           })
         }
-      } catch {
+      } catch (requestError) {
         if (isActive) {
           setState({
             taskId: task.id,
             detailedTask: null,
             isLoading: false,
-            error: 'Не удалось загрузить тестовое задание. Попробуйте ещё раз.',
+            error: getErrorMessage(
+              requestError,
+              'Не удалось загрузить тестовое задание. Попробуйте ещё раз.',
+            ),
           })
         }
       }

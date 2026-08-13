@@ -15,11 +15,13 @@ import { CreateTaskModalLayout } from '../CreateTaskModalLayout'
 
 import { OpenTaskContent } from './OpenTaskContent'
 
+import { getErrorMessage } from '@/shared/lib/errors'
+
 type OpenTaskModalProps = {
   isOpen: boolean
   onClose: () => void
-  onSaveDraft: (values: OpenTaskFormValues) => void
-  onSubmit: (values: OpenTaskFormValues) => void
+  onSaveDraft: (values: OpenTaskFormValues) => void | Promise<void>
+  onSubmit: (values: OpenTaskFormValues) => void | Promise<void>
   isSaving?: boolean
   isPublishing?: boolean
   fileUploadProgress?: number | null
@@ -59,7 +61,7 @@ export function OpenTaskModal({
     setErrors({})
   }
 
-  const handleSaveDraft = () => {
+  const handleSaveDraft = async () => {
     const validation = validateOpenTaskForSave(typedValues)
 
     if (!validation.isValid) {
@@ -68,10 +70,15 @@ export function OpenTaskModal({
       return
     }
 
-    onSaveDraft(typedValues)
+    setSubmitMessage(null)
+    try {
+      await onSaveDraft(typedValues)
+    } catch (requestError) {
+      setSubmitMessage(getErrorMessage(requestError, 'Не удалось сохранить черновик задания.'))
+    }
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const validation = validateOpenTaskForPublish(typedValues)
 
     if (!validation.isValid) {
@@ -80,7 +87,12 @@ export function OpenTaskModal({
       return
     }
 
-    onSubmit(typedValues)
+    setSubmitMessage(null)
+    try {
+      await onSubmit(typedValues)
+    } catch (requestError) {
+      setSubmitMessage(getErrorMessage(requestError, 'Не удалось опубликовать задание.'))
+    }
   }
 
   return (
@@ -89,8 +101,8 @@ export function OpenTaskModal({
       onClose={handleClose}
       footer={
         <CreateTaskModalFooter
-          onSaveDraft={handleSaveDraft}
-          onSubmit={handleSubmit}
+          onSaveDraft={() => void handleSaveDraft()}
+          onSubmit={() => void handleSubmit()}
           isSaving={isSaving}
           isPublishing={isPublishing}
         />

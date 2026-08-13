@@ -6,6 +6,7 @@ import { clearSavedAnswers, readSavedAnswers, saveAnswers } from '../lib/answers
 import { mergeAnswers } from '../lib/mergeAnswers'
 import type { AssignedTestDetailDto, SelectedAnswers } from '../types'
 
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { TestId } from '@/shared/types/ids'
 
 export function useTestRun(testId: TestId) {
@@ -55,9 +56,14 @@ export function useTestRun(testId: TestId) {
         unsynced.forEach(({ taskId, selectedOptionIds }) => {
           getAnswerQueue().enqueue(taskId, selectedOptionIds)
         })
-      } catch {
+      } catch (requestError) {
         if (!isCancelled) {
-          setError('Не удалось загрузить тест. Попробуйте обновить страницу.')
+          setError(
+            getErrorMessage(
+              requestError,
+              'Не удалось загрузить тест. Попробуйте обновить страницу.',
+            ),
+          )
         }
       } finally {
         if (!isCancelled) {
@@ -138,8 +144,8 @@ export function useTestRun(testId: TestId) {
 
       clearSavedAnswers(testId)
       setIsSubmitted(true)
-    } catch {
-      setSubmitError('Не удалось отправить тест. Попробуйте снова.')
+    } catch (requestError) {
+      setSubmitError(getErrorMessage(requestError, 'Не удалось отправить тест. Попробуйте снова.'))
     } finally {
       setIsSubmitting(false)
     }
