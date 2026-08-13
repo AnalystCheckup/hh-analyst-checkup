@@ -1,17 +1,10 @@
 .answer-option-row {
-  box-sizing: border-box;
-  padding: 16px 20px;
-  border: 1px solid var(--magritte-color-stroke-phantom-v24-7-0);
-  border-radius: 12px;
-  cursor: pointer;
-  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
 
-  &--selected {
-    border-color: #0070ff;
-    background-color: #e3ecfd;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--magritte-color-primary);
-  }
+.answer-option-row__text {
+  flex: 1;
 }

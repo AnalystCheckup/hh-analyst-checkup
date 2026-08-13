@@ -16,7 +16,7 @@ const createCandidateFromShort = (candidate: ShortCandidate): Candidate => ({
   middleName: null,
   age: null,
   university: null,
-  selectionResult: 'PENDING',
+  selectionResult: 'NOT_SUBMITTED',
   totalScore: 0,
 })
 

@@ -32,7 +32,7 @@ export type CandidateSelectionResult = {
   totalScore: number
   totalMaxScore: number
   percentage: number
-  selectionResult: Exclude<SelectionResult, 'PENDING'>
+  selectionResult: Exclude<SelectionResult, 'PENDING' | 'NOT_SUBMITTED'>
 }
 
 export type Answer = {

@@ -43,10 +43,13 @@ export function TestIntro({ testId }: TestIntroProps) {
 
       <Flex align="center" gap={12} className="test-intro__warning">
         <ExclamationTriangleOutlinedSize24 />
-        <Text typography="label-2-regular">
-          Тест ограничен по времени. Таймер запускается сразу после нажатия кнопки «Начать
-          выполнение теста» — по истечении времени ответы отправятся автоматически.
-        </Text>
+        <Flex direction="column" gap={4}>
+          <Text typography="label-2-regular">Тест ограничен по времени.</Text>
+          <Text typography="label-2-regular">
+            Таймер запускается сразу после нажатия кнопки «Начать выполнение теста» — по истечении
+            времени ответы отправятся автоматически.
+          </Text>
+        </Flex>
       </Flex>
 
       <Flex justify="center">

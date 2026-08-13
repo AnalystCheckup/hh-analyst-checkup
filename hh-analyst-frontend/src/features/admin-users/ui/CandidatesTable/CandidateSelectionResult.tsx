@@ -4,7 +4,7 @@ import { ChevronDownOutlinedSize16 } from '@hh.ru/magritte-ui/icon'
 
 import { setSelectionResult } from '../../api/admins'
 import { selectionResultView } from '../../lib/candidates'
-import { type SelectionResult, selectionResultOptions } from '../../types'
+import { manuallyAssignableSelectionResultOptions, type SelectionResult } from '../../types'
 
 type CandidateSelectionResultProps = {
   userId: CandidateId
@@ -89,7 +89,7 @@ export function CandidateSelectionResult({
         }}
       >
         <ul role="menu" aria-orientation="vertical" className="candidate-selection-result__list">
-          {selectionResultOptions.map((option) => {
+          {manuallyAssignableSelectionResultOptions.map((option) => {
             const optionView = selectionResultView[option]
 
             return (

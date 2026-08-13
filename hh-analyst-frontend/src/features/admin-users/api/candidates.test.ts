@@ -30,7 +30,7 @@ describe('getCandidates', () => {
     expect(requestParams.getAll('sortDirection')).toEqual(['DESC'])
   })
 
-  it('преобразует отсутствующий результат отбора в PENDING', async () => {
+  it('преобразует отсутствующий результат отбора в NOT_SUBMITTED', async () => {
     server.use(
       http.get('*/admin/dashboard/candidates', () =>
         HttpResponse.json([{ ...candidateFixture, selectionResult: null }]),
@@ -39,6 +39,6 @@ describe('getCandidates', () => {
 
     const candidates = await getCandidates()
 
-    expect(candidates).toEqual([{ ...candidateFixture, selectionResult: 'PENDING' }])
+    expect(candidates).toEqual([{ ...candidateFixture, selectionResult: 'NOT_SUBMITTED' }])
   })
 })

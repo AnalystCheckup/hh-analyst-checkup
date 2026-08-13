@@ -31,7 +31,11 @@ export const selectionResultView = {
     text: 'Отклонен',
   },
   PENDING: {
-    style: 'neutral',
+    style: 'accent',
     text: 'На рассмотрении',
+  },
+  NOT_SUBMITTED: {
+    style: 'neutral',
+    text: 'Не отправлено',
   },
 } as const

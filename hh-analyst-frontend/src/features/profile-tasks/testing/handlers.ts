@@ -17,7 +17,7 @@ export const getAnswerStatusNotFoundHandler = http.get(
     ),
 )
 
-export const submitAllAnswersHandler = http.patch('*/openTasksAnswers/submit', () => {
+export const submitAllAnswersHandler = http.patch('*/tasksAnswers/submit', () => {
   return new HttpResponse(null, { status: 204 })
 })
 
@@ -38,6 +38,6 @@ export const createAnswerStatusHandler = (statusByAssignmentId: AnswerStatusByAs
   })
 
 export const createSubmitAllAnswersErrorHandler = (status: number, message: string) =>
-  http.patch('*/openTasksAnswers/submit', () =>
+  http.patch('*/tasksAnswers/submit', () =>
     HttpResponse.json({ status, error: 'Error', message, path: '', fieldErrors: [] }, { status }),
   )

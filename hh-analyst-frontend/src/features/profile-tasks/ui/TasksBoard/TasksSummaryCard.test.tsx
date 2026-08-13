@@ -26,4 +26,22 @@ describe('TasksSummaryCard', () => {
 
     expect(screen.getByText('не определён')).toBeInTheDocument()
   })
+
+  it('красит прогресс-бар зелёным, если все задания выполнены', () => {
+    renderWithProviders(<TasksSummaryCard deadline={null} completedCount={3} totalCount={3} />)
+
+    expect(screen.getByRole('progressbar').className).toMatch(/positive/i)
+  })
+
+  it('красит прогресс-бар красным, если выполнены не все задания', () => {
+    renderWithProviders(<TasksSummaryCard deadline={null} completedCount={1} totalCount={3} />)
+
+    expect(screen.getByRole('progressbar').className).toMatch(/negative/i)
+  })
+
+  it('красит прогресс-бар красным, если заданий нет вообще', () => {
+    renderWithProviders(<TasksSummaryCard deadline={null} completedCount={0} totalCount={0} />)
+
+    expect(screen.getByRole('progressbar').className).toMatch(/negative/i)
+  })
 })
