@@ -142,7 +142,7 @@ magic link добавлено в OpenAPI вручную в `OpenApiConfig`.
 
 | Метод | Путь | Назначение |
 |---|---|---|
-| `GET` | `/api/admin/dashboard/candidates` | список кандидатов с фильтрами и сортировкой; фильтр `status` принимает `NOT_SUBMITTED`, `PENDING`, `PASS`, `REJECT` |
+| `GET` | `/api/admin/dashboard/candidates` | список кандидатов с фильтрами и сортировкой |
 | `GET` | `/api/admin/candidates/{candidateId}/cv` | резюме кандидата |
 | `POST` | `/api/admin/candidates/{candidateId}/completeReview` | посчитать итог отбора и записать `PASS`/`REJECT` |
 | `PATCH` | `/api/admin/candidates/{candidateId}/selectionResult` | выставить итог вручную |
@@ -156,6 +156,19 @@ magic link добавлено в OpenAPI вручную в `OpenApiConfig`.
 Оба метода ограничены состоянием кандидата: `completeReview` требует, чтобы работы уже были сданы
 (иначе `400`), а `selectionResult` принимает только `PASS` или `REJECT` — перевести кандидата
 обратно в `NOT_SUBMITTED` или `PENDING` через API нельзя.
+
+Параметры дашборда:
+
+| Параметр | Значения | По умолчанию |
+|---|---|---|
+| `status` | `NOT_SUBMITTED`, `PENDING`, `PASS`, `REJECT` | без фильтра |
+| `sortBy` | `FULL_NAME`, `TOTAL_SCORE`, `UNIVERSITY` | `TOTAL_SCORE` |
+| `sortDirection` | `ASC`, `DESC` | `DESC` |
+| `ageFrom`, `ageTo` | возраст включительно | без фильтра |
+
+**Постраничной выдачи у метода нет** — он возвращает плоский список всех подходящих кандидатов.
+На ожидаемом объёме потока (несколько тысяч человек) это стоит иметь в виду и фронтенду, и тем,
+кто будет добавлять сюда фильтры.
 
 ## Администратор: банк заданий
 

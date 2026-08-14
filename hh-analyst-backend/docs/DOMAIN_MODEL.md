@@ -92,6 +92,13 @@ NOT_SUBMITTED ──работы сданы──> PENDING ──completeReview�
 `OpenTaskAnswerService`, теперь она отсекается раньше и по состоянию кандидата, а не по состоянию
 его ответов.
 
+> **Enum — общий контракт с фронтендом.** Значения `SelectionResult`, `Status`, `TaskStatus`,
+> `AnswerStatus` и прочих enum уезжают наружу строками и продублированы на фронтенде union-типами,
+> отображениями, фильтрами и фикстурами. Новое значение TypeScript не поймает — оно просто
+> приедет из API во время выполнения. Добавляя значение, предупреждайте фронтенд;
+> правила с их стороны — в [hh-analyst-frontend/README.md](../../hh-analyst-frontend/README.md).
+> `NOT_SUBMITTED` из SHKO-202 — как раз такой случай.
+
 ### Просрочка
 
 `EXPIRED` не выставляется планировщиком — его проставляет `CandidateSessionFilter` через
