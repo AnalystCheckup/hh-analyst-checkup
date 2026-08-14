@@ -10,6 +10,10 @@ export const manuallyAssignableSelectionResultOptions = [
   'REJECT',
 ] as const satisfies readonly SelectionResult[]
 
+export function canManuallyChangeSelectionResult(current: SelectionResult): boolean {
+  return current !== 'NOT_SUBMITTED'
+}
+
 export type Candidate = {
   userId: CandidateId
   firstName: string | null

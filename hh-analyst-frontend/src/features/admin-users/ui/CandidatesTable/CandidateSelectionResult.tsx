@@ -4,7 +4,11 @@ import { ChevronDownOutlinedSize16 } from '@hh.ru/magritte-ui/icon'
 
 import { setSelectionResult } from '../../api/admins'
 import { selectionResultView } from '../../lib/candidates'
-import { manuallyAssignableSelectionResultOptions, type SelectionResult } from '../../types'
+import {
+  canManuallyChangeSelectionResult,
+  manuallyAssignableSelectionResultOptions,
+  type SelectionResult,
+} from '../../types'
 
 type CandidateSelectionResultProps = {
   userId: CandidateId
@@ -59,8 +63,16 @@ export function CandidateSelectionResult({
     }
   }
 
+  if (!canManuallyChangeSelectionResult(selectionResult)) {
+    return (
+      <Tag style={status.style} size="medium">
+        {status.text}
+      </Tag>
+    )
+  }
+
   return (
-    <>
+    <span className="candidate-selection-result-wrapper">
       <Button
         ref={setActivatorRef}
         mode="primary"
@@ -109,6 +121,6 @@ export function CandidateSelectionResult({
           })}
         </ul>
       </ActionList>
-    </>
+    </span>
   )
 }
