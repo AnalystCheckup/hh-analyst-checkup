@@ -73,19 +73,23 @@ public class CandidateSelectionResultService {
     long totalScore = openTasksScore.score() + testScore.score();
     long totalMaxScore = openTasksScore.maxScore() + testScore.maxScore();
 
-    if (totalMaxScore <= 0) {
-      throw new CandidateSelectionResultException("Total maximum score must be greater than zero");
+    SelectionResult selectionResult;
+    BigDecimal percentage;
+
+    if (totalMaxScore == 0) {
+      selectionResult = SelectionResult.REJECT;
+      percentage = BigDecimal.ZERO.setScale(2);
+    } else {
+      selectionResult = totalScore * 100 >= totalMaxScore * properties.passPercentage() ? SelectionResult.PASS : SelectionResult.REJECT;
+
+      percentage = BigDecimal.valueOf(totalScore)
+          .multiply(BigDecimal.valueOf(100))
+          .divide(
+              BigDecimal.valueOf(totalMaxScore),
+              2,
+              RoundingMode.HALF_UP
+          );
     }
-
-    SelectionResult selectionResult = totalScore * 100 >= totalMaxScore * properties.passPercentage() ? SelectionResult.PASS : SelectionResult.REJECT;
-
-    BigDecimal percentage = BigDecimal.valueOf(totalScore)
-        .multiply(BigDecimal.valueOf(100))
-        .divide(
-            BigDecimal.valueOf(totalMaxScore),
-            2,
-            RoundingMode.HALF_UP
-        );
 
     candidate.setSelectionResult(selectionResult);
 
