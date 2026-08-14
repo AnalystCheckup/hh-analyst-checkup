@@ -16,7 +16,7 @@ function createAxiosError(status: number, data: ApiErrorResponse): AxiosError<Ap
 }
 
 describe('getTaskAnswerErrorMessage', () => {
-  it('возвращает сообщение от бэка, если оно есть', () => {
+  it('возвращает локализованный fallback вместо сообщения от бэка', () => {
     const error = createAxiosError(400, {
       status: 400,
       error: 'Bad Request',
@@ -25,7 +25,7 @@ describe('getTaskAnswerErrorMessage', () => {
       fieldErrors: [],
     })
 
-    expect(getTaskAnswerErrorMessage(error)).toBe('Ответ нельзя обновить')
+    expect(getTaskAnswerErrorMessage(error)).toBe('Не удалось сохранить ответ. Попробуйте ещё раз.')
   })
 
   it('возвращает общий текст, если это не ошибка axios', () => {

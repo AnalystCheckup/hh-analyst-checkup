@@ -4,6 +4,7 @@ import { deleteCv, getCvList, uploadCv } from '../api/cv.api'
 import { getFileValidationError, getUploadErrorMessage } from '../lib/cvValidation'
 import type { CvFile } from '../types'
 
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { FileId } from '@/shared/types/ids'
 
 export function useResumeCard() {
@@ -16,8 +17,8 @@ export function useResumeCard() {
   useEffect(() => {
     void getCvList()
       .then(setFiles)
-      .catch(() => {
-        setError('Не удалось загрузить список файлов.')
+      .catch((requestError: unknown) => {
+        setError(getErrorMessage(requestError, 'Не удалось загрузить список файлов.'))
       })
       .finally(() => {
         setIsListLoading(false)
@@ -52,8 +53,8 @@ export function useResumeCard() {
     try {
       await deleteCv(id)
       setFiles((prev) => prev.filter((f) => f.id !== id))
-    } catch {
-      setError('Не удалось удалить файл. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, 'Не удалось удалить файл. Попробуйте ещё раз.'))
     } finally {
       setDeletingId(null)
     }

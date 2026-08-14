@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { disableAdmin, getAllAdmins } from '../api/admins'
 import type { AdminUser } from '../types'
 
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { UserId } from '@/shared/types/ids'
 
 export function useAdminManagement() {
@@ -34,8 +35,8 @@ export function useAdminManagement() {
 
         const admins = await getAllAdmins()
         setAdmins(admins)
-      } catch {
-        setError('Не удалось загрузить администраторов.')
+      } catch (requestError) {
+        setError(getErrorMessage(requestError, 'Не удалось загрузить администраторов.'))
       } finally {
         setIsLoading(false)
       }

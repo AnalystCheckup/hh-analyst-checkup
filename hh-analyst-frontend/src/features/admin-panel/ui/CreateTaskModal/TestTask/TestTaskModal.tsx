@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Text } from '@hh.ru/magritte-ui'
 
 import { getTestTaskRequest } from '../../../model/testTaskForm'
 import { useTestTaskForm } from '../../../model/useTestTaskForm'
@@ -9,6 +10,7 @@ import { CreateTaskModalLayout } from '../CreateTaskModalLayout'
 import { TestTaskContent } from './TestTaskContent'
 
 import { createDetailedTestTask, publishTestTask } from '@/features/admin-panel/api/tasks'
+import { getErrorMessage } from '@/shared/lib/errors'
 
 type TestTaskModalProps = {
   isOpen: boolean
@@ -20,9 +22,11 @@ export function TestTaskModal({ isOpen, onTaskCreated, onClose }: TestTaskModalP
   const form = useTestTaskForm()
   const [isSaving, setIsSaving] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const handleClose = () => {
     form.reset()
+    setSubmitError(null)
 
     onClose()
   }
@@ -34,9 +38,12 @@ export function TestTaskModal({ isOpen, onTaskCreated, onClose }: TestTaskModalP
 
     try {
       setIsSaving(true)
+      setSubmitError(null)
       const testTask = await createDetailedTestTask(getTestTaskRequest(form.values))
       onTaskCreated?.(testTask)
       handleClose()
+    } catch (requestError) {
+      setSubmitError(getErrorMessage(requestError, 'Не удалось сохранить черновик задания.'))
     } finally {
       setIsSaving(false)
     }
@@ -49,10 +56,13 @@ export function TestTaskModal({ isOpen, onTaskCreated, onClose }: TestTaskModalP
 
     try {
       setIsPublishing(true)
+      setSubmitError(null)
       const testTask = await createDetailedTestTask(getTestTaskRequest(form.values))
       const publishedTask = await publishTestTask(testTask.id)
       onTaskCreated?.(publishedTask)
       handleClose()
+    } catch (requestError) {
+      setSubmitError(getErrorMessage(requestError, 'Не удалось опубликовать задание.'))
     } finally {
       setIsPublishing(false)
     }
@@ -76,6 +86,11 @@ export function TestTaskModal({ isOpen, onTaskCreated, onClose }: TestTaskModalP
       }
     >
       <TestTaskContent form={form} />
+      {submitError ? (
+        <Text color="negative" role="alert">
+          {submitError}
+        </Text>
+      ) : null}
     </CreateTaskModalLayout>
   )
 }

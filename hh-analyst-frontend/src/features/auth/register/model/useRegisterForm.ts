@@ -8,6 +8,7 @@ import type { RegisterFormValues } from '../types'
 import { useAppDispatch } from '@/app/store'
 import { fetchSessionUser, setSessionUser } from '@/entities/session'
 import { profileApi } from '@/features/auth/magic-link/api/profile-api'
+import { getErrorMessage } from '@/shared/lib/errors'
 
 export function useRegisterForm() {
   const dispatch = useAppDispatch()
@@ -36,8 +37,8 @@ export function useRegisterForm() {
       dispatch(setSessionUser(freshUser))
 
       void navigate('/profile')
-    } catch {
-      setError('Не удалось сохранить данные. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, 'Не удалось сохранить данные. Попробуйте ещё раз.'))
     } finally {
       setIsSubmitting(false)
       setConfirmationValues(null)

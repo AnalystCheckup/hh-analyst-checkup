@@ -1,6 +1,4 @@
-import { isAxiosError } from 'axios'
-
-import type { ApiErrorResponse } from '@/shared/api'
+import { getApiErrorMessage, getErrorStatus } from '@/shared/lib/errors'
 
 export type AiReviewFailure = {
   kind: 'already-running' | 'not-possible' | 'unavailable' | 'error'
@@ -17,19 +15,11 @@ const FALLBACK_MESSAGE_BY_STATUS: Partial<Record<number, string>> = {
 }
 
 export function getAiReviewFailure(error: unknown): AiReviewFailure {
-  if (!isAxiosError<ApiErrorResponse>(error)) {
-    return {
-      kind: 'error',
-      message: 'Не удалось получить AI-ревью. Проверьте соединение и попробуйте снова.',
-    }
-  }
-
-  const status = error.response?.status
-  const rawResponseMessage = error.response?.data.message.trim()
-  const responseMessage = rawResponseMessage === '' ? undefined : rawResponseMessage
-  const fallbackMessage = status === undefined ? undefined : FALLBACK_MESSAGE_BY_STATUS[status]
-  const message =
-    responseMessage ?? fallbackMessage ?? 'Не удалось получить AI-ревью. Попробуйте снова.'
+  const status = getErrorStatus(error)
+  const fallbackMessage =
+    (status === null ? undefined : FALLBACK_MESSAGE_BY_STATUS[status]) ??
+    'Не удалось получить AI-ревью. Попробуйте снова.'
+  const message = getApiErrorMessage(error) ?? fallbackMessage
 
   if (status === 409) {
     return { kind: 'already-running', message }

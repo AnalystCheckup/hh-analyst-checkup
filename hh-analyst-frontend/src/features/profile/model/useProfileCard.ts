@@ -7,6 +7,7 @@ import type { University } from '../types'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { fetchSessionUser, selectSessionUser, setSessionUser } from '@/entities/session'
 import { profileApi } from '@/features/auth/magic-link/api/profile-api'
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { UniversityId } from '@/shared/types/ids'
 
 export function useProfileCard() {
@@ -38,8 +39,10 @@ export function useProfileCard() {
     try {
       const loadedUniversities = await getUniversities()
       setUniversities(loadedUniversities)
-    } catch {
-      setUniversitiesError('Не удалось загрузить список вузов. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setUniversitiesError(
+        getErrorMessage(requestError, 'Не удалось загрузить список вузов. Попробуйте ещё раз.'),
+      )
     } finally {
       setIsUniversitiesLoading(false)
     }
@@ -93,8 +96,10 @@ export function useProfileCard() {
 
       dispatch(setSessionUser(freshUser))
       setIsEditing(false)
-    } catch {
-      setSaveError('Не удалось сохранить изменения. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setSaveError(
+        getErrorMessage(requestError, 'Не удалось сохранить изменения. Попробуйте ещё раз.'),
+      )
     } finally {
       setIsSaving(false)
     }

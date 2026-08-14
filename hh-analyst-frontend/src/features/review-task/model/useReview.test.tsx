@@ -35,7 +35,11 @@ const createAiReviewRequestError = (status: number, message: string) => ({
   response: {
     status,
     data: {
+      status,
+      error: 'Request failed',
       message,
+      path: '/admin/openTaskAiReviews/101',
+      fieldErrors: null,
     },
   },
 })

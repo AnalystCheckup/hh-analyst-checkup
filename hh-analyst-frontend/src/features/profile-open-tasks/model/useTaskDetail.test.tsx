@@ -36,6 +36,22 @@ function createNotFoundError() {
   })
 }
 
+function createApiError(status: number, message: string) {
+  return new AxiosError('Request failed', String(status), undefined, undefined, {
+    status,
+    statusText: 'Error',
+    headers: new AxiosHeaders(),
+    config: { headers: new AxiosHeaders() },
+    data: {
+      status,
+      error: 'Error',
+      message,
+      path: '',
+      fieldErrors: null,
+    },
+  })
+}
+
 describe('useTaskDetail', () => {
   beforeEach(() => {
     mockApiRequest.mockReset()
@@ -75,6 +91,19 @@ describe('useTaskDetail', () => {
 
     expect(result.current.existingFiles).toEqual([])
     expect(result.current.detail?.answerId).toBeNull()
+  })
+
+  it('показывает локализованный fallback, если загрузка задания не удалась', async () => {
+    mockApiRequest.mockRejectedValueOnce(createApiError(500, 'Сервис заданий временно недоступен'))
+
+    const { result } = renderHook(() => useTaskDetail(openTaskIdFixture))
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false)
+    })
+
+    expect(result.current.detail).toBeNull()
+    expect(result.current.error).toBe('Не удалось загрузить задание.')
   })
 
   it('отправленный ответ переводит форму в режим только чтения', async () => {
@@ -259,6 +288,6 @@ describe('useTaskDetail', () => {
       expect(saved).toBe(false)
     })
 
-    expect(result.current.error).toBe('Ответ нельзя обновить')
+    expect(result.current.error).toBe('Не удалось сохранить ответ. Попробуйте ещё раз.')
   })
 })
