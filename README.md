@@ -5,7 +5,7 @@
 ## Документация
 
 - **Бэкенд:** [hh-analyst-backend/README.md](hh-analyst-backend/README.md), документы — в [hh-analyst-backend/docs](hh-analyst-backend/docs)
-- **Фронтенд:** [hh-analyst-frontend/docs](hh-analyst-frontend/docs)
+- **Фронтенд:** [hh-analyst-frontend/README.md](hh-analyst-frontend/README.md), подробные документы — в [hh-analyst-frontend/docs](hh-analyst-frontend/docs)
 
 ## Docker
 
