@@ -1,6 +1,7 @@
 import type { AnswerFile } from '../types'
 
 import { apiRequest } from '@/shared/api'
+import { getErrorMessage } from '@/shared/lib/errors'
 
 export const getStagedFileKey = (file: File): string =>
   `${file.name}-${file.size.toString()}-${file.lastModified.toString()}`
@@ -23,7 +24,9 @@ export async function toUploadableFile(answerFile: AnswerFile): Promise<File> {
     })
 
     return new File([blob], answerFile.originalName, { type: blob.type })
-  } catch {
-    throw new Error(`Не удалось скачать файл ${answerFile.originalName}`)
+  } catch (requestError) {
+    throw new Error(
+      getErrorMessage(requestError, `Не удалось скачать файл ${answerFile.originalName}`),
+    )
   }
 }

@@ -24,7 +24,16 @@ const completedCandidate = {
 
 test('перенаправляет неавторизованного пользователя с админки', async ({ mockApi, page }) => {
   await mockApi.clearRoutes()
-  await mockApi.get('/profile', { body: { error: 'Unauthorized' }, status: 401 })
+  await mockApi.get('/profile', {
+    body: {
+      status: 401,
+      error: 'Unauthorized',
+      message: 'Authentication required',
+      path: '/api/profile',
+      fieldErrors: null,
+    },
+    status: 401,
+  })
 
   await page.goto('/admin-panel')
 

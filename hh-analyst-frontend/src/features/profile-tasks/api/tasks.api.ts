@@ -1,8 +1,7 @@
-import { isAxiosError } from 'axios'
-
 import type { AssignmentOpenTaskResponse, CandidateTestResponse } from '../types'
 
 import { apiRequest } from '@/shared/api'
+import { isStatus } from '@/shared/lib/errors'
 import type { AssignmentId } from '@/shared/types/ids'
 
 export type AssignedTasksDto = {
@@ -32,7 +31,7 @@ export async function getAnswerStatus(assignmentId: AssignmentId): Promise<Answe
 
     return answer.status
   } catch (requestError) {
-    if (isAxiosError(requestError) && requestError.response?.status === 404) {
+    if (isStatus(requestError, 404)) {
       return null
     }
 

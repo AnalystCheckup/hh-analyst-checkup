@@ -11,6 +11,7 @@ import './CandidateItem.scss'
 
 import { useAppSelector } from '@/app/store'
 import { selectIsSuperAdmin } from '@/entities/session/selectors'
+import { getErrorMessage } from '@/shared/lib/errors'
 import type { CandidateId } from '@/shared/types/ids'
 import { DisableButton } from '@/shared/ui/DisableButton'
 import { DisableUserDialog } from '@/shared/ui/DisableUserDialog'
@@ -65,8 +66,10 @@ export function CandidateItem({
     try {
       await onCandidateDisable(userId)
       closeDisableDialog()
-    } catch {
-      setDisableError('Не удалось отключить пользователя. Попробуйте ещё раз.')
+    } catch (requestError) {
+      setDisableError(
+        getErrorMessage(requestError, 'Не удалось отключить пользователя. Попробуйте ещё раз.'),
+      )
     } finally {
       setIsDisabling(false)
     }

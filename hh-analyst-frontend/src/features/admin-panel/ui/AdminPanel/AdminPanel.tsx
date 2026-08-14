@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Box, Flex, useBreakpoint } from '@hh.ru/magritte-ui'
+import { Box, Flex, Text, useBreakpoint } from '@hh.ru/magritte-ui'
 
 import { getActiveTaskFiltersCount } from '../../lib/taskFilters'
 import {
@@ -54,6 +54,7 @@ export function AdminPanel() {
   const {
     tasks,
     isLoading,
+    loadError,
     isSaving,
     isPublishing,
     fileUploadProgress,
@@ -163,34 +164,39 @@ export function AdminPanel() {
           onSearch={handleSearch}
         />
       </Flex>
+      {loadError ? (
+        <Text color="negative" role="alert">
+          {loadError}
+        </Text>
+      ) : (
+        <Box>
+          {!isLoading && hasPagination && (
+            <Pagination
+              position="left"
+              currentPage={currentPage}
+              dataQa="pagination-admin-panel"
+              onNextPage={goToNextPage}
+              onPageChange={goToPage}
+              onPreviousPage={goToPreviousPage}
+              pageCount={pageCount}
+            />
+          )}
 
-      <Box>
-        {!isLoading && hasPagination && (
-          <Pagination
-            position={'left'}
-            currentPage={currentPage}
-            dataQa="pagination-admin-panel"
-            onNextPage={goToNextPage}
-            onPageChange={goToPage}
-            onPreviousPage={goToPreviousPage}
-            pageCount={pageCount}
-          />
-        )}
+          <TasksList tasks={paginatedTasks} chooseTask={openTask} isLoading={isLoading} />
 
-        <TasksList tasks={paginatedTasks} chooseTask={openTask} isLoading={isLoading} />
-
-        {!isLoading && hasPagination && (
-          <Pagination
-            position={'center'}
-            currentPage={currentPage}
-            dataQa="pagination-admin-panel"
-            onNextPage={goToNextPage}
-            onPageChange={goToPage}
-            onPreviousPage={goToPreviousPage}
-            pageCount={pageCount}
-          />
-        )}
-      </Box>
+          {!isLoading && hasPagination && (
+            <Pagination
+              position="center"
+              currentPage={currentPage}
+              dataQa="pagination-admin-panel"
+              onNextPage={goToNextPage}
+              onPageChange={goToPage}
+              onPreviousPage={goToPreviousPage}
+              pageCount={pageCount}
+            />
+          )}
+        </Box>
+      )}
 
       {isFiltersOpen && (
         <FilterModal
@@ -229,11 +235,13 @@ export function AdminPanel() {
         isOpen={isCreateOpen}
         taskType={createTaskType}
         onClose={closeCreateTask}
-        onSaveDraft={(values) => {
-          void createDraftTask(values).then(closeCreateTask)
+        onSaveDraft={async (values) => {
+          await createDraftTask(values)
+          closeCreateTask()
         }}
-        onSubmit={(values) => {
-          void publishNewTask(values).then(closeCreateTask)
+        onSubmit={async (values) => {
+          await publishNewTask(values)
+          closeCreateTask()
         }}
         onTestTaskCreated={addTestTask}
         isSaving={isSaving}

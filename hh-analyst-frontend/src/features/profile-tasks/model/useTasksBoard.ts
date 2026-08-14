@@ -10,6 +10,7 @@ import type { CandidateTask, CandidateTestTask, SubmitTasksDialogStage } from '.
 
 import { useAppSelector } from '@/app/store'
 import { selectSessionUser } from '@/entities/session'
+import { getErrorMessage } from '@/shared/lib/errors'
 
 export type TasksBoardItem =
   | { type: 'TEST'; data: CandidateTestTask }
@@ -43,8 +44,13 @@ export function useTasksBoard() {
         ),
       )
       setTests(assignedTests.map(mapTestResponseToCandidateTestTask))
-    } catch {
-      setError('Не удалось загрузить задания. Попробуйте обновить страницу.')
+    } catch (requestError) {
+      setError(
+        getErrorMessage(
+          requestError,
+          'Не удалось загрузить задания. Попробуйте обновить страницу.',
+        ),
+      )
     } finally {
       setIsLoading(false)
     }

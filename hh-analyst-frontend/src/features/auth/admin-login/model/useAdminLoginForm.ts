@@ -6,6 +6,7 @@ import { loginAdmin } from '../api/admin-login.api'
 import { useAppDispatch } from '@/app/store'
 import { fetchSessionUser, setSessionUser } from '@/entities/session'
 import { profileApi } from '@/features/auth/magic-link/api/profile-api'
+import { getErrorMessage, isStatus } from '@/shared/lib/errors'
 
 const DEFAULT_ADMIN_REDIRECT = '/admin-panel'
 
@@ -52,8 +53,12 @@ export function useAdminLoginForm() {
       dispatch(setSessionUser(freshUser))
 
       void navigate(getSafeReturnTo(searchParams.get('returnTo')), { replace: true })
-    } catch {
-      setError('Неверная почта или пароль')
+    } catch (requestError) {
+      setError(
+        isStatus(requestError, 401)
+          ? 'Неверная почта или пароль'
+          : getErrorMessage(requestError, 'Не удалось выполнить вход. Попробуйте ещё раз.'),
+      )
     } finally {
       setIsSubmitting(false)
     }

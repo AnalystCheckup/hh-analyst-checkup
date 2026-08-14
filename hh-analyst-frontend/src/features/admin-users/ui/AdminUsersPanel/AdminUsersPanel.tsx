@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { Button, Flex, Text, useBreakpoint } from '@hh.ru/magritte-ui'
+import { Button, Flex, Loader, Text, useBreakpoint } from '@hh.ru/magritte-ui'
 import { UserSinglePlusFilledSize24 } from '@hh.ru/magritte-ui/icon'
 
 import { useAdminUsersModals } from '../../model/useAdminUsersModals'
@@ -24,6 +24,8 @@ export function AdminUsersPanel() {
 
   const {
     candidates,
+    isLoading,
+    error,
     handleAdminsCreated,
     handleCandidateDisable,
     handleCandidatesCreated,
@@ -102,11 +104,17 @@ export function AdminUsersPanel() {
           justify={candidates.length > 0 ? 'flex-start' : 'center'}
           align="center"
         >
-          {candidates.length > 0 ? (
+          {isLoading ? (
+            <Loader size={24} aria-label="Загрузка списка кандидатов" />
+          ) : error ? (
+            <Text style="negative" role="alert">
+              {error}
+            </Text>
+          ) : candidates.length > 0 ? (
             <>
               {hasPagination && (
                 <Pagination
-                  position={'flex-start'}
+                  position="flex-start"
                   currentPage={currentPage}
                   onNextPage={goToNextPage}
                   onPageChange={goToPage}
@@ -123,7 +131,7 @@ export function AdminUsersPanel() {
 
               {hasPagination && (
                 <Pagination
-                  position={'center'}
+                  position="center"
                   currentPage={currentPage}
                   onNextPage={goToNextPage}
                   onPageChange={goToPage}

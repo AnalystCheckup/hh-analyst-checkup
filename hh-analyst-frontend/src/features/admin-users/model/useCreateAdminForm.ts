@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { isAxiosError } from 'axios'
 
 import { createAdmin } from '../api/admins'
 import { validateCreateAdmin } from '../lib/createAdminValidation'
 import type { AdminUserResponse, CreateAdminRequest } from '../types'
+
+import { getErrorMessage, isStatus } from '@/shared/lib/errors'
 
 type useCreateAdminFormProps = {
   onClose: () => void
@@ -44,12 +45,15 @@ export function useCreateAdminForm({ onClose, onSuccess }: useCreateAdminFormPro
       setFirstName('')
       setLastName('')
       onClose()
-    } catch (apiError: unknown) {
-      if (isAxiosError(apiError) && apiError.response?.status === 409) {
-        setError('Пользователь с такой почтой уже существует')
-      } else {
-        setError('Не удалось создать администратора. Проверьте данные и попробуйте ещё раз')
-      }
+    } catch (requestError) {
+      setError(
+        getErrorMessage(
+          requestError,
+          isStatus(requestError, 409)
+            ? 'Пользователь с такой почтой уже существует'
+            : 'Не удалось создать администратора. Проверьте данные и попробуйте ещё раз',
+        ),
+      )
     } finally {
       setIsSubmitting(false)
     }

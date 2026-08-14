@@ -1,8 +1,7 @@
-import { isAxiosError } from 'axios'
-
 import type { AnswerFile, AnswerStatus } from '../types'
 
 import { apiRequest } from '@/shared/api'
+import { isStatus } from '@/shared/lib/errors'
 import type { AnswerId, AssignmentId, FileId, TaskId } from '@/shared/types/ids'
 
 type TaskMaterialFileDto = {
@@ -61,7 +60,7 @@ export async function getAnswerByAssignment(
       url: `/openTasksAnswers/assignment/${assignmentId.toString()}`,
     })
   } catch (requestError) {
-    if (isAxiosError(requestError) && requestError.response?.status === 404) {
+    if (isStatus(requestError, 404)) {
       return null
     }
 

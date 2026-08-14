@@ -16,7 +16,7 @@ function createAxiosError(status: number, data: ApiErrorResponse): AxiosError<Ap
 }
 
 describe('getSubmitAllErrorMessage', () => {
-  it('возвращает сообщение от бэка, если оно есть', () => {
+  it('возвращает локализованный fallback вместо сообщения от бэка', () => {
     const error = createAxiosError(409, {
       status: 409,
       error: 'Conflict',
@@ -25,7 +25,9 @@ describe('getSubmitAllErrorMessage', () => {
       fieldErrors: [],
     })
 
-    expect(getSubmitAllErrorMessage(error)).toBe('Нет черновиков для отправки')
+    expect(getSubmitAllErrorMessage(error)).toBe(
+      'Не удалось отправить задания. Попробуйте ещё раз.',
+    )
   })
 
   it('возвращает общий текст, если это не ошибка axios', () => {

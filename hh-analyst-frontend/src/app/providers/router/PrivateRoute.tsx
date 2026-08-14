@@ -5,6 +5,8 @@ import { useAppDispatch, useAppSelector } from '@/app/store'
 import type { SessionUser, UserRole } from '@/entities/session'
 import { selectIsAuthenticated, selectSessionUser, setSessionUser } from '@/entities/session'
 import { useGetProfileQuery } from '@/features/auth/magic-link/api/profile-api'
+import { getErrorMessage, normalizeApiError } from '@/shared/lib/errors'
+import { ErrorState } from '@/shared/ui/error-state'
 
 type PrivateRouteProps = {
   children: ReactElement
@@ -17,7 +19,7 @@ export function PrivateRoute({ children, requiredRole }: PrivateRouteProps) {
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
   const user = useAppSelector(selectSessionUser)
 
-  const { data, isError, isLoading } = useGetProfileQuery(undefined, {
+  const { data, error, isError, isLoading, refetch } = useGetProfileQuery(undefined, {
     skip: isAuthenticated,
   })
 
@@ -31,6 +33,23 @@ export function PrivateRoute({ children, requiredRole }: PrivateRouteProps) {
 
   if (isLoading) {
     return null
+  }
+
+  if (!effectiveUser && isError && error !== undefined) {
+    const appError = normalizeApiError(error, '')
+
+    if (appError.status !== 401 && appError.status !== 403) {
+      return (
+        <ErrorState
+          title="Не удалось загрузить профиль"
+          description={getErrorMessage(error, 'Не удалось связаться с сервером.')}
+          actionLabel="Повторить"
+          onAction={() => {
+            void refetch()
+          }}
+        />
+      )
+    }
   }
 
   if (!effectiveUser && (isError || !isAuthenticated)) {

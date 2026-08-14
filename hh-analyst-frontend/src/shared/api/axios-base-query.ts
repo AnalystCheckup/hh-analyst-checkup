@@ -1,5 +1,5 @@
 import type { BaseQueryFn } from '@reduxjs/toolkit/query'
-import type { AxiosError, AxiosRequestConfig } from 'axios'
+import { type AxiosRequestConfig, isAxiosError } from 'axios'
 
 import { axiosInstance } from './api-client'
 import type { ApiErrorResponse } from './types'
@@ -9,13 +9,21 @@ export function axiosBaseQuery(): BaseQueryFn<AxiosRequestConfig, unknown, ApiEr
     try {
       const response = await axiosInstance.request(config)
       return { data: response.data }
-    } catch (err) {
-      const error = err as AxiosError<ApiErrorResponse>
+    } catch (error) {
+      if (isAxiosError<ApiErrorResponse>(error) && error.response?.data) {
+        return {
+          error: {
+            ...error.response.data,
+            status: error.response.status,
+          },
+        }
+      }
+
       return {
-        error: error.response?.data ?? {
-          status: error.response?.status ?? 0,
+        error: {
+          status: isAxiosError(error) ? (error.response?.status ?? 0) : 0,
           error: 'Unknown error',
-          message: error.message,
+          message: '',
           path: config.url ?? '',
           fieldErrors: null,
         },
