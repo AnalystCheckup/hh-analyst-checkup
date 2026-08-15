@@ -1,133 +1,87 @@
 # hh-analyst-checkup
 
-система отбора в школу аналитиков hh.ru
+Система отбора кандидатов в Школу аналитиков hh.ru: рассылка приглашений, выдача персональных
+наборов заданий, приём работ, проверка и итоговое решение по кандидату.
 
 ## Документация
 
-- **Бэкенд:** [hh-analyst-backend/README.md](hh-analyst-backend/README.md), документы — в [hh-analyst-backend/docs](hh-analyst-backend/docs)
-- **Фронтенд:** [hh-analyst-frontend/README.md](hh-analyst-frontend/README.md), подробные документы — в [hh-analyst-frontend/docs](hh-analyst-frontend/docs)
+Начать стоит отсюда — эти документы объясняют, что происходит и зачем:
 
-## Docker
+| Документ | О чём |
+|---|---|
+| [Продукт](docs/PRODUCT.md) | что система делает, для кого, где её границы и почему решения такие |
+| [Процесс отбора](docs/SELECTION_PROCESS.md) | весь цикл от подготовки до итога, глазами администратора и кандидата |
+| [Глоссарий](docs/GLOSSARY.md) | термины продукта и их соответствие сущностям в коде |
+| [Контуры и деплой](docs/ENVIRONMENTS.md) | запуск, различия dev и production, CI, деплой, процесс работы команды |
 
-Команды выполняются из корня репозитория.
+Дальше — по частям системы:
 
-### Development
+| Часть | Документация |
+|---|---|
+| **Бэкенд** | [hh-analyst-backend/README.md](hh-analyst-backend/README.md) — оттуда ссылки на архитектуру, доменную модель, API, безопасность, конфигурацию, хранилище и модуль проверки через LLM |
+| **Фронтенд** | [hh-analyst-frontend/README.md](hh-analyst-frontend/README.md) — оттуда ссылки на архитектуру, правила разработки, тестирование, переменные окружения и E2E |
 
-Поднять весь dev-контур:
+## Быстрый старт
+
+Нужен Docker. Все команды выполняются из корня репозитория.
+
+```bash
+cp hh-analyst-backend/.env.example hh-analyst-backend/.env.dev
+```
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d --build
 ```
 
-Поднять только backend-инфраструктуру:
+- Фронтенд — http://localhost:5173
+- Бэкенд — http://localhost:8080
+- Swagger UI — http://localhost:8080/swagger-ui.html
 
-```bash
-docker compose -f docker-compose.dev.yml up -d postgres minio
-```
-
-Поднять backend вместе с инфраструктурой:
-
-```bash
-docker compose -f docker-compose.dev.yml up -d --build postgres minio app
-```
-
-Поднять frontend в Docker:
-
-```bash
-docker compose -f docker-compose.dev.yml up -d frontend
-```
-
-Dev-адреса:
-
-- frontend: http://localhost:5173
-- backend: http://localhost:8080
-- postgres: localhost:5433
-- minio: http://localhost:9000
-- minio console: http://localhost:9001
-
-Остановить dev-контур:
+Остановить:
 
 ```bash
 docker compose -f docker-compose.dev.yml down
 ```
 
-### Production
+Остальные варианты запуска, адреса инфраструктуры и production-контур — в
+[ENVIRONMENTS.md](docs/ENVIRONMENTS.md). Как открыть себе доступ администратора и пройти отбор
+целиком руками — в
+[LOCAL_TESTING.md](hh-analyst-backend/docs/LOCAL_TESTING.md).
 
-Поднять production-контур:
-
-```bash
-docker compose -f docker-compose.yml up -d --build
-```
-
-Поднять только backend-инфраструктуру:
+Есть также короткие псевдонимы в `Makefile`:
 
 ```bash
-docker compose -f docker-compose.yml up -d postgres minio
+make start-dev
 ```
 
-Поднять backend вместе с инфраструктурой:
+## Структура репозитория
+
+```
+hh-analyst-checkup/
+├── docs/                     бизнес-документация: продукт, процесс, глоссарий, контуры
+├── hh-analyst-backend/       Java 25, Spring Boot 4, PostgreSQL, MinIO
+├── hh-analyst-frontend/      React, TypeScript, Vite
+├── docker-compose.dev.yml    dev-контур
+├── docker-compose.yml        production-контур
+└── Makefile                  псевдонимы для compose
+```
+
+Оба compose-файла самодостаточны — комбинировать их через `-f ... -f ...` не нужно.
+
+## Тесты
+
+Бэкенд:
 
 ```bash
-docker compose -f docker-compose.yml up -d --build postgres minio app
+cd hh-analyst-backend && ./mvnw verify
 ```
 
-Поднять frontend production-сборкой:
+Фронтенд, включая e2e на Playwright:
 
 ```bash
-docker compose -f docker-compose.yml up -d --build frontend
+cd hh-analyst-frontend && pnpm check && pnpm test:e2e
 ```
 
-Production-адреса:
-
-- frontend: http://localhost
-- backend: http://localhost:8080
-- minio: http://localhost:9000
-- minio console: http://localhost:9001
-
-Остановить production-контур:
-
-```bash
-docker compose -f docker-compose.yml down
-```
-
-### Проверка конфигурации
-
-```bash
-docker compose -f docker-compose.dev.yml config
-docker compose -f docker-compose.yml config
-```
-
-## E2E Тесты
-
-E2E тесты находятся в `hh-analyst-frontend/tests/e2e/` и используют Playwright.
-
-### Быстрый старт
-
-```bash
-cd hh-analyst-frontend
-
-# Установка браузеров
-pnpm test:e2e:install
-
-# Запуск (автоматически собирает фронтенд)
-pnpm test:e2e
-```
-
-### E2E с Docker
-
-```bash
-# Подними фронтенд
-docker compose -f docker-compose.dev.yml up -d frontend
-
-# Запусти тесты (фронтенд уже запущен)
-PLAYWRIGHT_DOCKER=1 PLAYWRIGHT_BASE_URL=http://localhost:5173 pnpm test:e2e
-```
-
-### Подробная документация
-
-Смотри `hh-analyst-frontend/tests/e2e/README.md` для полной документации по:
-
-- Настройке окружения
-- Мокам API
-- Отладке и trace viewer
-- CI/CD интеграции
+E2E-тесты живут в `hh-analyst-frontend/tests/e2e/`, подробности — в
+[их README](hh-analyst-frontend/tests/e2e/README.md). Оба набора запускаются в CI на каждый
+пул-реквест.
