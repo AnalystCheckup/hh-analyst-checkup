@@ -21,7 +21,7 @@ describe('getSubmitAllErrorMessage', () => {
       status: 409,
       error: 'Conflict',
       message: 'Нет черновиков для отправки',
-      path: '/openTasksAnswers/submit',
+      path: '/tasksAnswers/submit',
       fieldErrors: [],
     })
 
@@ -41,7 +41,7 @@ describe('getSubmitAllErrorMessage', () => {
       status: 500,
       error: 'Internal Server Error',
       message: '',
-      path: '/openTasksAnswers/submit',
+      path: '/tasksAnswers/submit',
       fieldErrors: [],
     })
 

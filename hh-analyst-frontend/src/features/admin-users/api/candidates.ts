@@ -15,6 +15,6 @@ export async function getCandidates(params?: GetCandidatesParams): Promise<Candi
 
   return candidates.map((candidate) => ({
     ...candidate,
-    selectionResult: candidate.selectionResult ?? 'PENDING',
+    selectionResult: candidate.selectionResult ?? 'NOT_SUBMITTED',
   }))
 }

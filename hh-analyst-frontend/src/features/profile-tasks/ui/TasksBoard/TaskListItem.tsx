@@ -58,9 +58,17 @@ export function TaskListItem({ task, onAction }: TaskListItemProps) {
       gap={20}
       className="task-list-item"
     >
-      <Flex direction="column" gap={0}>
-        <Flex align="center" gap={16}>
-          <Box width={48} />
+      <Flex align="center" gap={16}>
+        <Avatar
+          mode="icon"
+          icon={TASK_KIND_ICON[task.kind]}
+          style={kindDisplay.avatarStyle}
+          shapeCircle
+          size={48}
+          aria-label={kindDisplay.label}
+        />
+
+        <Flex direction="column" gap={4}>
           <Flex align="center" gap={8} wrap="wrap">
             <span className="task-list-item__type-badge">
               <Text typography="label-3-regular" style="constant">
@@ -71,29 +79,16 @@ export function TaskListItem({ task, onAction }: TaskListItemProps) {
               {kindDisplay.tag}
             </Tag>
           </Flex>
-        </Flex>
 
-        <Flex align="center" gap={16}>
-          <Avatar
-            mode="icon"
-            icon={TASK_KIND_ICON[task.kind]}
-            style={kindDisplay.avatarStyle}
-            shapeCircle
-            size={48}
-            aria-label={kindDisplay.label}
-          />
           <Text typography="title-4-semibold">{task.title}</Text>
-        </Flex>
 
-        <Flex align="center" gap={16}>
-          <Box width={48} />
           <Text typography="label-2-regular" style="secondary">
             {kindDisplay.description}
           </Text>
         </Flex>
       </Flex>
 
-      <Box width={200}>
+      <Box width={200} ml={{ xs: 64, m: 0 }}>
         {isInProgress ? (
           <Button
             mode="primary"

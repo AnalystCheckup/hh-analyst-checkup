@@ -195,7 +195,7 @@ test.describe('Admin Users', () => {
         emails: ['candidate@example.com'],
       })
     await expect(page.getByText('candidate@example.com')).toBeVisible()
-    await expect(page.getByText('На рассмотрении')).toBeVisible()
+    await expect(page.getByText('Не отправлено')).toBeVisible()
   })
 
   test('меняет статус кандидата', async ({ page, mockApi }) => {

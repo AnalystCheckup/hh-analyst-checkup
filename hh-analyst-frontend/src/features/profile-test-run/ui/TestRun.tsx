@@ -143,6 +143,7 @@ export function TestRun({ testId }: TestRunProps) {
                 key={option.id}
                 option={option}
                 isMultiple={isMultiple}
+                groupName={`question-${String(currentTask.id)}`}
                 isSelected={selectedOptionIds.includes(option.id)}
                 onSelect={() => {
                   selectAnswer(currentTask.id, option.id, isMultiple)

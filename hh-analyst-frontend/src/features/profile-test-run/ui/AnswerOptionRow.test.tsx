@@ -13,6 +13,7 @@ describe('AnswerOptionRow', () => {
         option={optionFixture}
         isSelected={false}
         isMultiple={false}
+        groupName="question-1"
         onSelect={vi.fn()}
       />,
     )
@@ -20,12 +21,13 @@ describe('AnswerOptionRow', () => {
     expect(screen.getByText('Париж')).toBeInTheDocument()
   })
 
-  it('для одиночного выбора использует role="radio"', () => {
+  it('для одиночного выбора рисует радиокнопку (role="radio")', () => {
     renderWithProviders(
       <AnswerOptionRow
         option={optionFixture}
         isSelected={false}
         isMultiple={false}
+        groupName="question-1"
         onSelect={vi.fn()}
       />,
     )
@@ -33,20 +35,32 @@ describe('AnswerOptionRow', () => {
     expect(screen.getByRole('radio')).toBeInTheDocument()
   })
 
-  it('для множественного выбора использует role="checkbox"', () => {
+  it('для множественного выбора рисует чекбокс (role="checkbox")', () => {
     renderWithProviders(
-      <AnswerOptionRow option={optionFixture} isSelected={false} isMultiple onSelect={vi.fn()} />,
+      <AnswerOptionRow
+        option={optionFixture}
+        isSelected={false}
+        isMultiple
+        groupName="question-1"
+        onSelect={vi.fn()}
+      />,
     )
 
     expect(screen.getByRole('checkbox')).toBeInTheDocument()
   })
 
-  it('отражает выбранность через aria-checked', () => {
+  it('отражает выбранность через checked нативного инпута', () => {
     renderWithProviders(
-      <AnswerOptionRow option={optionFixture} isSelected isMultiple={false} onSelect={vi.fn()} />,
+      <AnswerOptionRow
+        option={optionFixture}
+        isSelected
+        isMultiple={false}
+        groupName="question-1"
+        onSelect={vi.fn()}
+      />,
     )
 
-    expect(screen.getByRole('radio')).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio')).toBeChecked()
   })
 
   it('клик по варианту вызывает onSelect', async () => {
@@ -58,6 +72,7 @@ describe('AnswerOptionRow', () => {
         option={optionFixture}
         isSelected={false}
         isMultiple={false}
+        groupName="question-1"
         onSelect={onSelect}
       />,
     )
@@ -67,7 +82,7 @@ describe('AnswerOptionRow', () => {
     expect(onSelect).toHaveBeenCalledOnce()
   })
 
-  it('нажатие Enter или пробела вызывает onSelect', async () => {
+  it('нажатие пробела на сфокусированном варианте вызывает onSelect', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
 
@@ -76,34 +91,28 @@ describe('AnswerOptionRow', () => {
         option={optionFixture}
         isSelected={false}
         isMultiple={false}
+        groupName="question-1"
         onSelect={onSelect}
       />,
     )
 
     screen.getByRole('radio').focus()
-
-    await user.keyboard('{Enter}')
     await user.keyboard(' ')
 
-    expect(onSelect).toHaveBeenCalledTimes(2)
+    expect(onSelect).toHaveBeenCalledOnce()
   })
 
-  it('нажатие других клавиш не вызывает onSelect', async () => {
-    const user = userEvent.setup()
-    const onSelect = vi.fn()
-
+  it('вопросы с одним вариантом ответа группируются одним name для нативной ролевой группы', () => {
     renderWithProviders(
       <AnswerOptionRow
         option={optionFixture}
         isSelected={false}
         isMultiple={false}
-        onSelect={onSelect}
+        groupName="question-42"
+        onSelect={vi.fn()}
       />,
     )
 
-    screen.getByRole('radio').focus()
-    await user.keyboard('{Tab}')
-
-    expect(onSelect).not.toHaveBeenCalled()
+    expect(screen.getByRole('radio')).toHaveAttribute('name', 'question-42')
   })
 })

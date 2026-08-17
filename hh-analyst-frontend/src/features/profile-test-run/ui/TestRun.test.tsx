@@ -65,10 +65,7 @@ describe('TestRun', () => {
 
     await user.click(screen.getByText(secondOption.text))
 
-    expect(screen.getByRole('radio', { name: secondOption.text })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
+    expect(screen.getByRole('radio', { name: secondOption.text })).toBeChecked()
   })
 
   it('для вопроса с несколькими ответами позволяет выбрать сразу несколько вариантов', async () => {
@@ -88,14 +85,8 @@ describe('TestRun', () => {
     await user.click(screen.getByText(firstOption.text))
     await user.click(screen.getByText(secondOption.text))
 
-    expect(screen.getByRole('checkbox', { name: firstOption.text })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
-    expect(screen.getByRole('checkbox', { name: secondOption.text })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
+    expect(screen.getByRole('checkbox', { name: firstOption.text })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: secondOption.text })).toBeChecked()
   })
 
   it('на последнем вопросе кнопка «Далее» становится «Отправить» и открывает диалог подтверждения', async () => {

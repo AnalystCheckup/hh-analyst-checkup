@@ -40,5 +40,5 @@ export async function getAnswerStatus(assignmentId: AssignmentId): Promise<Answe
 }
 
 export async function submitAllAnswers(): Promise<void> {
-  await apiRequest({ method: 'PATCH', url: '/openTasksAnswers/submit' })
+  await apiRequest({ method: 'PATCH', url: '/tasksAnswers/submit' })
 }

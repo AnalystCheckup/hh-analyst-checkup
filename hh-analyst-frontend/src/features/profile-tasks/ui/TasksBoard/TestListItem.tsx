@@ -30,9 +30,17 @@ export function TestListItem({ test, onAction }: TestListItemProps) {
       gap={20}
       className="test-list-item"
     >
-      <Flex direction="column" gap={0}>
-        <Flex align="center" gap={16}>
-          <Box width={48} />
+      <Flex align="center" gap={16}>
+        <Avatar
+          mode="icon"
+          icon={<CheckOutlinedSize24 initialColor="primary" />}
+          style="tertiary"
+          shapeCircle
+          size={48}
+          aria-label="Тестовое задание"
+        />
+
+        <Flex direction="column" gap={4}>
           <Flex align="center" gap={8} wrap="wrap">
             <span className="test-list-item__type-badge">
               <Text typography="label-3-regular" style="constant">
@@ -46,29 +54,16 @@ export function TestListItem({ test, onAction }: TestListItemProps) {
               {getMinutesLabel(test.durationMinutes)}
             </Tag>
           </Flex>
-        </Flex>
 
-        <Flex align="center" gap={16}>
-          <Avatar
-            mode="icon"
-            icon={<CheckOutlinedSize24 initialColor="primary" />}
-            style="tertiary"
-            shapeCircle
-            size={48}
-            aria-label="Тестовое задание"
-          />
           <Text typography="title-4-semibold">Тестовое задание</Text>
-        </Flex>
 
-        <Flex align="center" gap={16}>
-          <Box width={48} />
           <Text typography="label-2-regular" style="secondary">
             Вопросы с одним или несколькими правильными ответами
           </Text>
         </Flex>
       </Flex>
 
-      <Box width={200}>
+      <Box width={200} ml={{ xs: 64, m: 0 }}>
         {isSubmitted ? (
           <Button mode="secondary" size="medium" stretched disabled>
             Выполнено

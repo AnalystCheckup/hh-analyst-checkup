@@ -89,7 +89,7 @@ export function SubmitTasksDialog({
         <Flex direction="column" gap={12} width="100%">
           <Button
             mode="primary"
-            style="negative"
+            style="accent"
             size="large"
             stretched
             loading={isSubmitting}

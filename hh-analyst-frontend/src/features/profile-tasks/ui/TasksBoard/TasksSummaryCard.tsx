@@ -28,6 +28,8 @@ type TasksSummaryCardProps = {
 }
 
 export function TasksSummaryCard({ deadline, completedCount, totalCount }: TasksSummaryCardProps) {
+  const isAllCompleted = totalCount > 0 && completedCount >= totalCount
+
   return (
     <Flex direction="column" gap={20} className="tasks-summary-card">
       <Flex direction="column" gap={8}>
@@ -48,7 +50,7 @@ export function TasksSummaryCard({ deadline, completedCount, totalCount }: Tasks
             <ProgressBar
               progress={completedCount}
               max={totalCount}
-              style="negative"
+              style={isAllCompleted ? 'positive' : 'negative'}
               aria-label="Прогресс выполнения заданий"
             />
           </Box>

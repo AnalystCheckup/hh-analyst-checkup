@@ -53,7 +53,7 @@ describe('useCandidates', () => {
       middleName: null,
       age: null,
       university: null,
-      selectionResult: 'PENDING',
+      selectionResult: 'NOT_SUBMITTED',
       totalScore: 0,
     })
   })

@@ -1,4 +1,5 @@
-import type { KeyboardEvent } from 'react'
+import type { ChangeEvent } from 'react'
+import { CheckableCard, Checkbox, Radio } from '@hh.ru/magritte-ui'
 
 import type { TestAnswerOption } from '../types'
 
@@ -8,6 +9,7 @@ type AnswerOptionRowProps = {
   option: TestAnswerOption
   isSelected: boolean
   isMultiple: boolean
+  groupName: string
   onSelect: () => void
 }
 
@@ -15,25 +17,30 @@ export function AnswerOptionRow({
   option,
   isSelected,
   isMultiple,
+  groupName,
   onSelect,
 }: AnswerOptionRowProps) {
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      onSelect()
-    }
+  const handleChange = (_event: ChangeEvent<HTMLInputElement>) => {
+    onSelect()
   }
 
   return (
-    <div
-      className={`answer-option-row${isSelected ? ' answer-option-row--selected' : ''}`}
-      role={isMultiple ? 'checkbox' : 'radio'}
-      aria-checked={isSelected}
-      tabIndex={0}
-      onClick={onSelect}
-      onKeyDown={handleKeyDown}
+    <CheckableCard
+      type={isMultiple ? 'checkbox' : 'radio'}
+      name={groupName}
+      checked={isSelected}
+      onChange={handleChange}
+      padding={16}
+      borderRadius={12}
     >
-      {option.text}
-    </div>
+      <div className="answer-option-row">
+        {isMultiple ? (
+          <Checkbox checked={isSelected} readOnly tabIndex={-1} aria-hidden="true" />
+        ) : (
+          <Radio checked={isSelected} readOnly tabIndex={-1} aria-hidden="true" />
+        )}
+        <span className="answer-option-row__text">{option.text}</span>
+      </div>
+    </CheckableCard>
   )
 }

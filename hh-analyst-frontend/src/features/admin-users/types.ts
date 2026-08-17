@@ -5,6 +5,16 @@ import { type SelectionResult, selectionResultOptions } from '@/shared/types/sel
 export type { SelectionResult }
 export { selectionResultOptions }
 
+export const manuallyAssignableSelectionResultOptions = [
+  'PENDING',
+  'PASS',
+  'REJECT',
+] as const satisfies readonly SelectionResult[]
+
+export function canManuallyChangeSelectionResult(current: SelectionResult): boolean {
+  return current !== 'NOT_SUBMITTED'
+}
+
 export type Candidate = {
   userId: CandidateId
   firstName: string | null

@@ -1,4 +1,4 @@
-import { MinusOutlinedSize16 } from '@hh.ru/magritte-ui/icon'
+import { TrashOutlinedSize16 } from '@hh.ru/magritte-ui/icon'
 
 import './DisableButton.scss'
 
@@ -42,7 +42,7 @@ export function DisableButton({
     >
       <span className="disable-button__label">{loading ? 'Отключаем' : label}</span>
       <span className="disable-button__icon" aria-hidden="true">
-        <MinusOutlinedSize16 hex="currentColor" />
+        <TrashOutlinedSize16 hex="currentColor" />
       </span>
     </button>
   )
