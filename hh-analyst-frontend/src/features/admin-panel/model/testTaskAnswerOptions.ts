@@ -3,11 +3,18 @@ import type { TestTaskAnswerOptionFormValue } from './testTaskTypes'
 export const TEST_TASK_ANSWER_OPTIONS_MIN_COUNT = 2
 export const TEST_TASK_ANSWER_OPTIONS_MAX_COUNT = 6
 
+let answerOptionKeyCounter = 0
+
+export function createAnswerOptionKey(): string {
+  answerOptionKeyCounter += 1
+  return `answer-option-${answerOptionKeyCounter.toString()}`
+}
+
 export function createTestTaskAnswerOption(
   values: Partial<Pick<TestTaskAnswerOptionFormValue, 'id' | 'text' | 'isCorrect'>> = {},
 ): TestTaskAnswerOptionFormValue {
   return {
-    key: globalThis.crypto.randomUUID(),
+    key: createAnswerOptionKey(),
     text: '',
     isCorrect: false,
     ...values,
