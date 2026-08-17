@@ -73,20 +73,23 @@ account_user ──┬── candidate_task_assignment ── open_task_answer �
 ```
 NOT_SUBMITTED ──работы сданы──> PENDING ──completeReview──> PASS | REJECT
   (приглашён)                (ждёт проверки)          (или выставлено вручную)
+                                  ^                           |
+                                  └────вручную, selectionResult┘
 ```
 
 | Значение | Кто ставит |
 |---|---|
 | `NOT_SUBMITTED` | `UserService.createIfNotExists` при заведении кандидата |
-| `PENDING` | `CandidateSubmissionStatusService.markPendingAfterSubmission` после сдачи работ |
+| `PENDING` | `CandidateSubmissionStatusService.markPendingAfterSubmission` после сдачи работ либо администратор вручную, возвращая итог на рассмотрение |
 | `PASS` / `REJECT` | расчёт в `completeReview` либо администратор вручную |
 
 Поле служит признаком стадии, а не только витриной, и на нём завязаны три проверки:
 
 - **сдать работы можно один раз** — `validateCanSubmit` пропускает только `NOT_SUBMITTED`;
 - **посчитать итог до сдачи нельзя** — `completeReview` требует `PENDING`, `PASS` или `REJECT`;
-- **вручную выставляются только `PASS` и `REJECT`** — вернуть кандидата в `NOT_SUBMITTED` или
-  `PENDING` через API невозможно.
+- **вручную выставляются `PASS`, `REJECT` и `PENDING`** — итог можно вернуть на рассмотрение, но
+  `PENDING` доступен только тому, кто уже сдал работы, а вернуть кандидата в `NOT_SUBMITTED` через
+  API невозможно.
 
 Первое заменило прежнюю проверку «есть ли уже сданные ответы»: раньше повторную сдачу ловил
 `OpenTaskAnswerService`, теперь она отсекается раньше и по состоянию кандидата, а не по состоянию
