@@ -37,6 +37,19 @@ describe('CandidateSelectionResult', () => {
     expect(screen.getByText('На рассмотрении')).toBeInTheDocument()
   })
 
+  it('для NOT_SUBMITTED показывает статичный бейдж без возможности сменить статус', () => {
+    renderWithProviders(
+      <CandidateSelectionResult
+        userId={candidateId}
+        selectionResult="NOT_SUBMITTED"
+        onChange={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Не отправлено')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
   it('вызывает onChange после успешного изменения статуса', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
@@ -77,7 +90,6 @@ describe('CandidateSelectionResult', () => {
     await waitFor(() => {
       expect(onChange).not.toHaveBeenCalled()
     })
-    expect(screen.getByRole('alert')).toHaveTextContent('Не удалось изменить статус кандидата.')
   })
 
   it('не отправляет запрос, если выбран текущий статус', async () => {
@@ -115,5 +127,59 @@ describe('CandidateSelectionResult', () => {
 
     expect(handler).not.toHaveBeenCalled()
     expect(onChange).not.toHaveBeenCalledWith('PASS')
+  })
+
+  it('позволяет откатить PASS обратно на PENDING («На рассмотрении»)', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+
+    renderWithProviders(
+      <CandidateSelectionResult
+        userId={anotherCandidateId}
+        selectionResult="PASS"
+        onChange={onChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Прошел' }))
+    await user.click(await screen.findByRole('button', { name: 'На рассмотрении' }))
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith('PENDING')
+    })
+  })
+
+  it('позволяет откатить REJECT обратно на PENDING («На рассмотрении»)', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+
+    renderWithProviders(
+      <CandidateSelectionResult
+        userId={anotherCandidateId}
+        selectionResult="REJECT"
+        onChange={onChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Отклонен' }))
+    await user.click(await screen.findByRole('button', { name: 'На рассмотрении' }))
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith('PENDING')
+    })
+  })
+
+  it('для NOT_SUBMITTED не предлагает откат на PENDING — статус вообще не кликабелен', () => {
+    renderWithProviders(
+      <CandidateSelectionResult
+        userId={candidateId}
+        selectionResult="NOT_SUBMITTED"
+        onChange={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Не отправлено')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 })

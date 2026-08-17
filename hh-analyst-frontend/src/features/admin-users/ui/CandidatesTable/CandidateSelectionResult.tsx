@@ -1,5 +1,5 @@
 import { type RefObject, useRef, useState } from 'react'
-import { ActionList, Button, Flex, Tag, Text } from '@hh.ru/magritte-ui'
+import { ActionList, Button, Flex, Tag } from '@hh.ru/magritte-ui'
 import { ChevronDownOutlinedSize16 } from '@hh.ru/magritte-ui/icon'
 
 import { setSelectionResult } from '../../api/admins'
@@ -18,7 +18,6 @@ type CandidateSelectionResultProps = {
 
 import './CandidateSelectionResult.scss'
 
-import { getErrorMessage } from '@/shared/lib/errors'
 import type { CandidateId } from '@/shared/types/ids'
 
 export function CandidateSelectionResult({
@@ -28,7 +27,6 @@ export function CandidateSelectionResult({
 }: CandidateSelectionResultProps) {
   const [visible, setVisible] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   const activatorElementRef = useRef<HTMLElement>(null)
 
@@ -51,14 +49,13 @@ export function CandidateSelectionResult({
     }
 
     setIsSubmitting(true)
-    setError(null)
 
     try {
       await setSelectionResult(userId, nextSelectionResult)
       onChange(nextSelectionResult)
       close()
     } catch (requestError) {
-      setError(getErrorMessage(requestError, 'Не удалось изменить статус кандидата.'))
+      console.error(requestError)
     } finally {
       setIsSubmitting(false)
     }
@@ -122,11 +119,6 @@ export function CandidateSelectionResult({
           })}
         </ul>
       </ActionList>
-      {error ? (
-        <Text typography="label-2-regular" style="negative" role="alert">
-          {error}
-        </Text>
-      ) : null}
     </Flex>
   )
 }

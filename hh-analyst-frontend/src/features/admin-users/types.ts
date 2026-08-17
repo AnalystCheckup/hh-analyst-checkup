@@ -6,6 +6,7 @@ export type { SelectionResult }
 export { selectionResultOptions }
 
 export const manuallyAssignableSelectionResultOptions = [
+  'PENDING',
   'PASS',
   'REJECT',
 ] as const satisfies readonly SelectionResult[]
