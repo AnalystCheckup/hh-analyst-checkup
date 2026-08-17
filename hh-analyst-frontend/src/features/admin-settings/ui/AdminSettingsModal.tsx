@@ -23,11 +23,21 @@ export function AdminSettingsModal({ isOpen, onClose }: AdminSettingsModalProps)
     return (
       <BottomSheet
         visible={isOpen}
+        showDivider={false}
         onClose={onClose}
         footer={footer}
         header={
-          <Flex justify="space-between" direction="row" px={12} pt={12}>
-            <Text typography="title-2-semibold">Настройки</Text>
+          <Flex
+            width="100%"
+            justify="space-between"
+            align="center"
+            direction="row"
+            p={12}
+            style={{
+              background: 'var(--magritte-color-component-bottom-sheet-background-content-v24-7-0)',
+            }}
+          >
+            <Text typography="title-3-semibold">Настройки</Text>
             <CrossOutlinedSize24
               aria-label="close-settings"
               initialColor="secondary"
