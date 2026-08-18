@@ -7,7 +7,7 @@ import ru.hh.school.analyst.candidate.entity.SelectionResult;
 public record UpdateSelectionResultRequest(
 
     @Schema(description = "Итоговый результат отбора кандидата",
-        allowableValues = {"PASS", "REJECT"},
+        allowableValues = {"PASS", "REJECT", "PENDING"},
         example = "PASS"
     )
     @NotNull(message = "Selection result is required")

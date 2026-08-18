@@ -25,10 +25,14 @@ import ru.hh.school.analyst.university.repository.UniversityRepository;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.EnumSet;
+import java.util.Set;
 
 @Service
 public class UserService implements UserDetailsService {
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
+    private static final Set<SelectionResult> MANUALLY_ASSIGNABLE_RESULTS =
+            EnumSet.of(SelectionResult.PASS, SelectionResult.REJECT, SelectionResult.PENDING);
     private final UserRepository userRepository;
     private final UniversityRepository universityRepository;
     private final PasswordEncoder passwordEncoder;
@@ -112,8 +116,12 @@ public class UserService implements UserDetailsService {
             throw new CandidateSelectionResultException("Selection result can be assigned only to a candidate");
         }
 
-        if (selectionResult != SelectionResult.PASS && selectionResult != SelectionResult.REJECT) {
-            throw new CandidateSelectionResultException("Only PASS or REJECT can be assigned manually");
+        if (!MANUALLY_ASSIGNABLE_RESULTS.contains(selectionResult)) {
+            throw new CandidateSelectionResultException("Only PASS, REJECT or PENDING can be assigned manually");
+        }
+
+        if (selectionResult == SelectionResult.PENDING && user.getSelectionResult() == SelectionResult.NOT_SUBMITTED) {
+            throw new CandidateSelectionResultException("Candidate cannot be moved to PENDING before submission");
         }
 
         user.setSelectionResult(selectionResult);
