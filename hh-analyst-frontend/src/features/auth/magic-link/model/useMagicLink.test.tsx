@@ -181,7 +181,7 @@ describe('useMagicLink', () => {
 
   it('редиректит на /401 если GET /profile вернул ошибку', async () => {
     mockCompleteMagicLink.mockResolvedValueOnce(undefined)
-    mockApiRequest.mockRejectedValueOnce(unauthorizedError)
+    mockApiRequest.mockRejectedValue(unauthorizedError)
 
     renderHook(
       () => {
@@ -195,6 +195,7 @@ describe('useMagicLink', () => {
     await vi.waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/401', { replace: true })
     })
+    expect(mockApiRequest).toHaveBeenCalledTimes(3)
   })
 
   it('показывает понятную ошибку, если сервер недоступен', async () => {

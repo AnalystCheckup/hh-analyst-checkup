@@ -5,8 +5,12 @@ import { completeMagicLink } from '../api/magic-link.api'
 
 import { useAppDispatch } from '@/app/store'
 import type { SessionUser } from '@/entities/session'
-import { setSessionUser, type UserRole, type UserStatus } from '@/entities/session'
-import { apiRequest } from '@/shared/api'
+import {
+  fetchSessionUser,
+  setSessionUser,
+  type UserRole,
+  type UserStatus,
+} from '@/entities/session'
 import { getErrorMessage, normalizeApiError } from '@/shared/lib/errors'
 
 function getRedirectByRole(role: UserRole, status: UserStatus): string {
@@ -26,10 +30,29 @@ export function useMagicLink() {
   const startedRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
 
+  async function getProfileWithRetry(): Promise<SessionUser> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await fetchSessionUser()
+      } catch (error) {
+        const appError = normalizeApiError(error, '')
+
+        if (appError.status !== 401 || attempt === 2) {
+          throw error
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 300))
+      }
+    }
+
+    throw new Error('Failed to get profile')
+  }
+
   useEffect(() => {
     if (startedRef.current) {
       return
     }
+
     startedRef.current = true
 
     const token = searchParams.get('token')
@@ -43,17 +66,15 @@ export function useMagicLink() {
       try {
         await completeMagicLink(token)
 
-        const user = await apiRequest<SessionUser>({
-          method: 'GET',
-          url: '/profile',
-        })
+        const user = await getProfileWithRetry()
 
         dispatch(setSessionUser(user))
+
         void navigate(getRedirectByRole(user.role, user.status), { replace: true })
       } catch (requestError) {
         const appError = normalizeApiError(requestError, '')
 
-        if (appError.status >= 400 && appError.status < 500) {
+        if (appError.status === 401) {
           void navigate('/401', { replace: true })
           return
         }

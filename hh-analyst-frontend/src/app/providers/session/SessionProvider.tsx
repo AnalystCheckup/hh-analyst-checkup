@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect } from 'react'
+import { useLocation } from 'react-router'
 
 import { useAppDispatch } from '@/app/store'
 import { setSessionUser } from '@/entities/session'
@@ -10,7 +11,12 @@ type SessionProviderProps = {
 
 export function SessionProvider({ children }: SessionProviderProps) {
   const dispatch = useAppDispatch()
-  const { data } = useGetProfileQuery(undefined)
+  const { pathname } = useLocation()
+  const { data } = useGetProfileQuery(undefined, {
+    // A parallel anonymous /profile request can overwrite the authenticated
+    // JSESSIONID returned by the magic-link request.
+    skip: pathname === '/magic-link',
+  })
 
   useEffect(() => {
     if (data) {

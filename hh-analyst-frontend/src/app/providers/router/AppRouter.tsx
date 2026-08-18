@@ -6,6 +6,7 @@ import { RegisterPage } from '@pages/register'
 
 import { PrivateRoute } from './PrivateRoute'
 
+import { SessionProvider } from '@/app/providers/session/SessionProvider'
 import { AdminLoginPage } from '@/pages/admin-login'
 import { AdminManagementPage } from '@/pages/admin-management'
 import { AdminLayout } from '@/pages/admin-panel'
@@ -99,7 +100,9 @@ function AppRoutes() {
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <SessionProvider>
+        <AppRoutes />
+      </SessionProvider>
     </BrowserRouter>
   )
 }
